@@ -199,68 +199,65 @@ body.in-cinema .cr-fill { background: var(--room-ink); }
 body.in-cinema .cr-label, body.in-cinema .cr-hint { color: var(--room-ink); }
 
 
-/* SPOTLIGHT HERO — cursor-reveal landing (Variant 2 · Spotlight) */
-.spotlight-hero {
+/* PHOTO HERO (client, 2026-11-18: the owners found the site too dark). The
+   photograph runs in its own full colour — no spotlight, no dimming, no
+   gradient over it. The copy stays readable by where it sits, not by darkening
+   the picture: on wide screens in the naturally dark teal wall at the left, and
+   on phones and tablets on a solid green panel under the photo. */
+.photo-hero {
   position: relative;
   width: 100%;
   height: 100svh;
   min-height: 660px;
   overflow: hidden;
-  background: #06100b;
-  cursor: none;
+  background: var(--primary);
 }
-.sp-img { position: absolute; inset: 0; background: url('assets/brand/hero.webp') center 38% / cover; }
-.sp-img.base { filter: brightness(0.24) grayscale(0.55) saturate(0.7) contrast(1.05); }
-.sp-img.lit {
-  filter: brightness(0.98) saturate(1.08);
-  -webkit-mask: radial-gradient(circle var(--r, 320px) at var(--mx, 52%) var(--my, 42%), #000 0%, rgba(0,0,0,0.85) 46%, transparent 72%);
-          mask: radial-gradient(circle var(--r, 320px) at var(--mx, 52%) var(--my, 42%), #000 0%, rgba(0,0,0,0.85) 46%, transparent 72%);
-}
-.sp-grad { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(5,10,8,0.5), transparent 34%, transparent 56%, rgba(5,10,8,0.9)); }
-.sp-ring {
-  position: fixed; z-index: 9998; width: 36px; height: 36px;
-  border: 1.5px solid rgba(185,144,78,0.85); border-radius: 50%;
-  transform: translate(-50%,-50%); pointer-events: none;
-  left: 52%; top: 42%; mix-blend-mode: screen; opacity: 0; transition: opacity 0.3s var(--ease);
-}
+.sp-img { position: absolute; inset: 0; background: url('assets/brand/hero.webp') center 38% / cover; filter: brightness(1.1) saturate(1.12); }
 
-.sp-body { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 24px; pointer-events: none; }
+.sp-body { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; text-align: left; padding: clamp(116px, 17vh, 170px) 24px 0 clamp(40px, 5vw, 96px); pointer-events: none; }
 .sp-kicker { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: rgba(237,231,218,0.82); display: inline-flex; align-items: center; gap: 14px; margin-bottom: 30px; transition: opacity 1.1s var(--ease) 0.2s, transform 1.1s var(--ease) 0.2s; }
 .sp-kicker .rule { width: 40px; height: 1px; background: var(--accent); }
-.sp-ttl { position: relative; font-family: 'Libre Caslon Text', serif; font-weight: 400; font-size: clamp(46px, 8.6vw, 146px); line-height: 0.92; letter-spacing: -0.024em; }
+.sp-kicker .rule:last-child { display: none; }
+.sp-kicker, .sp-fill, .sp-sub { text-shadow: 0 1px 14px rgba(4,16,18,0.45); }
+.sp-ttl { position: relative; font-family: 'Libre Caslon Text', serif; font-weight: 400; font-size: clamp(60px, 5.9vw, 108px); max-width: 5.6em; line-height: 0.92; letter-spacing: -0.024em; }
 .sp-ttl em { font-style: italic; color: var(--accent); }
 .sp-out { color: transparent; -webkit-text-stroke: 1px rgba(237,231,218,0.42); }
 /* Negative insets keep q/y descenders inside the clip — line-height 0.92 lets
    them overflow the box and Libre Caslon's descenders are longer than Lora's. */
 .sp-fill { position: absolute; inset: 0; color: var(--paper); clip-path: inset(-0.3em -0.3em -0.35em -0.3em); transition: clip-path 1.6s var(--ease) 0.4s; }
 .sp-fill em { color: var(--accent); }
-.sp-sub { margin-top: 26px; font-size: 17px; font-weight: 300; color: rgba(237,231,218,0.82); max-width: 44ch; transition: opacity 1.1s var(--ease) 1.1s, transform 1.1s var(--ease) 1.1s; }
-.sp-acts { margin-top: 38px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; pointer-events: auto; transition: opacity 1.1s var(--ease) 1.4s, transform 1.1s var(--ease) 1.4s; }
+.sp-sub { margin-top: 26px; font-size: 17px; font-weight: 400; color: rgba(240,234,214,0.92); max-width: 44ch; transition: opacity 1.1s var(--ease) 1.1s, transform 1.1s var(--ease) 1.1s; }
+.sp-acts { margin-top: 38px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: flex-start; pointer-events: auto; transition: opacity 1.1s var(--ease) 1.4s, transform 1.1s var(--ease) 1.4s; }
 .sp-btn-solid, .sp-btn-ghost { display: inline-flex; align-items: center; gap: 14px; min-height: 44px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; padding: 16px 30px; transition: 0.3s var(--ease); }
 .sp-btn-solid { background: var(--accent); color: #0B1410; }
 .sp-btn-solid:hover { background: #fff; gap: 20px; }
-.sp-btn-ghost { border: 1px solid rgba(237,231,218,0.55); color: #fff; }
+.sp-btn-ghost { border: 1px solid rgba(237,231,218,0.55); color: #fff; background: var(--primary); }
 .sp-btn-ghost:hover { border-color: var(--accent); color: var(--accent); gap: 20px; }
-.sp-hint { position: absolute; left: 50%; bottom: calc(54px + 6vh); transform: translateX(-50%); z-index: 10; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.26em; text-transform: uppercase; color: rgba(237,231,218,0.5); animation: spPulse 2.6s ease-in-out infinite 1.8s; }
-@keyframes spPulse { 0%,100% { opacity: 0.4; } 50% { opacity: 0.85; } }
-.sp-marq { position: absolute; left: 0; right: 0; bottom: 0; z-index: 11; border-top: 1px solid rgba(237,231,218,0.16); background: rgba(5,10,8,0.42); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); overflow: hidden; transition: opacity 1.1s var(--ease) 1.6s, transform 1.1s var(--ease) 1.6s; }
+.sp-marq { position: absolute; left: 0; right: 0; bottom: 0; z-index: 11; border-top: 1px solid rgba(237,231,218,0.16); background: var(--primary); overflow: hidden; transition: opacity 1.1s var(--ease) 1.6s, transform 1.1s var(--ease) 1.6s; }
 .sp-track { display: flex; width: max-content; animation: spScroll 38s linear infinite; }
 .sp-track span { font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(237,231,218,0.72); padding: 16px clamp(20px, 3vw, 42px); display: inline-flex; align-items: center; gap: clamp(20px, 3vw, 42px); white-space: nowrap; }
 .sp-track span::after { content: '◆'; color: var(--accent); font-size: 8px; }
 @keyframes spScroll { to { transform: translateX(-50%); } }
-/* Marquee runs continuously — no hover-pause (the spotlight covers the whole
-   hero, so a hero-level :hover would freeze it whenever you move the light). */
+/* Marquee runs continuously — no hover-pause. */
 /* Entrance: visible by default; hidden only during prep:not(.go) so a paused tab never freezes invisible. */
-.spotlight-hero.prep:not(.go) .sp-kicker { opacity: 0; transform: translateY(16px); transition: none; }
-.spotlight-hero.prep:not(.go) .sp-fill { clip-path: inset(-0.3em 100% -0.35em -0.3em); transition: none; }
-.spotlight-hero.prep:not(.go) .sp-sub { opacity: 0; transform: translateY(14px); transition: none; }
-.spotlight-hero.prep:not(.go) .sp-acts { opacity: 0; transform: translateY(14px); transition: none; }
-.spotlight-hero.prep:not(.go) .sp-marq { opacity: 0; transform: translateY(16px); transition: none; }
-@media (hover: none) {
-  .spotlight-hero { cursor: auto; }
-  .sp-ring { display: none; }
-  .sp-img.lit { -webkit-mask: radial-gradient(circle 70% at 52% 42%, #000 30%, transparent 80%); mask: radial-gradient(circle 70% at 52% 42%, #000 30%, transparent 80%); }
-  .sp-hint { display: none; }
+.photo-hero.prep:not(.go) .sp-kicker { opacity: 0; transform: translateY(16px); transition: none; }
+.photo-hero.prep:not(.go) .sp-fill { clip-path: inset(-0.3em 100% -0.35em -0.3em); transition: none; }
+.photo-hero.prep:not(.go) .sp-sub { opacity: 0; transform: translateY(14px); transition: none; }
+.photo-hero.prep:not(.go) .sp-acts { opacity: 0; transform: translateY(14px); transition: none; }
+.photo-hero.prep:not(.go) .sp-marq { opacity: 0; transform: translateY(16px); transition: none; }
+/* Phones, tablets and squarish windows: there is no calm wall to write on, so
+   the photo goes on top and the copy on the green panel below it. */
+@media (max-width: 1024px), (max-aspect-ratio: 5/4) {
+  .photo-hero { height: auto; min-height: 100svh; display: flex; flex-direction: column; }
+  .sp-img { position: relative; inset: auto; flex: 0 0 auto; height: clamp(280px, 46svh, 560px); background-position: 58% 30%; }
+  .sp-body { position: relative; inset: auto; flex: 1 1 auto; align-items: center; justify-content: center; text-align: center; padding: 34px 24px 38px; background: var(--primary); }
+  .sp-kicker { margin-bottom: 20px; }
+  .sp-kicker .rule:last-child { display: block; }
+  .sp-kicker, .sp-fill, .sp-sub { text-shadow: none; }
+  .sp-ttl { font-size: clamp(42px, 7.4vw, 72px); max-width: none; }
+  .sp-sub { margin-top: 18px; }
+  .sp-acts { margin-top: 24px; justify-content: center; }
+  .sp-marq { position: relative; left: auto; right: auto; bottom: auto; flex: 0 0 auto; }
 }
 
 /* NAV — language toggle pill (homepage hero) */
@@ -430,7 +427,7 @@ body:not(.page-home) { --logo-init-p: 1; }
 .intro-strip {
   position: relative;
   overflow: hidden;
-  background: #0c1410;
+  background: var(--primary);   /* client, 2026-11-18: visibly dark green; the first room continues it */
   color: var(--paper);
   padding: clamp(96px, 14vw, 200px) clamp(40px, 6vw, 96px) clamp(72px, 9vw, 120px);
 }
@@ -506,14 +503,6 @@ body:not(.page-home) { --logo-init-p: 1; }
   background: radial-gradient(circle at 35% 35%, #e8dcbc, #6c5c3e 70%); box-shadow: 0 0 0 0.5px rgba(50,35,10,0.6); }
 .ia-plaque::before { left: 8px; } .ia-plaque::after { right: 8px; }
 .ia-plaque i { width: 3px; height: 3px; transform: rotate(45deg); background: #4a3e28; }
-/* Bottom edge fades to #050605 so it still flows seamlessly into the
-   spotlight-bridge (#050605) below, same seam-avoidance as before. */
-.intro-sketch-fade {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 34%;
-  background: linear-gradient(180deg, transparent 0%, #050605 100%);
-  pointer-events: none;
-  z-index: 1;
-}
 .intro-inner {
   position: relative;
   z-index: 2;
@@ -559,7 +548,7 @@ body:not(.page-home) { --logo-init-p: 1; }
   font-size: 10px;
   letter-spacing: 0.26em;
   text-transform: uppercase;
-  color: rgba(237, 231, 218, 0.45);
+  color: rgba(237, 231, 218, 0.62);
 }
 .intro-meta .v {
   font-family: 'Libre Caslon Text', serif;
@@ -851,13 +840,21 @@ body:not(.page-home) { --logo-init-p: 1; }
 
 /* ROOMS CINEMA (Ver3 M2 — alma-style click-driven tabs) */
 .rooms-cinema {
+  --cinema-fade: clamp(260px, 30vw, 460px);
   position: relative;
-  background: var(--room-bg, var(--paper));
-  color: var(--room-ink, var(--ink));
-  filter: brightness(1) saturate(1);
+  padding-bottom: var(--cinema-fade);
+  background: var(--room-bg, var(--primary));
+  color: var(--room-ink, var(--paper));
   transition:
     background-color 1.2s var(--ease),
     color 1.2s var(--ease);
+}
+/* Out of the last room's wine, eased into the dark the lamp scene starts from. */
+.rooms-cinema::after {
+  content: "";
+  position: absolute; left: 0; right: 0; bottom: 0; height: var(--cinema-fade);
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(5,6,5,0) 0%, rgba(5,6,5,0.08) 15%, rgba(5,6,5,0.22) 30%, rgba(5,6,5,0.42) 46%, rgba(5,6,5,0.64) 62%, rgba(5,6,5,0.83) 78%, rgba(5,6,5,0.95) 90%, #050605 100%);
 }
 .rooms-cinema-intro {
   padding: clamp(72px, 9vw, 120px) clamp(40px, 6vw, 96px) clamp(32px, 4vw, 56px);
@@ -1395,6 +1392,7 @@ body:not(.page-home) { --logo-init-p: 1; }
   margin-top: -120px;
   min-height: 108vh;
   padding-top: calc(clamp(80px, 10vw, 140px) + 120px);
+  padding-bottom: calc(clamp(80px, 10vw, 140px) + clamp(140px, 16vw, 240px));
   overflow: hidden;
   background: #050605;
   isolation: isolate;
@@ -1420,9 +1418,9 @@ body:not(.page-home) { --logo-init-p: 1; }
   inset: 0;
   z-index: -1;
   background:
-    /* wine-red wash that resolves to SOLID #4F0014 at the very bottom so the
-       edge matches the rooms-cinema below it exactly — no visible seam */
-    linear-gradient(180deg, transparent 40%, rgba(79,0,20,0.4) 72%, rgba(79,0,20,0.9) 92%, #4F0014 100%),
+    /* the house wine rises under the cards, then settles into the dark the
+       breakfast scene below starts from */
+    linear-gradient(180deg, transparent 38%, rgba(79,0,20,0.4) 62%, rgba(79,0,20,0.85) 76%, #3a0310 86%, #1a060b 94%, #0B0907 100%),
     linear-gradient(180deg, rgba(5,6,5,0.52) 0%, rgba(5,6,5,0.36) 30%, rgba(5,6,5,0.4) 62%, rgba(5,6,5,0.55) 92%, rgba(5,6,5,0) 100%),
     radial-gradient(ellipse at 50% 0%, rgba(185,144,78,0.16), transparent 42%);
 }
@@ -1475,6 +1473,14 @@ body:not(.page-home) { --logo-init-p: 1; }
   min-height: 1200vh;
   background: #0B0907;
   color: var(--paper);
+}
+/* The breakfast photo rises out of the dark Little Luxuries ends in; this sits
+   at the top of the tall scene, so it scrolls away as the stage pins. */
+.bk-coffee-scene::before {
+  content: "";
+  position: absolute; left: 0; right: 0; top: 0; height: 46vh; z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, #0B0907 0%, rgba(11,9,7,0.72) 26%, rgba(11,9,7,0.32) 58%, rgba(11,9,7,0) 100%);
 }
 .bk-coffee-stage {
   position: sticky;
@@ -1614,6 +1620,7 @@ body:not(.page-home) { --logo-init-p: 1; }
 /* Static fallback (touch / narrow / reduced-motion): the cinematic stage
    collapses into two stacked editorial blocks with real backgrounds. */
 body.bk-static .bk-coffee-scene { min-height: 0; }
+body.bk-static .bk-coffee-scene::before { display: none; }
 body.bk-static .bk-coffee-stage { position: relative; height: auto; min-height: 0; }
 body.bk-static .bk-photo-bg,
 body.bk-static .bk-coffee-canvas,
@@ -2250,8 +2257,8 @@ html.u-armed em.u:not(.is-drawn)::after { transform: scaleX(0); }
    The three-part scene of the man in the light is drawn to the shape of the
    screen (background-size: 100% 100%), so on a tall phone it stretches.
    There the bridge collapses (to no height, not display:none: the chapter
-   bar measures its offsetTop) and the two sections carry the site's own
-   wash instead — from the dark of the intro to the wine of the rooms. */
+   bar measures its offsetTop) and the two sections carry a plain wash —
+   from the dark the rooms end in, through the wine, to the breakfast dark. */
 @media (max-width: 880px) {
   .spotlight-bridge { min-height: 0; height: 0; }
   .spotlight-sticky { display: none; }
@@ -2262,7 +2269,7 @@ html.u-armed em.u:not(.is-drawn)::after { transform: scaleX(0); }
   #pleasures .scrollcue { display: none; }
   .pleasures-body { margin-top: 0; min-height: 0; padding-top: 24px; -webkit-mask-image: none; mask-image: none; background: #0d0508; }
   .pleasures-body::before { background-image: none; }
-  .pleasures-body::after { background: linear-gradient(180deg, #0d0508 0%, #1c0610 28%, #300511 56%, #420213 80%, #4F0014 100%); }
+  .pleasures-body::after { background: linear-gradient(180deg, #0d0508 0%, #1c0610 20%, #300511 40%, #4F0014 62%, #3a0310 78%, #1a060b 90%, #0B0907 100%); }
 }
 
 /* ── Headings on dark surfaces (client, 2026-11-17) ───────────────────────
@@ -2275,12 +2282,10 @@ html.u-armed em.u:not(.is-drawn)::after { transform: scaleX(0); }
 .hg, .sp-fill, .dish.combo .dish-name { color: rgba(240,234,214,0.92) !important; }
 em.u::after, .intro-strip h2 .w.em-word::after { background: linear-gradient(90deg, rgba(185,144,78,0.95), rgba(185,144,78,0)); }
 .intro-strip h2 .w.em-word { color: var(--accent); font-style: italic; }
-/* Phones and touch screens (client, 2026-11-17): there the lit circle of the
-   hero photo sits right behind the title, and the softened white is lost
-   against the bright window. The whole title is filled with the accent gold
-   instead, at full strength, with a soft shadow to lift it off the light. */
+/* Phones and touch screens (client, 2026-11-17): the hero title is filled with
+   the accent gold, at full strength. */
 @media (max-width: 880px), (hover: none) {
-  .sp-fill { color: var(--accent) !important; text-shadow: 0 2px 16px rgba(5,10,8,0.55); }
+  .sp-fill { color: var(--accent) !important; }
 }
 </style>
 <script type="application/ld+json">
@@ -2427,8 +2432,8 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
 <nav class="chapter-rail" id="chapterRail" aria-label="Chapters">
   <div class="cr-bar" id="crBar">
     <button class="cr-seg" type="button" aria-label="01 — The House"><span class="cr-fill"></span><span class="cr-hint">01<span class="cr-sep">◆</span>The House</span></button>
-    <button class="cr-seg" type="button" aria-label="02 — Little Luxuries"><span class="cr-fill"></span><span class="cr-hint">02<span class="cr-sep">◆</span>Little Luxuries</span></button>
-    <button class="cr-seg" type="button" aria-label="03 — Rooms"><span class="cr-fill"></span><span class="cr-hint">03<span class="cr-sep">◆</span>Rooms</span></button>
+    <button class="cr-seg" type="button" aria-label="02 — Rooms"><span class="cr-fill"></span><span class="cr-hint">02<span class="cr-sep">◆</span>Rooms</span></button>
+    <button class="cr-seg" type="button" aria-label="03 — Little Luxuries"><span class="cr-fill"></span><span class="cr-hint">03<span class="cr-sep">◆</span>Little Luxuries</span></button>
     <button class="cr-seg" type="button" aria-label="04 — Breakfast"><span class="cr-fill"></span><span class="cr-hint">04<span class="cr-sep">◆</span>Breakfast</span></button>
     <button class="cr-seg" type="button" aria-label="05 — Neighbourhood"><span class="cr-fill"></span><span class="cr-hint">05<span class="cr-sep">◆</span>Neighbourhood</span></button>
     <button class="cr-seg" type="button" aria-label="06 — Reservations"><span class="cr-fill"></span><span class="cr-hint">06<span class="cr-sep">◆</span>Reservations</span></button>
@@ -2436,12 +2441,9 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
   <span class="cr-label" id="crLabel" aria-hidden="true"><span id="crNum">01</span><span class="cr-sep">◆</span><span id="crName">The House</span></span>
 </nav>
 
-<!-- HERO — Spotlight: cursor-reveal landing (base + lit image layers). -->
-<section class="stage spotlight-hero" id="stage" data-label="01 / The House">
-  <div class="sp-img base"></div>
-  <div class="sp-img lit" id="spLit"></div>
-  <div class="sp-grad"></div>
-  <div class="sp-ring" id="spRing" aria-hidden="true"></div>
+<!-- HERO — the photograph in full colour, the copy beside or below it. -->
+<section class="stage photo-hero" id="stage" data-label="01 / The House">
+  <div class="sp-img"></div>
 
   <div class="sp-body">
     <div class="sp-kicker"><span class="rule"></span>Budapest VI · Est. 2019<span class="rule"></span></div>
@@ -2453,8 +2455,6 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
     </div>
   </div>
 
-  <div class="sp-hint">Move your cursor to reveal</div>
-
   <div class="sp-marq" aria-hidden="true">
     <div class="sp-track">
       <span>Forty-four rooms</span><span>Breakfast at Twenty Six</span><span>Bar &amp; lounge</span><span>Garden atrium</span><span>GoActive gym</span><span>District VI · Király utca</span>
@@ -2465,7 +2465,6 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
 
 <!-- INTRO STRIP — editorial reveal as logo shrinks into nav -->
 <section class="intro-strip" id="intro" data-label="01 / The House">
-  <div class="intro-sketch-fade" aria-hidden="true"></div>
   <div class="intro-inner">
     <div class="intro-text">
       <div class="overline"><span>I</span><span>·</span><span>Stories Hotel · Budapest VI · Király utca 26</span></div>
@@ -2491,65 +2490,8 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
   </div>
 </section>
 
-<!-- LITTLE LUXURIES — spotlight bridge + plate + body (moved above the carousel) -->
-<section class="spotlight-bridge" id="ritualsSpotlight" data-label="02 / Little Luxuries" aria-hidden="true">
-  <div class="spotlight-sticky">
-    <div class="spotlight-photo"></div>
-    <div class="spotlight-copy">
-      <div class="spotlight-kicker">III · Rituals of the house</div>
-    </div>
-  </div>
-</section>
-
-<section class="plate" data-label="02 / Little Luxuries" id="pleasures">
-  <div class="bg" style="background-image: url('assets/brand/A__4T4B7716.webp');"></div>
-  <div class="plate-grain"></div>
-  <div class="plate-content">
-    <div class="plate-id"><span class="n">III</span><span>·</span><span>Rituals of the house</span></div>
-    <div class="plate-title-block">
-      <h2 class="hg"><span class="hg-t">Little <em class="u">luxuries.</em></span></h2>
-      <p class="plate-deck">The small things that make a stay feel particular. A bar downstairs, a gym and a desk a short walk away — each with its own rhythm.</p>
-    </div>
-  </div>
-  <div class="scrollcue"><span>Explore</span><span class="line"></span></div>
-</section>
-
-<section class="body dark pleasures-body" data-label="02 / Little Luxuries">
-  <div class="body-inner">
-    <div class="pleasures-grid">
-      <div class="pcard a">
-        <picture><source type="image/webp" sizes="(max-width: 880px) 100vw, 55vw" srcset="assets/photos/restaurant/restaurant-01-800.webp 800w, assets/photos/restaurant/restaurant-01-1200.webp 1200w, assets/photos/restaurant/restaurant-01.webp 1600w"><img decoding="async" loading="lazy" src="assets/photos/restaurant/restaurant-01.jpg" alt="Bar and lounge"></picture>
-        <div class="inner">
-          <div class="tag">III · 01 — Social</div>
-          <h3 class="hg"><span class="hg-t">Bar &amp; social <em class="u">lounge</em></span></h3>
-          <p>Hungarian vermouths, natural wines from Tokaj, classics made slowly. A room that spills into the Twenty Six courtyard every evening after five.</p>
-          <a href="pleasures.html#bar" class="more">Read the bar chapter →</a>
-        </div>
-      </div>
-      <div class="pcard b">
-        <picture><source type="image/webp" sizes="(max-width: 880px) 100vw, 55vw" srcset="assets/photos/GYM/GoActive-5-19-800.webp 800w, assets/photos/GYM/GoActive-5-19-1200.webp 1200w, assets/photos/GYM/GoActive-5-19.webp 1600w"><img decoding="async" loading="lazy" src="assets/photos/GYM/GoActive-5-19.jpg" alt="Gym"></picture>
-        <div class="inner">
-          <div class="tag">III · 02 — Body</div>
-          <h3 class="hg"><span class="hg-t">Gym, with <em class="u">GoActive</em></span></h3>
-          <p>GoActive, five minutes away — Technogym equipment and a sauna. Reception can arrange access.</p>
-          <a href="pleasures.html#gym" class="more">See schedule →</a>
-        </div>
-      </div>
-      <div class="pcard c">
-        <picture><source type="image/webp" sizes="(max-width: 880px) 100vw, 55vw" srcset="assets/photos/Coworking/coworking26-800.webp 800w, assets/photos/Coworking/coworking26-1200.webp 1200w, assets/photos/Coworking/coworking26.webp 1600w"><img decoding="async" loading="lazy" src="assets/photos/Coworking/coworking26.jpg" alt="Create 26"></picture>
-        <div class="inner">
-          <div class="tag">III · 03 — Work</div>
-          <h3 class="hg"><span class="hg-t">Create 26 <em class="u">coworking</em></span></h3>
-          <p>A quiet floor of private desks and meeting rooms in the Twenty Six building. Ask reception and we'll arrange a desk.</p>
-          <a href="pleasures.html#coworking" class="more">Request a desk →</a>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
 <!-- ROOMS CINEMA — single static panel + click-driven gallery (alma-style) -->
-<section class="rooms-cinema" id="roomsCinema">
+<section class="rooms-cinema" id="roomsCinema" data-label="02 / Rooms">
 
   <div class="room-stage" id="roomStage" data-active="presidential">
 
@@ -2649,10 +2591,67 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
   </div>
 </section>
 
+<!-- LITTLE LUXURIES — lamp scene + plate + body, after the rooms (client, 2026-11-18) -->
+<section class="spotlight-bridge" id="ritualsSpotlight" data-label="03 / Little Luxuries" aria-hidden="true">
+  <div class="spotlight-sticky">
+    <div class="spotlight-photo"></div>
+    <div class="spotlight-copy">
+      <div class="spotlight-kicker">III · Rituals of the house</div>
+    </div>
+  </div>
+</section>
+
+<section class="plate" data-label="03 / Little Luxuries" id="pleasures">
+  <div class="bg" style="background-image: url('assets/brand/A__4T4B7716.webp');"></div>
+  <div class="plate-grain"></div>
+  <div class="plate-content">
+    <div class="plate-id"><span class="n">III</span><span>·</span><span>Rituals of the house</span></div>
+    <div class="plate-title-block">
+      <h2 class="hg"><span class="hg-t">Little <em class="u">luxuries.</em></span></h2>
+      <p class="plate-deck">The small things that make a stay feel particular. A bar downstairs, a gym and a desk a short walk away — each with its own rhythm.</p>
+    </div>
+  </div>
+  <div class="scrollcue"><span>Explore</span><span class="line"></span></div>
+</section>
+
+<section class="body dark pleasures-body" data-label="03 / Little Luxuries">
+  <div class="body-inner">
+    <div class="pleasures-grid">
+      <div class="pcard a">
+        <picture><source type="image/webp" sizes="(max-width: 880px) 100vw, 55vw" srcset="assets/photos/restaurant/restaurant-01-800.webp 800w, assets/photos/restaurant/restaurant-01-1200.webp 1200w, assets/photos/restaurant/restaurant-01.webp 1600w"><img decoding="async" loading="lazy" src="assets/photos/restaurant/restaurant-01.jpg" alt="Bar and lounge"></picture>
+        <div class="inner">
+          <div class="tag">III · 01 — Social</div>
+          <h3 class="hg"><span class="hg-t">Bar &amp; social <em class="u">lounge</em></span></h3>
+          <p>Hungarian vermouths, natural wines from Tokaj, classics made slowly. A room that spills into the Twenty Six courtyard every evening after five.</p>
+          <a href="pleasures.html#bar" class="more">Read the bar chapter →</a>
+        </div>
+      </div>
+      <div class="pcard b">
+        <picture><source type="image/webp" sizes="(max-width: 880px) 100vw, 55vw" srcset="assets/photos/GYM/GoActive-5-19-800.webp 800w, assets/photos/GYM/GoActive-5-19-1200.webp 1200w, assets/photos/GYM/GoActive-5-19.webp 1600w"><img decoding="async" loading="lazy" src="assets/photos/GYM/GoActive-5-19.jpg" alt="Gym"></picture>
+        <div class="inner">
+          <div class="tag">III · 02 — Body</div>
+          <h3 class="hg"><span class="hg-t">Gym, with <em class="u">GoActive</em></span></h3>
+          <p>GoActive, five minutes away — Technogym equipment and a sauna. Reception can arrange access.</p>
+          <a href="pleasures.html#gym" class="more">See schedule →</a>
+        </div>
+      </div>
+      <div class="pcard c">
+        <picture><source type="image/webp" sizes="(max-width: 880px) 100vw, 55vw" srcset="assets/photos/Coworking/coworking26-800.webp 800w, assets/photos/Coworking/coworking26-1200.webp 1200w, assets/photos/Coworking/coworking26.webp 1600w"><img decoding="async" loading="lazy" src="assets/photos/Coworking/coworking26.jpg" alt="Create 26"></picture>
+        <div class="inner">
+          <div class="tag">III · 03 — Work</div>
+          <h3 class="hg"><span class="hg-t">Create 26 <em class="u">coworking</em></span></h3>
+          <p>A quiet floor of private desks and meeting rooms in the Twenty Six building. Ask reception and we'll arrange a desk.</p>
+          <a href="pleasures.html#coworking" class="more">Request a desk →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- BREAKFAST COFFEE → DANUBE SEQUENCE — one continuous cinematic scene:
      breakfast photo → coffee spill (120f) → breakfast facts → coffee swirl
      morphs into the Danube (60f) → Budapest photo → neighbourhood titles. -->
-<section class="bk-coffee-scene" data-label="03 / Breakfast" id="breakfast">
+<section class="bk-coffee-scene" data-label="04 / Breakfast" id="breakfast">
   <div class="bk-coffee-stage">
     <div class="bk-photo-bg" aria-hidden="true"></div>
     <canvas class="bk-coffee-canvas" id="bkCoffeeCanvas" aria-hidden="true"></canvas>
@@ -2776,7 +2775,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
 </section>
 
 <!-- RESERVE -->
-<section class="reserve-plate" id="reserve" data-label="05 / Reservations">
+<section class="reserve-plate" id="reserve" data-label="06 / Reservations">
   <div class="reserve-inner">
     <div class="reserve-over">06 / Reservations</div>
     <h2 class="hg hg-words">Begin <em class="u">your</em><br>Budapest chapter.</h2>
@@ -2997,7 +2996,6 @@ window.whenLibsReady = function (fn) {
     });
 
     var bridge = document.getElementById('ritualsSpotlight');
-    var cinema = document.getElementById('roomsCinema');
     if (bridge) {
       gsap.timeline({
         defaults: { ease: 'none' },
@@ -3022,22 +3020,6 @@ window.whenLibsReady = function (fn) {
           duration: 0.18
         }, 0.18)
         .to('.spotlight-kicker', { opacity: 0, y: -16, duration: 0.26 }, 0.68);
-    }
-    // Cinema dims as you leave it toward the next section. Re-pointed from the
-    // spotlight bridge (which now sits ABOVE the carousel) to #breakfast (the
-    // section that now follows the carousel), preserving the same exit effect.
-    // Desktop only: on mobile the coffee scene is collapsed (body.bk-static),
-    // #breakfast sits right after the stacked galleries, and this dim would
-    // black out the last rooms' photos while they're still on screen.
-    if (cinema && !window.matchMedia('(max-width: 880px)').matches) {
-      gsap.to(cinema, {
-        opacity: 0.12,
-        scale: 0.992,
-        filter: 'brightness(0.22) saturate(0.58)',
-        transformOrigin: '50% 100%',
-        ease: 'none',
-        scrollTrigger: { trigger: '#breakfast', start: 'top 48%', end: 'top -18%', scrub: 2.8 }
-      });
     }
     if (bridge) {
       gsap.fromTo('#pleasures .bg', {
@@ -3291,12 +3273,12 @@ window.whenLibsReady = function (fn) {
   }, { passive: true });
   onScroll();
 
-  // "Next chapter" — skip the rooms carousel, glide to the section below it
-  // (Breakfast, now that Little Luxuries sits above the carousel).
+  // "Next chapter" — skip the rooms carousel, glide to Little Luxuries below it.
   var nextChapter = document.getElementById('nextChapter');
   if (nextChapter) {
     nextChapter.addEventListener('click', function () {
-      var target = document.getElementById('breakfast');
+      var lamp = document.getElementById('ritualsSpotlight');
+      var target = lamp && lamp.offsetHeight ? lamp : document.getElementById('pleasures');
       if (!target) return;
       if (window.__lenis && typeof window.__lenis.scrollTo === 'function') {
         window.__lenis.scrollTo(target, { offset: 0, duration: 1.1 });
@@ -3373,12 +3355,15 @@ window.whenLibsReady = function (fn) {
   var stage  = document.getElementById('roomStage');
   if (cinema && stage) {
     var ROOM_COLORS = {
-      'presidential': { bg: '#4F0014', ink: '#EDE7DA' },
+      // First and last set the seams (client, 2026-11-18): the first room is the
+      // green of the section above, so the two run together; the last is the
+      // house wine, which fades on into the dark of the lamp scene.
+      'presidential': { bg: '#123524', ink: '#EDE7DA' },
       'king':         { bg: '#B0CABA', ink: '#0B1410' },   // pastel sage green, ink letters
       'junior':       { bg: '#B0B0AB', ink: '#0B1410' },   // warm pastel grey, ink letters
       'deluxe':       { bg: '#A3BAC9', ink: '#0B1410' },   // pastel slate blue, ink letters
       'deluxe-queen': { bg: '#D4B0B0', ink: '#0B1410' },   // dusty rose, ink letters
-      'superior':     { bg: '#EDE7DA', ink: '#0B1410' }    // paper / site background, ink letters
+      'superior':     { bg: '#4F0014', ink: '#EDE7DA' }    // house wine, paper letters
     };
     var listButtons = stage.querySelectorAll('.room-list button');
     var galleries   = stage.querySelectorAll('.room-gallery');
@@ -3606,39 +3591,11 @@ body.classList.toggle('in-cinema', e.isIntersecting);
 </script>
 
 <script>
-/* SPOTLIGHT HERO — entrance (prep→reflow→go), language toggle, cursor-reveal + idle orbit. */
+/* HERO — entrance (prep→reflow→go): visible by default, hidden and revealed
+   only once mounted, so a paused tab never freezes it invisible. */
 (function () {
   var hero = document.getElementById('stage');
-  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // Entrance: visible by default; hide-then-reveal only once mounted (paused-tab safe).
-  if (hero && !reduce) { hero.classList.add('prep'); void hero.offsetWidth; hero.classList.add('go'); }
-
-  // Cursor spotlight: ease a radial mask toward the pointer; idle-orbit when not active.
-  var lit = document.getElementById('spLit'), ring = document.getElementById('spRing');
-  if (!hero || !lit) return;
-  if (reduce) { lit.style.webkitMask = 'none'; lit.style.mask = 'none'; if (ring) ring.style.display = 'none'; return; }
-  if (matchMedia('(hover: none)').matches) return;
-  var w = innerWidth, ht = innerHeight, mx = w * 0.52, my = ht * 0.42, cx = mx, cy = my, active = false;
-  addEventListener('resize', function () { w = innerWidth; ht = innerHeight; }, { passive: true });
-  hero.addEventListener('mousemove', function (e) {
-    mx = e.clientX; my = e.clientY; active = true;
-    if (ring) ring.style.opacity = '1';
-    document.body.classList.add('in-hero');
-  }, { passive: true });
-  hero.addEventListener('mouseleave', function () {
-    active = false;
-    if (ring) ring.style.opacity = '0';
-    document.body.classList.remove('in-hero');
-  });
-  var t = 0;
-  (function loop () {
-    if (!active) { t += 0.006; mx = w * (0.5 + Math.cos(t) * 0.26); my = ht * (0.42 + Math.sin(t * 1.3) * 0.16); }
-    cx += (mx - cx) * 0.14; cy += (my - cy) * 0.14;
-    lit.style.setProperty('--mx', cx + 'px'); lit.style.setProperty('--my', cy + 'px');
-    if (ring) { ring.style.left = cx + 'px'; ring.style.top = cy + 'px'; }
-    requestAnimationFrame(loop);
-  })();
+  if (hero && !matchMedia('(prefers-reduced-motion: reduce)').matches) { hero.classList.add('prep'); void hero.offsetWidth; hero.classList.add('go'); }
 })();
 </script>
 <script>
@@ -3887,8 +3844,8 @@ body.classList.toggle('in-cinema', e.isIntersecting);
 
   var CH = [
     { num: '01', name: 'The House' },
-    { num: '02', name: 'Little Luxuries' },
-    { num: '03', name: 'Rooms' },
+    { num: '02', name: 'Rooms' },
+    { num: '03', name: 'Little Luxuries' },
     { num: '04', name: 'Breakfast' },
     { num: '05', name: 'Neighbourhood' },
     { num: '06', name: 'Reservations' }
@@ -3906,12 +3863,14 @@ body.classList.toggle('in-cinema', e.isIntersecting);
     var bk = document.getElementById('breakfast');
     var reserve = document.getElementById('reserve');
     if (!stage || !rituals || !cinema || !bk || !reserve) return;
+    // the lamp scene collapses on phones and under reduced motion
+    var lux = rituals.offsetHeight ? rituals : document.getElementById('pleasures');
     var bkSpan = Math.max(1, bk.offsetHeight - vh);
     var split = bk.offsetTop + 0.50 * bkSpan;      // Breakfast→Neighbourhood handover
     bounds = [
       0,
-      rituals.offsetTop,
       cinema.offsetTop,
+      lux.offsetTop,
       bk.offsetTop,
       split + vh * 0.5,
       reserve.offsetTop
@@ -3919,8 +3878,8 @@ body.classList.toggle('in-cinema', e.isIntersecting);
     endP = document.documentElement.scrollHeight - vh * 0.5;
     targets = [
       0,
-      rituals.offsetTop,
       cinema.offsetTop,
+      lux.offsetTop,
       bk.offsetTop,
       bk.offsetTop + bkSpan,                       // scene end: Danube photo + titles
       reserve.offsetTop
