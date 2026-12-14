@@ -50,7 +50,7 @@
   --ease:    cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
+/* no scroll-behavior: smooth here: it lost the jump to #section on arrival. Lenis glides in-page links. */
 body { font-family: 'Schibsted Grotesk', sans-serif; font-weight: 400; background: var(--paper); color: var(--text); font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 a { color: inherit; text-decoration: none; }
 ::selection { background: var(--accent); color: var(--ink); }
@@ -70,12 +70,6 @@ nav.top { position: sticky; top: 0; left: 0; right: 0; z-index: 80; padding: 22p
 .page-header h1 { font-family: 'Libre Caslon Text', serif; font-weight: 400; font-size: clamp(40px, 5vw, 72px); line-height: 1.05; color: var(--ink); letter-spacing: -0.015em; margin-bottom: 16px; }
 .page-header p { font-size: 17px; line-height: 1.55; color: var(--text-2); max-width: 560px; font-weight: 300; }
 
-/* FAQ */
-
-  width: 100%; background: none; border: none; text-align: left; font: inherit; color: inherit; }
-
-/* CTA */
-
 /* FOOTER — oversized (~75vh), rounded top, photo + dark scrim, slide-up reveal. Shared site-wide. */
 footer {
   position: relative; z-index: 3;
@@ -92,8 +86,8 @@ footer {
 }
 footer.foot-armed { transform: translate3d(0, 84px, 0); opacity: 0; }
 footer.foot-armed.foot-revealed { transform: none; opacity: 1; }
-footer::before { content: ""; position: absolute; inset: 0; background: url('../assets/brand/zoltan-tasi-FHbPlnJBhT0-unsplash.webp') center / cover no-repeat; opacity: 0.52; filter: grayscale(0.12) contrast(1.06); z-index: -2; }
-footer::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(9,11,10,0.4) 0%, rgba(8,10,9,0.84) 100%); z-index: -1; }
+footer::before { content: ""; position: absolute; inset: 0; background: url('../assets/brand/zoltan-tasi-FHbPlnJBhT0-unsplash.webp') center / cover no-repeat; opacity: 0.62; filter: grayscale(0.12) contrast(1.06); z-index: -2; }
+footer::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(9,11,10,0.3) 0%, rgba(8,10,9,0.74) 100%); z-index: -1; }
 .foot-grid { position: relative; width: 100%; max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: clamp(32px, 4vw, 56px); padding-bottom: 40px; border-bottom: 1px solid rgba(255,255,255,0.1); }
 .foot-grid h3 { font-family: 'Libre Caslon Text', serif; font-size: 28px; color: #fff; font-weight: 500; }
 .foot-grid .sub { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(255,255,255,0.4); margin: 8px 0 24px; }
@@ -108,13 +102,6 @@ footer::after { content: ""; position: absolute; inset: 0; background: linear-gr
 
 @media (max-width: 1024px) {
   .nav-links { display: none; }
-    position: sticky; top: 86px; z-index: 20;
-    display: flex; gap: 22px; overflow-x: auto; -webkit-overflow-scrolling: touch;
-    margin: 0 calc(-1 * clamp(24px, 6vw, 96px)) 32px;
-    padding: 12px clamp(24px, 6vw, 96px);
-    background: var(--paper); border-bottom: 1px solid var(--rule);
-    scrollbar-width: none;
-  }
   .foot-grid { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 640px) { .foot-grid { grid-template-columns: 1fr; } }
@@ -393,6 +380,14 @@ body.menu-open nav.top { transform: none !important; }
 .legal-table td { border-bottom: 1px solid var(--rule); padding: 11px 12px 11px 0; color: var(--text-2); font-weight: 300; line-height: 1.6; vertical-align: top; }
 .legal-table td:first-child { color: var(--text); width: 34%; }
 .legal-scroll { overflow-x: auto; }
+/* on a phone three columns left one word to a line: each row becomes a short block */
+@media (max-width: 640px) {
+  .legal-table, .legal-table tbody, .legal-table tr, .legal-table td { display: block; width: auto; }
+  .legal-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .legal-table tr { border-bottom: 1px solid var(--rule); padding: 12px 0; }
+  .legal-table td, .legal-table td:first-child { border: 0; padding: 2px 0; width: auto; }
+  .legal-table td:first-child { font-weight: 500; }
+}
 .legal-todo { display: inline-block; background: #FBEAEA; border: 1px dashed #C0392B; color: #9B2C2C; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.12em; padding: 2px 8px; }
 .legal-draft { background: #FBEAEA; border: 1px solid #C0392B; padding: 16px 20px; margin-bottom: 30px; }
 .legal-draft p { color: #9B2C2C; font-size: 14px; margin: 0; font-weight: 400; }
@@ -429,6 +424,13 @@ body.menu-open nav.top { transform: none !important; }
    italic word is kept for the first and last headings of the homepage only
    (client, 2026-12-14). The <span class="hg-t"> wrappers are inert. */
 .hg, .sp-fill, .dish.combo .dish-name { color: rgba(240,234,214,0.92) !important; }
+
+/* Fingers need more than a line of small type: these links get a taller hit
+   area on touch screens. Nothing changes to the eye. */
+@media (pointer: coarse) {
+  .foot-bar a, .logo-mark { position: relative; }
+  .foot-bar a::after, .logo-mark::after { content: ""; position: absolute; inset: -9px 0; }
+}
 </style>
 </head>
 <body>
@@ -636,8 +638,7 @@ body.menu-open nav.top { transform: none !important; }
       wheelMultiplier: 1.2,
       touchMultiplier: 1.8,
       smoothWheel: true,
-      autoResize: true,
-      anchors: true
+      autoResize: true            /* no `anchors`: this page's links scroll clear of the bar themselves */
     });
     function raf (time) { lenis.raf(time); requestAnimationFrame(raf); }
     requestAnimationFrame(raf);
@@ -700,7 +701,14 @@ body.menu-open nav.top { transform: none !important; }
       gsap.set(blocks, { opacity: 0, y: 26 });
       ScrollTrigger.batch(blocks, {
         start: 'top 90%',
-        onEnter: function (b) { gsap.to(b, { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out', stagger: 0.09, overwrite: true }); }
+        onEnter: function (b) {
+          // A jump down the page (a #link, the End key) enters everything it passed at once.
+          // Those simply appear; the queue is for what is on screen, or it waits for seconds.
+          var here = b.filter(function (el) { return el.getBoundingClientRect().bottom > 0; });
+          var past = b.filter(function (el) { return here.indexOf(el) < 0; });
+          if (past.length) gsap.set(past, { opacity: 1, y: 0, overwrite: true });
+          if (here.length) gsap.to(here, { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out', stagger: 0.09, overwrite: true });
+        }
       });
     }
     window.addEventListener('load', function () { ScrollTrigger.refresh(); });

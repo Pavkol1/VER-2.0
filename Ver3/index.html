@@ -29,6 +29,10 @@
 <!-- LCP: the fullscreen loader poster paints before anything else on every visit -->
 <link rel="preload" as="image" href="assets/brand/hero.webp" fetchpriority="high">
 <script>
+/* Backdrops far below the first screen wait until the page has loaded (see BACKDROPS). */
+if ('IntersectionObserver' in window) document.documentElement.classList.add('bg-wait');
+</script>
+<script>
 /* Page-transition entry: if the previous page set the flag, start covered
    (html.pt-in) so the sweep panel can exit over the first paint. */
 (function () { try { if (sessionStorage.getItem('pt') === '1') { sessionStorage.removeItem('pt'); document.documentElement.classList.add('pt-in'); } } catch (e) {} })();
@@ -57,7 +61,7 @@
   --ease:    cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
+/* no scroll-behavior: smooth here: it lost the jump to #section on arrival. Lenis glides in-page links. */
 body {
   font-family: 'Schibsted Grotesk', sans-serif;
   font-weight: 400;
@@ -226,9 +230,11 @@ body.in-cinema nav.top .logo-svg { --wm-dark: #2a1f0e; }
 .hero-scene { position: absolute; inset: 0; transform-origin: 58% 40%; animation: heroBreathe 24s ease-in-out infinite alternate; }
 @keyframes heroBreathe { from { transform: scale(1); } to { transform: scale(1.07); } }
 #heroHaze, #heroDust { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-#heroHaze { mix-blend-mode: screen; filter: blur(18px); animation: hazeBreath 9s ease-in-out infinite alternate; }
+#heroHaze { animation: hazeBreath 9s ease-in-out infinite alternate; }
+/* out of sight, or under the next card: everything in the hero holds still */
+html.hero-rest .hero-scene, html.hero-rest #heroHaze, html.hero-rest .hl-spark { animation-play-state: paused; }
 @keyframes hazeBreath { from { opacity: 0.78; } to { opacity: 1; } }
-.hl-sparks { filter: drop-shadow(0 0 1.2px rgba(255,250,232,0.9)) drop-shadow(0 0 3px rgba(255,236,190,0.35)); }
+.hl-sparks > g { filter: drop-shadow(0 0 1.2px rgba(255,250,232,0.9)) drop-shadow(0 0 3px rgba(255,236,190,0.35)); }
 .hl-spark { opacity: 0; transform-origin: 0 0; animation: hlTwinkle 6.5s ease-in-out infinite; }
 @keyframes hlTwinkle { 0%, 80%, 100% { opacity: 0; transform: scale(0.2) rotate(0deg); } 85% { opacity: 0.85; transform: scale(1) rotate(25deg); } 90% { opacity: 0; transform: scale(0.35) rotate(50deg); } }
 @media (prefers-reduced-motion: reduce) { .hero-scene, #heroHaze, .hl-spark { animation: none !important; } .hl-spark { opacity: 0; } }
@@ -273,7 +279,10 @@ body.in-cinema nav.top .logo-svg { --wm-dark: #2a1f0e; }
   color: var(--paper);
   pointer-events: none;
 }
-.hero-logo svg { display: block; width: 100%; height: auto; overflow: visible;
+.hero-logo svg { display: block; width: 100%; height: auto; overflow: visible; }
+.hero-logo .hl-glints { position: absolute; inset: 0; will-change: transform; animation: hlIn 1.8s var(--ease) 0.25s both; }
+html.hl-docked .hl-spark { animation: none; }
+.hero-logo .logo-svg {
   filter: drop-shadow(0 1px 1px rgba(4,16,18,0.55)) drop-shadow(0 0 28px rgba(4,16,18,0.55));
   animation: hlIn 1.8s var(--ease) 0.25s both; }
 @keyframes hlIn { from { opacity: 0; transform: scale(0.985); } to { opacity: 1; transform: none; } }
@@ -511,10 +520,10 @@ body:not(.page-home) { --logo-init-p: 1; }
 /* the bevelled window shows the mat's pale core, lit from the top left */
 .ia-art { position: relative; aspect-ratio: 1448 / 1086; background: #0a110d; overflow: hidden;
   border: 3px solid; border-color: #4f4b40 #b9af96 #d8cfb6 #6f6a5a; box-shadow: inset 1px 2px 5px rgba(0,0,0,0.6); }
-.ia-art svg { width: 100%; height: 100%; display: block; }
-/* Strokes rest fully retracted (dashoffset = length, written by JS) so the
-   finished drawing never flashes before the pen starts. */
-.ia-art svg g { opacity: 0.95; filter: drop-shadow(0 0 5px rgba(217, 178, 94, 0.45)); }
+/* A pen drawing (window.penSketch): the ink, and under it a quarter-size glow. */
+.pen { position: absolute; inset: 0; }
+.pen canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ia-art .pen { opacity: 0.95; }
 .ia-glass { position: absolute; inset: var(--fw); pointer-events: none; z-index: 2;
   background: linear-gradient(118deg, rgba(255,255,255,0) 30%, rgba(255,255,255,0.07) 38%, rgba(255,255,255,0) 45%, rgba(255,255,255,0.035) 58%, rgba(255,255,255,0) 64%) var(--gx, 80%) 0 / 240% 100% no-repeat; }
 /* a small, rubbed brass plaque on the bottom rail */
@@ -751,8 +760,9 @@ body:not(.page-home) { --logo-init-p: 1; }
 .scrollcue .line {
   width: 1px; height: 52px;
   background: linear-gradient(180deg, transparent, rgba(255,255,255,0.6), transparent);
-  animation: scrolldrop 2.2s ease-in-out infinite;
+  animation: scrolldrop 2.2s ease-in-out infinite paused;
 }
+.scrollcue.in-sight .line { animation-play-state: running; }
 @keyframes scrolldrop {
   0%, 100% { opacity: 0.3; transform: translateY(-8px); }
   50% { opacity: 1; transform: translateY(8px); }
@@ -1257,6 +1267,8 @@ body:not(.page-home) { --logo-init-p: 1; }
   .rooms-cinema { transition: none; }
   .panel-current, .room-gallery { animation: none; }
   .spotlight-bridge { display: none !important; }
+  /* nothing above it to dissolve into: without this it slid 420px over the rooms */
+  #pleasures { margin-top: 0 !important; -webkit-mask-image: none !important; mask-image: none !important; }
 }
 
 @media (max-width: 880px) {
@@ -1365,8 +1377,8 @@ body:not(.page-home) { --logo-init-p: 1; }
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(5,6,5,0.38), rgba(5,6,5,0.24) 58%, rgba(5,6,5,0.12)),
-    radial-gradient(ellipse at 50% 18%, transparent 0%, rgba(5,6,5,0.18) 44%, rgba(5,6,5,0.5) 100%);
+    linear-gradient(180deg, rgba(5,6,5,0.18), rgba(5,6,5,0.1) 58%, rgba(5,6,5,0.05)),
+    radial-gradient(ellipse at 50% 18%, transparent 0%, rgba(5,6,5,0.08) 44%, rgba(5,6,5,0.24) 100%);
 }
 .spotlight-copy {
   display: none;
@@ -1392,7 +1404,7 @@ body:not(.page-home) { --logo-init-p: 1; }
   background-image: url('assets/brand/luxuries-middle-scene.webp') !important;
   background-position: center center;
   background-size: 100% 100%;
-  filter: brightness(0.76) saturate(0.9) contrast(1);
+  filter: brightness(1.04) saturate(1) contrast(1.02);
   transform: none !important;
 }
 #pleasures {
@@ -1404,8 +1416,8 @@ body:not(.page-home) { --logo-init-p: 1; }
 }
 #pleasures .bg::after {
   background:
-    linear-gradient(180deg, rgba(5,6,5,0.2) 0%, rgba(5,6,5,0.04) 34%, rgba(5,6,5,0.2) 66%, rgba(5,6,5,0.58) 100%),
-    radial-gradient(ellipse at 50% 36%, transparent 0%, rgba(5,6,5,0.18) 48%, rgba(5,6,5,0.56) 100%);
+    linear-gradient(180deg, rgba(5,6,5,0.1) 0%, rgba(5,6,5,0.02) 34%, rgba(5,6,5,0.1) 66%, rgba(5,6,5,0.34) 100%),
+    radial-gradient(ellipse at 50% 36%, transparent 0%, rgba(5,6,5,0.08) 48%, rgba(5,6,5,0.3) 100%);
 }
 .pleasures-body {
   position: relative;
@@ -1429,7 +1441,7 @@ body:not(.page-home) { --logo-init-p: 1; }
   background-repeat: no-repeat;
   background-position: center center;
   background-size: 100% 100%;
-  filter: brightness(var(--pleasures-body-brightness, 0.86)) saturate(0.94) contrast(1.02);
+  filter: brightness(var(--pleasures-body-brightness, 1)) saturate(0.94) contrast(1.02);
   transform: none;
   will-change: filter, transform;
 }
@@ -1442,7 +1454,7 @@ body:not(.page-home) { --logo-init-p: 1; }
     /* the house wine rises under the cards, then settles into the dark the
        breakfast scene below starts from */
     linear-gradient(180deg, transparent 38%, rgba(79,0,20,0.4) 62%, rgba(79,0,20,0.85) 76%, #3a0310 86%, #1a060b 94%, #0B0907 100%),
-    linear-gradient(180deg, rgba(5,6,5,0.52) 0%, rgba(5,6,5,0.36) 30%, rgba(5,6,5,0.4) 62%, rgba(5,6,5,0.55) 92%, rgba(5,6,5,0) 100%),
+    linear-gradient(180deg, rgba(5,6,5,0.26) 0%, rgba(5,6,5,0.16) 30%, rgba(5,6,5,0.18) 62%, rgba(5,6,5,0.28) 92%, rgba(5,6,5,0) 100%),
     radial-gradient(ellipse at 50% 0%, rgba(185,144,78,0.16), transparent 42%);
 }
 .pleasures-body .body-inner {
@@ -1465,7 +1477,7 @@ body:not(.page-home) { --logo-init-p: 1; }
 .pcard.b { grid-column: 7 / 13; }
 .pcard.c { grid-column: 7 / 13; }
 .pcard img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s var(--ease); }
-.pleasures-body .pcard img { opacity: 0.86; filter: brightness(0.78) saturate(0.88); }
+.pleasures-body .pcard img { filter: brightness(0.96) saturate(0.98); }
 .pcard:hover img { transform: scale(1.05); }
 .pcard::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(13,11,8,0) 35%, rgba(13,11,8,0.85) 100%); }
 .pcard .inner { position: absolute; z-index: 2; left: clamp(20px, 2vw, 32px); right: clamp(20px, 2vw, 32px); bottom: clamp(20px, 2vw, 32px); color: #fff; }
@@ -1528,7 +1540,7 @@ body:not(.page-home) { --logo-init-p: 1; }
   z-index: 0;
   background: url('assets/brand/breakfast-new.webp') center / cover no-repeat;
   transform: scale(1.04);
-  filter: brightness(var(--bk-photo-brightness, 0.82)) saturate(0.92);
+  filter: brightness(var(--bk-photo-brightness, 0.98)) saturate(1);
   opacity: var(--bk-photo-opacity, 1);
 }
 /* Three stages. The pour is still a scrubbed frame sequence — you pour the
@@ -1582,8 +1594,8 @@ body:not(.page-home) { --logo-init-p: 1; }
   z-index: 7;
   pointer-events: none;
   background:
-    radial-gradient(95% 80% at 50% 42%, rgba(11,9,7,0.04) 0%, rgba(11,9,7,0.5) 74%, rgba(11,9,7,0.8) 100%),
-    linear-gradient(180deg, rgba(11,9,7,0.22) 0%, rgba(11,9,7,0.28) 58%, rgba(11,9,7,0.78) 100%);
+    radial-gradient(95% 80% at 50% 42%, rgba(11,9,7,0.02) 0%, rgba(11,9,7,0.3) 74%, rgba(11,9,7,0.55) 100%),
+    linear-gradient(180deg, rgba(11,9,7,0.12) 0%, rgba(11,9,7,0.16) 58%, rgba(11,9,7,0.56) 100%);
 }
 .bk-scene-grain {
   position: absolute;
@@ -1658,7 +1670,7 @@ body.bk-static .bk-coffee-content {
   opacity: 1;
   pointer-events: auto;
   padding: clamp(80px, 14vw, 130px) clamp(24px, 6vw, 96px);
-  background: linear-gradient(rgba(11,9,7,0.78), rgba(11,9,7,0.9)), url('assets/coffee/coffee-final.webp') center / cover no-repeat;
+  background: linear-gradient(rgba(11,9,7,0.56), rgba(11,9,7,0.72)), url('assets/coffee/coffee-final.webp') center / cover no-repeat;
 }
 body.bk-static .dn-content {
   position: relative;
@@ -1667,7 +1679,7 @@ body.bk-static .dn-content {
   opacity: 1;
   pointer-events: auto;
   padding: clamp(110px, 22vw, 180px) clamp(24px, 6vw, 96px) clamp(48px, 8vw, 80px);
-  background: linear-gradient(180deg, rgba(11,9,7,0.42), rgba(11,9,7,0.72)), url('assets/brand/sky-evening.webp') center / cover no-repeat;
+  background: linear-gradient(180deg, rgba(11,9,7,0.24), rgba(11,9,7,0.52)), url('assets/brand/sky-evening.webp') center / cover no-repeat;
 }
 /* The district list and the map live inside the stage, so without this they
    stayed at opacity 0 with no controller left to raise them — the one thing a
@@ -1680,7 +1692,7 @@ body.bk-static .dn-detail {
   pointer-events: auto;
   align-content: start;
   padding: 0 clamp(24px, 6vw, 96px) clamp(72px, 12vw, 110px);
-  background: linear-gradient(180deg, rgba(11,9,7,0.72), rgba(11,9,7,0.86)), url('assets/brand/sky-evening.webp') center / cover no-repeat;
+  background: linear-gradient(180deg, rgba(11,9,7,0.54), rgba(11,9,7,0.7)), url('assets/brand/sky-evening.webp') center / cover no-repeat;
 }
 body.bk-static .dn-detail .neigh-map { height: min(70vh, 460px); }
 .bk-hero-copy {
@@ -1920,10 +1932,10 @@ body.bk-static .dn-detail .neigh-map { height: min(70vh, 460px); }
   content: "";
   position: absolute; inset: 0;
   background: url('assets/brand/A__4T4B8254.webp') center / cover no-repeat;
-  opacity: 0.45;
+  opacity: 0.55;
   filter: grayscale(0.18) contrast(1.05);
 }
-.reserve-plate::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 0%, rgba(13,11,8,0.5) 100%); }
+.reserve-plate::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 0%, rgba(13,11,8,0.36) 100%); }
 .reserve-inner { position: relative; z-index: 2; max-width: 900px; margin: 0 auto; text-align: center; width: 100%; }
 .reserve-over { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--accent); margin-bottom: 28px; display: inline-flex; align-items: center; gap: 12px; }
 .reserve-over::before, .reserve-over::after { content: ""; width: 32px; height: 1px; background: var(--accent); }
@@ -1972,8 +1984,8 @@ footer {
 /* Reveal is JS-armed so a no-JS load keeps the footer fully visible. */
 footer.foot-armed { transform: translate3d(0, 84px, 0); opacity: 0; }
 footer.foot-armed.foot-revealed { transform: none; opacity: 1; }
-footer::before { content: ""; position: absolute; inset: 0; background: url('assets/brand/zoltan-tasi-FHbPlnJBhT0-unsplash.webp') center / cover no-repeat; opacity: 0.52; filter: grayscale(0.12) contrast(1.06); z-index: -2; }
-footer::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(9,11,10,0.4) 0%, rgba(8,10,9,0.84) 100%); z-index: -1; }
+footer::before { content: ""; position: absolute; inset: 0; background: url('assets/brand/zoltan-tasi-FHbPlnJBhT0-unsplash.webp') center / cover no-repeat; opacity: 0.62; filter: grayscale(0.12) contrast(1.06); z-index: -2; }
+footer::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(9,11,10,0.3) 0%, rgba(8,10,9,0.74) 100%); z-index: -1; }
 .foot-grid { position: relative; width: 100%; max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: clamp(32px, 4vw, 56px); padding-bottom: 40px; border-bottom: 1px solid rgba(255,255,255,0.1); }
 .foot-grid h3 { font-family: 'Libre Caslon Text', serif; font-size: 28px; color: #fff; font-weight: 500; }
 .foot-grid .sub { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(255,255,255,0.4); margin: 8px 0 24px; }
@@ -1995,8 +2007,6 @@ footer::after { content: ""; position: absolute; inset: 0; background: linear-gr
   transition: opacity 1.15s var(--ease), filter 1.15s var(--ease), transform 1.15s var(--ease);
 }
 .loader.done { opacity: 0; filter: blur(18px) brightness(1.12); transform: scale(1.045) translateY(-1.5%); pointer-events: none; }
-.loader-sketch { position: absolute; inset: 0; width: 100%; height: 100%; }
-.loader-sketch g { filter: drop-shadow(0 0 3px rgba(217, 178, 94, 0.38)); }
 html.loader-skip .loader { display: none; }
 .loader::after {
   content: "";
@@ -2186,6 +2196,7 @@ body.menu-open nav.top { transform: none !important; }
   .pcard.a, .pcard.b, .pcard.c { grid-column: 1 / -1; grid-row: span 1; min-height: 300px; }
   .reserve-form { grid-template-columns: 1fr; }
   .reserve-form .field { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .reserve-form .go { min-height: 56px; }
   .foot-grid { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 640px) {
@@ -2306,23 +2317,36 @@ em.u::after, .intro-strip h2 .w.em-word::after { background: linear-gradient(90d
    "sheet" classes to undo. */
 html.sheets main > .sheet { position: sticky; top: min(0px, calc(100vh - var(--sh, 100vh))); overflow: clip; }
 html.sheets main > .sheet ~ .sheet { border-radius: 28px 28px 0 0; box-shadow: 0 -24px 56px rgba(0,0,0,0.42); }
+html.sheets main > .sheet.is-under { opacity: 0; }
+html.sheets .sheet.is-under, html.sheets .sheet.is-under *, html.sheets .sheet.is-under *::before, html.sheets .sheet.is-under *::after { animation-play-state: paused !important; }
+html.sheets footer { z-index: 20; }   /* it lifts over the last card, not under it */
 html.sheets .photo-hero::after { display: none; }
 html.sheets .rooms-cinema { padding-bottom: 0; }
 html.sheets .rooms-cinema::after { display: none; }
 html.sheets .bk-coffee-scene::before { display: none; }
 /* the lamp scene arrives as a card, so its photo is there from the start
    rather than brightening out of black as it used to */
-html.sheets .spotlight-photo { opacity: 1 !important; filter: brightness(0.82) saturate(0.92) contrast(1.02) !important; }
+html.sheets .spotlight-photo { opacity: 1 !important; filter: brightness(1.04) saturate(1) contrast(1.02) !important; }
 html.sheets .pleasures-body::after {
   background:
     linear-gradient(180deg, transparent 40%, rgba(79,0,20,0.4) 72%, rgba(79,0,20,0.9) 92%, #4F0014 100%),
-    linear-gradient(180deg, rgba(5,6,5,0.52) 0%, rgba(5,6,5,0.36) 30%, rgba(5,6,5,0.4) 62%, rgba(5,6,5,0.55) 92%, rgba(5,6,5,0) 100%),
+    linear-gradient(180deg, rgba(5,6,5,0.26) 0%, rgba(5,6,5,0.16) 30%, rgba(5,6,5,0.18) 62%, rgba(5,6,5,0.28) 92%, rgba(5,6,5,0) 100%),
     radial-gradient(ellipse at 50% 0%, rgba(185,144,78,0.16), transparent 42%);
 }
 @media (max-width: 880px) {
   html.sheets main > .sheet ~ .sheet { border-radius: 20px 20px 0 0; }
   html.sheets .pleasures-body::after { background: linear-gradient(180deg, #0d0508 0%, #1c0610 28%, #300511 56%, #420213 80%, #4F0014 100%); }
 }
+
+/* ── BACKDROPS: about 1 MB of photographs sit in the sections below. They
+   are fetched once the page itself has loaded, or when their section is within
+   two screens, whichever comes first (.bg-on, set by the BACKDROPS script). */
+html.bg-wait .spotlight-bridge:not(.bg-on) .spotlight-photo,
+html.bg-wait #pleasures:not(.bg-on) .bg,
+html.bg-wait .pleasures-body:not(.bg-on)::before,
+html.bg-wait .bk-coffee-scene:not(.bg-on) :is(.bk-photo-bg, .dn-photo, .dn-sky, .bk-coffee-content, .dn-content, .dn-detail),
+html.bg-wait .reserve-plate:not(.bg-on)::before,
+html.bg-wait footer:not(.bg-on)::before { background-image: none !important; }
 
 /* ── Why book direct in a soft blue (client, 2026-12-11: "a pleasant blue, easy
    on the eyes") ── a muted powder blue from the carousel's slate family; every
@@ -2340,6 +2364,13 @@ html.sheets .pleasures-body::after {
 .trust-card h3 { color: var(--tg-ink); }
 .trust-card .tc-note { color: var(--tg-text); }
 a.tc-note:hover { color: var(--tg-ink); }
+
+/* Fingers need more than a line of small type: these links get a taller hit
+   area on touch screens. Nothing changes to the eye. */
+@media (pointer: coarse) {
+  .foot-bar a, a.more, .bk-cta, a.tc-note { position: relative; }
+  .foot-bar a::after, a.more::after, .bk-cta::after, a.tc-note::after { content: ""; position: absolute; inset: -9px 0; }
+}
 </style>
 <script type="application/ld+json">
 {
@@ -2403,8 +2434,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
 
 <!-- SITE LOADER — plays the living green wall while the page settles -->
 <div class="loader" id="siteLoader" aria-hidden="true">
-  <svg class="loader-sketch" id="loaderSketch" viewBox="0 0 1448 1086"
-       preserveAspectRatio="xMidYMid slice" focusable="false" aria-hidden="true"></svg>
+  <div class="pen" id="loaderSketch"></div>
   <div class="loader-core">
     <span class="loader-line"><span></span></span>
   </div>
@@ -2470,7 +2500,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
     </div>
   </div>
 </div>
-<div class="hero-logo" id="heroLogo" aria-hidden="true"><svg class="logo-svg" viewBox="8 0 592 152" focusable="false"><use href="#wmBody" class="wm-body"/><use href="#wmLight" class="wm-light"/><use href="#wmHotel" class="wm-script"/><g class="hl-sparks" fill="#FFFBEE"><g transform="translate(29 6)"><use href="#wmGlint" class="hl-spark" style="animation-delay:0.4s"/></g><g transform="translate(112 4)"><use href="#wmGlint" class="hl-spark" style="animation-delay:1.5s"/></g><g transform="translate(206 12)"><use href="#wmGlint" class="hl-spark" style="animation-delay:2.6s"/></g><g transform="translate(318 5)"><use href="#wmGlint" class="hl-spark" style="animation-delay:3.7s"/></g><g transform="translate(481 4)"><use href="#wmGlint" class="hl-spark" style="animation-delay:4.8s"/></g><g transform="translate(566 9)"><use href="#wmGlint" class="hl-spark" style="animation-delay:5.9s"/></g><g transform="translate(276 116)"><use href="#wmGlint" class="hl-spark" style="animation-delay:3.2s"/></g></g></svg></div>
+<div class="hero-logo" id="heroLogo" aria-hidden="true"><svg class="logo-svg" viewBox="8 0 592 152" focusable="false"><use href="#wmBody" class="wm-body"/><use href="#wmLight" class="wm-light"/><use href="#wmHotel" class="wm-script"/></svg><svg class="hl-glints" viewBox="8 0 592 152" focusable="false"><g class="hl-sparks" fill="#FFFBEE"><g transform="translate(29 6)"><use href="#wmGlint" class="hl-spark" style="animation-delay:0.4s"/></g><g transform="translate(112 4)"><use href="#wmGlint" class="hl-spark" style="animation-delay:1.5s"/></g><g transform="translate(206 12)"><use href="#wmGlint" class="hl-spark" style="animation-delay:2.6s"/></g><g transform="translate(318 5)"><use href="#wmGlint" class="hl-spark" style="animation-delay:3.7s"/></g><g transform="translate(481 4)"><use href="#wmGlint" class="hl-spark" style="animation-delay:4.8s"/></g><g transform="translate(566 9)"><use href="#wmGlint" class="hl-spark" style="animation-delay:5.9s"/></g><g transform="translate(276 116)"><use href="#wmGlint" class="hl-spark" style="animation-delay:3.2s"/></g></g></svg></div>
 <div class="page-view">
 <main id="main">
 
@@ -2506,7 +2536,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
       <figure class="ia-frame">
         <i class="ia-s t" aria-hidden="true"></i><i class="ia-s r" aria-hidden="true"></i><i class="ia-s b" aria-hidden="true"></i><i class="ia-s l" aria-hidden="true"></i>
         <i class="ia-sheen" aria-hidden="true"></i>
-        <div class="ia-slip"><div class="ia-mat"><div class="ia-art"><svg id="introSketch" viewBox="0 0 1448 1086" preserveAspectRatio="xMidYMid meet" focusable="false" aria-hidden="true"></svg></div></div></div>
+        <div class="ia-slip"><div class="ia-mat"><div class="ia-art"><div class="pen" id="introSketch" aria-hidden="true"></div></div></div></div>
         <i class="ia-glass" aria-hidden="true"></i>
         <figcaption class="ia-plaque"><span>Twenty Six building</span><i aria-hidden="true"></i><span>Király utca 26</span></figcaption>
       </figure>
@@ -2649,7 +2679,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
   <div class="body-inner">
     <div class="pleasures-grid">
       <div class="pcard a">
-        <picture><source type="image/webp" sizes="(max-width: 880px) 100vw, 55vw" srcset="assets/photos/restaurant/restaurant-01-800.webp 800w, assets/photos/restaurant/restaurant-01-1200.webp 1200w, assets/photos/restaurant/restaurant-01.webp 1600w"><img decoding="async" loading="lazy" src="assets/photos/restaurant/restaurant-01.jpg" alt="Bar and lounge"></picture>
+        <picture><source type="image/webp" sizes="(max-width: 880px) 100vw, 55vw" srcset="assets/photos/restaurant/restaurant-01-800.webp 800w, assets/photos/restaurant/restaurant-01-1200.webp 1200w, assets/photos/restaurant/restaurant-01.webp 1600w"><img decoding="async" loading="lazy" src="assets/photos/restaurant/restaurant-01.jpg" width="1600" height="999" alt="Bar and lounge"></picture>
         <div class="inner">
           <div class="tag">III · 01 — Social</div>
           <h3 class="hg"><span class="hg-t">Bar &amp; social lounge</span></h3>
@@ -2658,7 +2688,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
         </div>
       </div>
       <div class="pcard b">
-        <picture><source type="image/webp" sizes="(max-width: 880px) 100vw, 55vw" srcset="assets/photos/GYM/GoActive-5-19-800.webp 800w, assets/photos/GYM/GoActive-5-19-1200.webp 1200w, assets/photos/GYM/GoActive-5-19.webp 1600w"><img decoding="async" loading="lazy" src="assets/photos/GYM/GoActive-5-19.jpg" alt="Gym"></picture>
+        <picture><source type="image/webp" sizes="(max-width: 880px) 100vw, 55vw" srcset="assets/photos/GYM/GoActive-5-19-800.webp 800w, assets/photos/GYM/GoActive-5-19-1200.webp 1200w, assets/photos/GYM/GoActive-5-19.webp 1600w"><img decoding="async" loading="lazy" src="assets/photos/GYM/GoActive-5-19.jpg" width="1200" height="800" alt="Gym"></picture>
         <div class="inner">
           <div class="tag">III · 02 — Body</div>
           <h3 class="hg"><span class="hg-t">Gym, with GoActive</span></h3>
@@ -2667,7 +2697,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
         </div>
       </div>
       <div class="pcard c">
-        <picture><source type="image/webp" sizes="(max-width: 880px) 100vw, 55vw" srcset="assets/photos/Coworking/coworking26-800.webp 800w, assets/photos/Coworking/coworking26-1200.webp 1200w, assets/photos/Coworking/coworking26.webp 1600w"><img decoding="async" loading="lazy" src="assets/photos/Coworking/coworking26.jpg" alt="Create 26"></picture>
+        <picture><source type="image/webp" sizes="(max-width: 880px) 100vw, 55vw" srcset="assets/photos/Coworking/coworking26-800.webp 800w, assets/photos/Coworking/coworking26-1200.webp 1200w, assets/photos/Coworking/coworking26.webp 1600w"><img decoding="async" loading="lazy" src="assets/photos/Coworking/coworking26.jpg" width="1200" height="800" alt="Create 26"></picture>
         <div class="inner">
           <div class="tag">III · 03 — Work</div>
           <h3 class="hg"><span class="hg-t">Create 26 coworking</span></h3>
@@ -2688,13 +2718,13 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
     <div class="bk-photo-bg" aria-hidden="true"></div>
     <canvas class="bk-coffee-canvas" id="bkCoffeeCanvas" aria-hidden="true"></canvas>
     <video class="bk-coffee-video" id="bkCoffeeLoop" muted loop playsinline preload="none"
-           poster="assets/coffee/coffee-loop-poster.webp"
+           data-poster="assets/coffee/coffee-loop-poster.webp"
            data-src="assets/coffee/coffee-loop.mp4" aria-hidden="true"></video>
     <video class="bk-danube-video" id="bkDanubeClip" muted playsinline preload="none"
            data-src="assets/coffee/coffee-danube.mp4" aria-hidden="true"></video>
     <div class="dn-photo" aria-hidden="true"></div>
     <video class="dn-sky-video" id="dnSkyRise" muted playsinline preload="none"
-           poster="assets/brand/sky-rise-poster.webp"
+           data-poster="assets/brand/sky-rise-poster.webp"
            data-src="assets/brand/sky-rise.mp4" aria-hidden="true"></video>
     <div class="dn-sky" aria-hidden="true"></div>
     <div class="bk-scene-veil" aria-hidden="true"></div>
@@ -2724,6 +2754,13 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
       </div>
     </div>
 
+    <div class="dn-content" id="neigh">
+      <div class="plate-id"><span class="n">V</span><span>·</span><span>District VI, on foot</span></div>
+      <div class="plate-title-block">
+        <h2 class="hg"><span class="hg-t">A quarter worth<br>the walk.</span></h2>
+        <p class="plate-deck">Király utca runs through one of Budapest's most walkable districts. Seven short steps from the door — the places we send guests when they ask.</p>
+      </div>
+    </div>
     <div class="dn-detail" aria-hidden="false">
   <div class="neigh-grid">
     <div class="ix">
@@ -2742,13 +2779,6 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
   </div>
     </div>
 
-    <div class="dn-content" id="neigh">
-      <div class="plate-id"><span class="n">V</span><span>·</span><span>District VI, on foot</span></div>
-      <div class="plate-title-block">
-        <h2 class="hg"><span class="hg-t">A quarter worth<br>the walk.</span></h2>
-        <p class="plate-deck">Király utca runs through one of Budapest's most walkable districts. Seven short steps from the door — the places we send guests when they ask.</p>
-      </div>
-    </div>
   </div>
 </section>
 <!-- TRUST GRID — reasons to book direct, before the reservation plate -->
@@ -2894,8 +2924,18 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
       wheelMultiplier: 1.2,
       touchMultiplier: 1.8,
       smoothWheel: true,
-      autoResize: true,
-      anchors: true
+      autoResize: true
+    });
+    // In-page links. Lenis has an option for this, but it asks the section where
+    // it is now, and a sticky card answers with where it is stuck (see pageTop).
+    document.addEventListener('click', function (e) {
+      var a = !e.defaultPrevented && e.target.closest && e.target.closest('a[href^="#"]');
+      if (!a) return;
+      var id = a.getAttribute('href').slice(1), el = id && document.getElementById(id);
+      if (!id) { lenis.scrollTo(0); return; }
+      if (!el) return;
+      if (el.closest('main > .sheet')) { e.preventDefault(); history.pushState(null, '', '#' + id); }
+      lenis.scrollTo(window.pageTop(el));
     });
     function raf (time) { lenis.raf(time); requestAnimationFrame(raf); }
     requestAnimationFrame(raf);
@@ -2909,6 +2949,18 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
 <!-- Leaflet library — must load before the init IIFE below uses global L. -->
 
 <!-- GSAP + ScrollTrigger (vendored, free for commercial use) -->
+<script>
+/* An element's place in the page's natural flow. Where the sections are sticky
+   cards (html.sheets), a stuck card reports where it is stuck, not where it
+   lives, so anything that scrolls to a section has to ask here. */
+window.pageTop = function (el) {
+  var sheet = document.documentElement.classList.contains('sheets') && el.closest('main > .sheet');
+  if (!sheet) return el.getBoundingClientRect().top + window.scrollY;
+  var y = sheet.parentElement.getBoundingClientRect().top + window.scrollY;
+  for (var s = sheet.previousElementSibling; s; s = s.previousElementSibling) if (s.classList.contains('sheet')) y += s.offsetHeight;
+  return y + el.getBoundingClientRect().top - sheet.getBoundingClientRect().top;
+};
+</script>
 <script>
 /* GSAP + ScrollTrigger are deferred, so consumers that run at parse time must
    wait for them. Deferred scripts finish before DOMContentLoaded, so that
@@ -2950,7 +3002,14 @@ window.whenLibsReady = function (fn) {
       gsap.set(blocks, { opacity: 0, y: 26 });
       ScrollTrigger.batch(blocks, {
         start: 'top 90%',
-        onEnter: function (b) { gsap.to(b, { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out', stagger: 0.09, overwrite: true }); }
+        onEnter: function (b) {
+          // A jump down the page (a #link, the End key) enters everything it passed at once.
+          // Those simply appear; the queue is for what is on screen, or it waits for seconds.
+          var here = b.filter(function (el) { return el.getBoundingClientRect().bottom > 0; });
+          var past = b.filter(function (el) { return here.indexOf(el) < 0; });
+          if (past.length) gsap.set(past, { opacity: 1, y: 0, overwrite: true });
+          if (here.length) gsap.to(here, { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out', stagger: 0.09, overwrite: true });
+        }
       });
     }
     window.addEventListener('load', function () { ScrollTrigger.refresh(); });
@@ -3035,10 +3094,10 @@ window.whenLibsReady = function (fn) {
       })
         .fromTo('.spotlight-photo', {
           opacity: 0,
-          filter: 'brightness(0.2) saturate(0.68) contrast(0.92)'
+          filter: 'brightness(0.4) saturate(0.8) contrast(0.95)'
         }, {
           opacity: 1,
-          filter: 'brightness(0.82) saturate(0.92) contrast(1.02)',
+          filter: 'brightness(1.04) saturate(1) contrast(1.02)',
           duration: 1
         }, 0)
         .fromTo('.spotlight-kicker', {
@@ -3055,18 +3114,18 @@ window.whenLibsReady = function (fn) {
     }
     if (bridge) {
       gsap.fromTo('#pleasures .bg', {
-        filter: 'brightness(0.48) saturate(0.82) contrast(0.98)',
+        filter: 'brightness(0.66) saturate(0.9) contrast(1)',
         opacity: 0.98
       }, {
-        filter: 'brightness(0.86) saturate(0.94) contrast(1.02)',
+        filter: 'brightness(1.04) saturate(1) contrast(1.02)',
         opacity: 1,
         ease: 'none',
         scrollTrigger: { trigger: '#pleasures', start: 'top bottom', end: 'center center', scrub: 2.4 }
       });
       gsap.fromTo('.pleasures-body', {
-        '--pleasures-body-brightness': 0.86
+        '--pleasures-body-brightness': 1
       }, {
-        '--pleasures-body-brightness': 0.94,
+        '--pleasures-body-brightness': 1.06,
         ease: 'none',
         scrollTrigger: { trigger: '.pleasures-body', start: 'top bottom', end: 'center center', scrub: 2.2 }
       });
@@ -3123,6 +3182,109 @@ window.whenLibsReady = function (fn) {
 </script>
 
 <script>
+/* PEN — a line drawing that draws itself, on canvas. The same constant pen
+   speed as the SVG version it replaced, which ran one animation per stroke
+   (1,600 in the intro) under a blur that was worked out again on every frame.
+   Here each frame only adds the few strokes under the pen; the glow is a
+   quarter-size copy underneath, so its blur costs next to nothing, and once
+   the drawing is done nothing runs at all.
+   data: { W, H, total, strokes: [["M x,y L x,y …", length], …] } */
+window.penSketch = function (host, data, o) {
+  var DPR = Math.min(2, window.devicePixelRatio || 1);
+  function layer (cls) {
+    var c = document.createElement('canvas');
+    c.className = cls; c.setAttribute('aria-hidden', 'true');
+    host.appendChild(c); return c;
+  }
+  var glowC = layer('pen-glow'), inkC = layer('pen-ink'), signC = o.sign ? layer('pen-sign') : null;
+  var glow = glowC.getContext('2d'), ink = inkC.getContext('2d'), k = 1, ox = 0, oy = 0;
+  var speed = data.total / o.ms, cum = 0;
+  var strokes = data.strokes.map(function (s) {
+    var pts = s[0].slice(1).split('L').map(function (p) { var c = p.split(','); return [+c[0], +c[1]]; });
+    var st = { p: pts, len: s[1], got: 0, at: cum / speed * o.overlap, ms: Math.max(o.min, s[1] / speed) };
+    cum += s[1];
+    return st;
+  });
+  function pen (c) {
+    c.setTransform(DPR * k, 0, 0, DPR * k, ox * DPR, oy * DPR);
+    c.lineCap = c.lineJoin = 'round'; c.strokeStyle = '#d9b25e'; c.lineWidth = o.width;
+  }
+  function trace (c, st, a, b) {               // the part of a stroke from length a to length b
+    var run = 0, on = false;
+    for (var i = 1; i < st.p.length; i++) {
+      var p = st.p[i - 1], q = st.p[i], d = Math.sqrt((q[0] - p[0]) * (q[0] - p[0]) + (q[1] - p[1]) * (q[1] - p[1]));
+      if (d && run + d >= a) {
+        var t0 = Math.max(0, (a - run) / d), t1 = Math.min(1, (b - run) / d);
+        if (!on) { c.moveTo(p[0] + (q[0] - p[0]) * t0, p[1] + (q[1] - p[1]) * t0); on = true; }
+        c.lineTo(p[0] + (q[0] - p[0]) * t1, p[1] + (q[1] - p[1]) * t1);
+      }
+      run += d;
+      if (run >= b) return;
+    }
+  }
+  function paintGlow () {                      // only the shadow of the ink, the ink itself kept off-canvas
+    var w = glowC.width, h = glowC.height;
+    glow.clearRect(0, 0, w, h);
+    glow.shadowColor = o.glow[1]; glow.shadowBlur = o.glow[0] * 2 * k * DPR / 4; glow.shadowOffsetX = w * 2;
+    glow.drawImage(inkC, -w * 2, 0, w, h);
+  }
+  function fit () {
+    var w = host.clientWidth, h = host.clientHeight;
+    if (!w || !h) return;
+    [inkC, signC].forEach(function (c) { if (c) { c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); } });
+    glowC.width = Math.ceil(w * DPR / 4); glowC.height = Math.ceil(h * DPR / 4);
+    k = Math[o.cover ? 'max' : 'min'](w / data.W, h / data.H);
+    ox = (w - data.W * k) / 2; oy = (h - data.H * k) / 2;
+    pen(ink); ink.beginPath();
+    strokes.forEach(function (st) { if (st.got) trace(ink, st, 0, st.got); });
+    ink.stroke(); paintGlow();
+  }
+  function end () { strokes.forEach(function (st) { st.got = st.len + 1; }); fit(); }
+  // the lettering on the wall lights up white and settles back to gold
+  var sign = !o.sign ? [] : strokes.filter(function (st) {
+    return st.p.every(function (p) { return p[0] >= o.sign[0] && p[1] >= o.sign[1] && p[0] <= o.sign[2] && p[1] <= o.sign[3]; });
+  });
+  function paintSign (t) {
+    var c = signC.getContext('2d'), u = (t - o.signAt) / 1100;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, signC.width, signC.height);
+    if (u <= 0 || u >= 1) return;
+    var e = u < 0.3 ? u / 0.3 : u > 0.75 ? (1 - u) / 0.25 : 1; e = e * e * (3 - 2 * e);
+    pen(c); c.lineWidth = o.width * (1 + 0.5 * e);
+    c.strokeStyle = 'rgb(' + Math.round(217 + 38 * e) + ',' + Math.round(178 + 77 * e) + ',' + Math.round(94 + 161 * e) + ')';
+    c.beginPath(); sign.forEach(function (st) { if (st.got) trace(c, st, 0, st.got); }); c.stroke();
+  }
+  fit();
+  if ('ResizeObserver' in window) {
+    var w0 = host.clientWidth;
+    new ResizeObserver(function () { if (host.clientWidth !== w0) { w0 = host.clientWidth; fit(); } }).observe(host);
+  }
+  return {
+    end: end,
+    play: function () {
+      var t0 = 0, head = 0, live = [], n = 0;
+      requestAnimationFrame(function step (now) {
+        if (!host.isConnected) return;
+        if (!t0) t0 = now;
+        var t = now - t0;
+        while (head < strokes.length && strokes[head].at <= t) live.push(strokes[head++]);
+        ink.beginPath();
+        live = live.filter(function (st) {
+          var to = st.len * Math.min(1, (t - st.at) / st.ms);
+          if (to > st.got) trace(ink, st, st.got, to);
+          st.got = to;
+          return to < st.len;
+        });
+        ink.stroke();
+        if (n++ % 2 === 0) paintGlow();
+        if (signC) paintSign(t);
+        if (head < strokes.length || live.length || (signC && t < o.signAt + 1100)) requestAnimationFrame(step);
+        else end();
+      });
+    }
+  };
+};
+</script>
+<script>
 (function () {
   var body = document.body;
   var nav = document.getElementById('topnav');
@@ -3131,84 +3293,33 @@ window.whenLibsReady = function (fn) {
   var introStrip  = document.querySelector('.intro-strip');
   var reduceMo    = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // ── Self-drawing facade sketch (the framed picture in this section). Traced
-  // stroke data; each path is drawn by animating stroke-dashoffset at a
-  // constant "pen speed" so the whole pass reads as one continuous hand.
-  // Draws once, the first time the section scrolls into view.
-  var sketchSvg = document.getElementById('introSketch');
-  var SKETCH = {"W":1448,"H":1086,"total":82355.72,"strokes":[["M439,97L440,91L436,89L434,84L438,80L439,76L442,76L463,92L559,157L1013,478L1079,526L1117,556L1225,562L1226,567L1229,567L1244,582L1245,585L1261,600L1263,604L1279,619L1282,624",1051.91],["M514,156L517,155L518,157L535,167L537,170L541,171L543,174L557,182L566,190L598,210L604,216L608,217L616,224L658,251L663,256L678,265L680,268L687,271L689,274L691,274L708,287L725,297L727,300L747,312L749,315L766,325L768,328L798,347L800,350L807,353L819,363L873,398L875,401L915,427L933,441L941,445L943,448L947,449L949,452L972,466L978,472L988,477L990,480L998,484L1000,487L1022,501L1025,505L1029,506L1060,529L1065,531L1071,537L1076,539L1081,544L1086,546L1088,549L1112,565L1119,572L1135,582L1141,588L1143,588L1176,613L1183,620L1202,633L1220,649L1223,648L1224,643L1224,640L1222,638L1220,638L1212,631L1212,629L1209,629L1208,626L1198,620L1175,600L1168,596L1120,557",1018.3],["M417,154L417,152L419,152L425,157L429,158L455,176L472,185L506,208L510,209L514,213L518,214L533,225L578,252L585,258L597,264L604,270L616,276L623,282L673,312L677,316L686,320L715,340L722,343L739,355L743,356L753,364L765,370L785,384L789,385L818,405L822,406L826,410L852,425L856,429L860,430L878,443L923,470L930,476L934,477L938,481L964,496L1007,525L1011,526L1024,536L1034,541L1053,555L1084,574L1107,591L1114,594L1122,601L1124,601L1161,628L1166,630L1204,659L1211,662L1212,670L1215,667",963.45],["M1141,579L1106,551L1054,514L1041,503L1032,498L1026,492L1021,490L1016,485L1014,485L985,463L963,449L937,429L922,420L913,412L905,408L889,395L884,393L862,376L854,372L839,360L801,335L789,325L777,318L775,315L767,311L765,308L740,292L738,289L723,280L721,277L719,277L697,260L695,260L667,239L642,223L620,206L618,206L560,164L523,140L439,81",864.81],["M262,82L274,88L352,137L356,138L357,140L361,141L393,162L395,162L396,158L398,158L399,761",765.41],["M673,793L878,831L901,834L927,840L974,848L986,847L993,850L1027,855L1059,862L1094,867L1161,880L1192,884L1211,889L1216,888L1215,893L1208,894L1145,882L1114,877L1105,877L1102,875L1041,866L1041,864L1047,864L1049,866",745.23],["M1137,1018L906,1041L816,1048L808,1050L794,1050L759,1053L752,1055L747,1054L740,1056L736,1055L670,1062L507,1075",633.46],["M1179,1017L889,1047L882,1049L879,1048L830,1054L827,1053L811,1056L795,1056L761,1061L563,1080",620.07],["M409,186L409,181L413,182L433,196L465,214L465,216L470,217L523,249L530,255L536,257L541,261L541,265L549,264L558,272L562,273L596,294L600,298L606,300L638,321L650,327L667,339L671,340L676,345L682,346L688,352L691,352L716,369L743,384L760,396L764,397L764,399L767,399L768,401L774,403L775,405L785,410L785,412L792,413L796,416L797,419L800,419L801,421L836,441L845,448L854,452L858,456L867,460L871,464L874,464L877,466L877,468L882,468L886,471L886,476L883,477L884,481L888,480L908,492",619.2],["M408,190L407,192L404,192L403,260L403,687L410,688L410,690L412,691L487,708L488,711L482,710",597.7],["M42,607L110,622L123,621L146,627L152,627L153,629L163,630L265,653L266,656L281,658L380,680L379,476",553.0],["M878,437L418,144",545.39],["M23,699L231,731L297,743L312,744L384,757L386,757L387,754L393,751L394,742L396,739L395,737L264,714",525.5],["M259,262L258,186L220,167L191,150L175,143L170,139L158,134L155,131L131,120L130,306L146,314L149,314L210,340",492.82],["M66,294L193,345L197,348L203,348L215,342L219,342L219,344L229,348L231,348L235,344L238,344L245,349L244,354L256,357L260,361L265,361L272,366L280,368L296,376L299,376L387,413L390,413L390,411L378,404L367,401L271,361",492.92],["M446,1020L497,1018L498,859L585,866L590,868L590,1014",448.71],["M674,804L927,848L948,850L966,854L973,853L973,855L979,854L986,857L1003,857L1015,860L1023,860L1039,863L1039,865L1034,865L999,858",415.44],["M512,874L577,879L577,1039L446,1048L406,1050L399,1049",403.62],["M343,860L369,875L384,881L387,884L384,888L38,874",401.7],["M511,875L511,878L517,879L570,882L570,917L511,913L511,921L570,923L571,939L570,1033L512,1036L512,1042",397.45],["M23,718L222,746L390,772L393,771L393,768L391,765L391,757L388,757",391.73],["M157,415L180,421L183,425L189,426L191,426L191,422L193,420L264,444L264,448L257,451L254,470L245,468L245,473L248,473L247,475L181,454L156,444L151,444L156,450L163,450L166,456L170,456L250,482L250,489",386.76],["M909,489L911,487L939,504L946,510L953,513L954,516L961,516L962,518L964,518L964,522L971,524L993,539L1015,551L1019,555L1029,559L1030,562L1067,584L1074,590L1079,591L1081,594L1111,612L1118,618L1121,618L1123,622L1126,622L1130,626L1140,631L1141,633L1152,639L1152,641L1156,641L1157,645L1162,646L1176,657L1179,657L1180,660L1188,664L1196,671L1199,671L1199,674L1197,674L1196,672L1194,673L1194,684L1189,683",383.96],["M37,691L165,713L167,712L167,710L171,710L174,717L178,716L178,709L182,711L185,710L185,705L192,709L196,708L205,711L201,702L260,713L263,713L263,704L266,704L301,712L369,724",380.98],["M453,703L417,696L418,737L404,736L404,756L406,756L408,753L414,753L543,778L660,798",373.42],["M727,331L723,332L697,316L667,295L663,294L637,276L610,260L603,254L599,253L578,238L563,230L556,224L512,197L508,193L504,192L463,164L445,154L418,135",368.43],["M667,715L667,709L670,709L670,715L673,723L670,727L670,738L663,739L665,745L665,788L482,753L471,749L419,738",347.11],["M456,788L404,780L406,976L405,1020L444,1020",331.63],["M1203,947L1203,922L1186,919L1184,920L1184,993L1187,993L1188,976L1187,926L1199,926L1198,998L1188,999L1188,1002L1185,1003L1184,994L1177,994L1178,981",316.85],["M131,448L129,447L129,456L133,458L136,458L135,446L139,445L145,448L149,448L149,453L161,464L166,466L168,465L242,489L244,643",306.29],["M252,198L250,189L199,163L194,159L170,148L163,143L139,132L137,194L138,300",302.31],["M368,471L380,475L379,428L198,357L193,353L181,358L180,360L170,365L167,369L165,369",293.91],["M1178,928L1177,919L1164,917L1159,918L1158,994L1160,1005L1162,1005L1162,1000L1172,1000L1174,925L1164,923L1162,924L1162,999",293.96],["M579,364L570,361L570,368L566,369L545,358L544,356L522,346L521,344L514,342L514,347L517,347L538,359L538,427L531,429L529,424L526,422L524,422L522,426L517,427L514,426L514,348",289.43],["M750,435L749,433L751,431L753,432L755,439L748,439L748,548L756,548L762,550L767,554L770,554L776,558L794,565L795,567L804,569L804,571L818,576L818,524L839,534",284.41],["M1229,933L1229,973L1232,975L1232,978L1230,979L1231,988L1284,992L1284,1047L1289,1047L1289,1041L1297,1041L1391,1049",279.39],["M916,1005L922,1005L923,898L935,897L966,900L971,902L971,1016",275.58],["M122,630L121,627L139,630L155,635L210,646L231,652L239,652L257,656L267,661L314,670L378,685L382,685L381,681",275.43],["M258,69L395,155L398,155L399,77L403,76L405,81L415,78L418,75L420,78",270.56],["M399,769L400,1039",270.0],["M662,890L657,889L657,886L664,887L665,899L665,954L663,998L671,998L669,916L671,862",270.32],["M661,791L410,742L408,742L409,752",267.79],["M235,81L379,167L379,241L376,241L363,233",259.99],["M902,452L1039,540L1119,595",259.91],["M661,802L407,757",257.96],["M245,969L245,907L344,911L344,1001",251.08],["M150,975L149,910L238,913L238,1010",251.06],["M964,909L957,909L958,911L956,912L958,914L958,936L955,936L955,938L931,937L931,941L955,942L955,1013L958,1013L958,937",243.34],["M459,476L480,485L492,487L498,491L610,537L610,540L606,541L603,548L597,549L592,545L587,545L584,547L584,549L586,549L587,551L586,558L584,558L586,562L588,562L591,556L591,550L589,546",238.09],["M1055,747L1054,829L1062,830L1062,823L1068,822L1069,824L1074,825L1076,828L1079,828L1082,831L1083,775L1085,775L1085,833",237.34],["M632,470L632,493L636,493L648,498L648,489L654,489L654,486L656,484L660,486L661,492L667,492L667,430L648,421L648,488",227.41],["M1012,918L995,917L995,922L1025,923L1025,1014L1035,1013L1036,963L1048,963L1048,973L1046,973",227.11],["M658,371L645,363L643,363L643,365L666,379L669,379L670,387L673,387L673,368L675,364L674,354L679,354L686,360L690,361L699,368L703,369L704,371L725,382L739,392L755,400L774,413L785,413",222.7],["M570,635L570,609L578,611L578,608L575,604L575,577L513,555L513,559L570,578L572,584L572,597L574,601",222.91],["M555,447L550,445L549,451L547,451L518,438L515,435L511,435L499,429L492,430L492,290L499,291",221.05],["M732,798L722,799L669,789L669,852L672,861L662,861L665,851L665,789",218.91],["M925,542L919,540L909,533L905,533L905,549L915,553L924,559L927,559L927,627L938,629L957,639L967,642L969,645L981,650L981,652L979,652L979,657L982,657L995,664",217.58],["M963,759L963,744L957,741L951,741L951,794L938,795L938,736L949,739L949,793",218.15],["M1021,580L1021,582L1019,582L1020,587L1016,587L1012,584L1008,585L1008,597L1014,599L1030,609L1033,609L1034,613L1023,613L1009,604L1008,611L1012,611L1016,614L1016,654L1008,655L1008,663L1011,663L1014,666L1032,673L1028,675L1011,667",216.13],["M25,905L130,908L130,1018",215.04],["M1130,800L1131,848L1101,843L1101,865L1088,863L1088,839L1092,838L1097,840L1107,840L1107,835L1114,834L1114,812L1112,812L1112,833",214.16],["M762,935L763,1023L793,1022L793,968L799,971L796,953L797,946L796,943L793,943L793,941L795,942",214.45],["M1079,917L1060,917L1060,940L1073,940L1073,943L1060,942L1060,1007L1072,1006L1072,944",210.08],["M258,937L258,914L338,917L337,1024",210.06],["M640,506L633,504L633,546L625,545L624,547L619,549L623,556L623,560L629,558L637,560L639,562L658,568L724,595L727,595L729,590L731,590L732,588L742,590",208.48],["M874,956L877,956L877,961L874,962L872,966L875,969L878,969L883,965L883,963L891,963L891,1022L934,1020L957,1017L970,1018L977,1015L977,1003L981,1003",201.18],["M1300,641L1311,654L1322,652L1375,672L1394,697L1397,705L1394,705L1394,703L1374,680L1372,680L1372,684L1376,686L1376,688L1393,707L1395,706",200.49],["M1055,944L1055,907L1083,909L1083,997L1097,997L1098,1009L1102,1008L1102,1004L1115,1004",200.24],["M1389,1054L1392,1053L1394,1049L1394,1036L1396,1029L1395,996L1389,994L1383,987L1383,985L1377,979L1370,976L1369,973L1365,971L1365,969L1372,972L1390,990L1394,992L1396,992L1396,978L1380,961L1371,945",199.46],["M519,281L503,272L498,272L496,270L494,270L493,272L487,272L486,270L461,257L460,255L438,244L419,232L416,232L416,259L429,264L432,267L462,283",198.31],["M675,887L705,890L705,1032L679,1034",198.23],["M819,783L819,808L821,816L839,821L857,823L901,831L914,835L981,846",196.26],["M238,257L158,218L150,216L151,220L236,260",195.31],["M831,713L819,710L819,777L840,783L857,785L857,777L863,777L864,775L866,775L872,778L872,776L874,776L879,781L886,782L886,785L894,788L894,790L892,790L892,793L905,796",193.3],["M662,874L648,872L645,873L644,1013L608,1015",193.36],["M745,612L724,604L721,604L717,612L718,710L700,712L699,714L695,714L695,720L686,718L686,715L691,712L699,711",188.88],["M914,705L905,703L906,796L908,796L909,798L923,801L932,801L965,809L967,809L966,803L960,799L956,801L956,798L958,798",188.5],["M526,547L511,542L507,539L505,539L503,543L504,702",186.29],["M674,801L854,832",182.65],["M674,875L714,878L716,880L716,1011L721,1011",178.94],["M24,897L137,902L138,966",177.12],["M1319,666L1319,677L1321,677L1326,683L1328,683L1328,686L1330,686L1335,691L1335,693L1337,693L1338,696L1340,696L1340,698L1342,698L1342,700L1344,700L1344,702L1346,702L1351,707L1351,709L1359,715L1359,718L1363,720L1366,720L1366,718L1368,717L1367,714L1341,687L1339,681L1371,676L1375,674",173.65],["M255,478L257,479L257,650",173.24],["M538,608L517,601L514,601L514,605L538,613L539,692L543,693L543,697L546,703L548,703L549,701L558,702L563,710",171.0],["M184,716L350,744",168.34],["M547,270L543,270L541,274L545,276L551,276L553,278L553,281L557,281L563,284L567,288L594,303L665,348L676,346",167.26],["M244,258L243,197L153,151L151,151L152,153",166.32],["M894,693L894,707L889,707L863,697L857,697L857,707L862,707L873,712L885,715L888,714L889,716L889,782",163.71],["M488,537L488,700",163.0],["M1215,905L1215,980L1212,980L1213,895",163.01],["M674,930L698,931L699,986L698,1027L675,1028L676,1044L673,1044",162.1],["M379,242L378,403",161.0],["M769,605L830,629L832,629L831,625L825,624L818,620L750,594",158.62],["M226,358L253,368L257,368L258,370L265,373L271,374L283,380L294,383L296,385L371,414",156.78],["M648,380L648,382L656,385L688,404L694,407L699,407L700,427L698,427L701,431L701,434L693,432L693,439L691,439L652,418L648,418L648,420",157.03],["M410,192L408,193L413,197L419,198L482,237L493,242L507,252L511,253L530,266L534,268L540,266",156.05],["M502,426L502,292L500,292L502,288L500,279L501,273",155.77],["M156,167L191,184L191,222L185,221L155,205L155,168",153.99],["M781,698L781,690L797,695L797,763L794,763L794,760L792,758L784,759L780,755L781,719",151.32],["M543,642L544,615L567,622L567,712L570,713L570,715L568,715",148.22],["M164,162L158,159L153,154L150,154L150,212L158,214L215,242",146.53],["M199,190L202,190L232,205L231,243L200,228L199,191",146.01],["M383,889L383,1035",146.0],["M1152,923L1152,916L1134,914L1131,915L1131,996L1123,997L1123,1007L1141,1005",145.45],["M584,728L569,728L532,720L509,713L498,712L497,710L489,709L489,704L493,704L529,713",144.35],["M1373,989L1289,983L1289,1038L1294,1039",144.31],["M198,490L229,500L229,540L220,538L198,530L198,491",144.2],["M1239,844L1237,850L1234,851L1235,858L1233,858L1233,860L1235,860L1235,862L1232,863L1232,905L1235,905L1235,914L1232,914L1231,973",143.73],["M320,290L314,290L316,286L315,281L317,278L328,278L330,280L329,286L339,282L342,283L346,288L348,296L328,296L334,304L333,314L328,313L324,307L317,306L312,297L313,291",143.48],["M415,198L415,204L419,205L533,273",142.86],["M66,303L187,352L195,351L197,349",141.44],["M739,442L721,431L716,430L716,519L719,519L739,529",140.55],["M156,231L190,246L191,295L187,296L185,294L182,294L179,291L160,284L160,282L164,282L177,289",141.38],["M244,315L244,317L246,318L248,315L255,313L259,318L262,319L267,313L278,314L282,312L285,321L277,321L275,323L276,328L259,321L257,322L257,324L250,325L249,327L225,338L225,340L219,341",139.84],["M632,494L632,498L641,499L714,533L719,534L719,531L714,530L686,516",138.09],["M545,306L545,315L547,315L547,317L545,317L544,315L535,312L534,310L526,307L516,300L515,304L536,314L537,316L568,332L569,334L575,334L575,349",137.45],["M483,486L484,491L489,491L606,540",136.95],["M157,525L149,523L149,528L168,532L235,552L235,583",133.58],["M748,690L748,762L763,764L799,773L803,773L803,770L800,771",134.4],["M486,492L487,500L603,546",132.85],["M585,462L586,342L584,338L584,330",132.48],["M178,590L189,590L188,547L160,539L155,539L155,583",132.13],["M263,660L261,666L377,691L379,691L380,686",132.09],["M769,926L765,925L765,923L761,921L761,916L757,920L753,920L752,1010L736,1010",131.26],["M784,444L783,436L785,432L785,421L788,420L794,425L797,425L798,427L852,459L856,460L869,469L877,469",130.45],["M585,589L585,718",129.0],["M557,283L559,289L562,291L660,350L664,351",128.44],["M466,504L434,491L417,486L417,511L464,528",127.24],["M700,629L700,624L697,621L649,605L649,608L697,624L697,635",124.44],["M820,955L818,950L813,948L812,935L810,935L809,937L803,935L803,926L799,926L798,924L801,917L798,912L800,911L801,906L795,905L794,931L792,931L791,913",122.52],["M514,606L514,697L516,697L519,693L528,693L533,698L535,698L536,693L538,693",123.17],["M948,597L948,577L941,573L938,573L938,622L945,620L950,623L951,626L957,626L959,630L965,632L967,641",122.35],["M687,371L687,366L689,366L776,419L788,416",121.24],["M232,398L241,403L249,411L251,411L258,418L260,418L270,426L270,431L268,431L264,436L254,433L255,430L233,411L231,411L227,406L224,405L223,409",120.08],["M79,480L74,480L72,478L66,479L38,503L38,505L32,510L30,516L25,521L24,526L16,536L4,561",119.63],["M263,878L320,879L365,883L383,882",120.21],["M878,538L885,542L888,542L888,595L886,595L885,593L878,595L876,590L871,589L872,556",119.08],["M147,637L146,640L238,659L240,660L240,680",119.34],["M708,519L707,402",117.0],["M271,734L348,746L386,754",116.76],["M677,389L680,392L684,375L687,374L687,377L690,381L693,384L697,385L700,389L704,390L706,393L710,395L712,395L712,392L717,393L718,401L716,401L718,408L744,422",115.41],["M846,621L845,632L849,632L853,635L871,641L871,643L874,642L905,654L906,616",115.44],["M129,505L130,619",114.0],["M543,362L546,362L566,373L566,442L558,438L553,439L553,437L555,437",112.87],["M511,922L510,994L512,1035",113.06],["M155,477L189,487L189,528L155,518",111.88],["M736,584L734,584L733,586L727,585L633,547",111.71],["M672,433L690,442L690,500L683,502L679,499L677,494L674,494L672,492L669,492L667,494L668,498",111.57],["M389,773L382,776L384,880",111.64],["M544,454L583,471L591,476L596,476L596,473L549,452",111.46],["M1233,579L1227,572L1225,572L1224,578L1226,578L1246,598L1249,603L1280,635L1289,642L1289,644",111.37],["M872,753L872,717L873,716L886,721L886,781",111.34],["M136,504L137,614",110.0],["M781,508L781,491L796,498L796,555L802,556L802,560L805,563L804,568",109.98],["M404,82L404,191",109.0],["M876,537L857,528L857,531L869,537L869,584L865,583L863,587L857,586L857,592L860,592",108.12],["M693,755L699,754L702,756L715,758L720,761L748,767L752,766L767,769L783,774L795,775L796,773",107.77],["M856,499L858,517L863,517L890,533L893,533L895,537L895,539L889,538L888,536L886,536L886,538L882,538L860,526L858,527",107.58],["M628,549L728,589",107.7],["M1097,911L1122,913L1122,996",108.08],["M488,321L420,286L419,284L416,284L416,309",106.71],["M1374,943L1378,954L1394,970L1397,970L1398,949L1389,926L1379,918L1375,908",106.63],["M58,392L61,392L65,397L68,396L69,407L71,411L75,415L81,415L84,418L82,426L73,429L71,423L68,420L69,416L62,412L55,402L55,398L58,396L58,393",107.28],["M656,930L655,1009L656,1030L659,1030L659,1034",107.03],["M139,902L245,906",106.08],["M1102,918L1117,920L1117,1000L1118,1007L1122,1007",106.2],["M777,502L776,488L761,481L761,544L769,543L769,546",104.65],["M160,645L165,653L163,659L163,673L165,677L163,681L166,682L190,686L190,683L187,680L189,678L189,661L187,659L187,656L190,655L190,652",105.26],["M938,671L930,668L930,666L933,666L964,680L988,688L989,689L986,694L982,695L983,697L981,697L981,700L985,700L994,704",105.31],["M25,867L30,866L89,869L92,865L95,865L95,869L97,870L124,871",105.43],["M150,221L150,309L142,308L138,305L134,306",105.19],["M691,642L697,642L701,644L705,649L706,679L703,679L700,687L710,687L709,694L699,695L699,702L693,707L691,711",104.84],["M927,695L927,800",105.0],["M250,120L267,131L274,133L292,143L292,146L289,150L286,150L253,131L252,129L248,128",103.56],["M1001,695L1007,696L1033,708L1036,708L1037,710L1048,713L1048,715L1045,715L1001,696",104.28],["M1136,921L1148,922L1147,1001L1136,1002L1136,1004",104.09],["M170,396L164,396L163,398L170,401L177,399L179,400L180,405L183,408L190,409L247,430",102.53],["M867,473L797,431L795,432L795,438L793,439L789,449",102.88],["M840,641L840,643L850,643L899,662L903,665L909,666L910,668L914,667L917,659L906,655",102.25],["M1154,830L1154,802L1148,802L1148,843L1144,843L1144,848L1140,848L1140,851L1151,853",102.18],["M807,1027L705,1033",102.18],["M630,652L630,647L595,636L596,681L608,684",99.07],["M142,476L144,480L138,480L138,484L143,488L143,503L134,498L131,494L126,495L125,491L121,491L119,494L113,497L119,504L123,504L123,499L119,495",98.58],["M435,98L434,102L430,106L426,107L427,115L421,119L417,131L420,135L429,139L435,124L438,123L440,113L430,107",97.85],["M587,340L587,342L591,346L594,346L594,359L601,361L627,377L631,378L631,373L639,373L639,371L635,371L632,367L634,363L636,364L636,366",98.3],["M745,553L749,554L750,592L739,597L742,606L746,606L748,604L748,597L767,604",97.78],["M607,706L596,704L596,727L582,725L570,721L559,723L534,717",97.86],["M1089,765L1089,836L1083,836L1081,834L1063,831",98.08],["M514,304L514,324L516,326L519,326L570,353L574,353L578,362",97.38],["M1085,750L1085,773L1083,773L1081,769L1081,758L1079,756L1068,752L1062,752L1062,764L1064,768L1082,775",96.79],["M417,389L417,485",96.0],["M150,624L149,529",95.01],["M1379,986L1327,983L1313,980L1289,980L1289,975",95.4],["M1422,1057L1413,1055L1409,1047L1409,1028L1407,1019L1407,970",95.38],["M436,101L515,154",95.13],["M931,942L931,1014L954,1013",95.02],["M103,366L95,361L90,360L88,363L85,363L88,369L85,371L83,378L91,379L102,375L102,382L111,387L115,384L113,371",93.95],["M883,420L884,433L880,433L863,420L858,419L845,409L822,396L820,394L820,392L822,393",93.42],["M80,499L83,502L83,505L88,505L93,512L90,519L82,519L83,526L81,530L72,525L70,513L61,511L58,517L54,517L52,515",93.22],["M789,645L757,633L760,630L811,649",92.84],["M1185,812L1185,797L1188,796L1188,816L1185,816L1185,820L1188,820L1188,860L1183,861",93.26],["M849,647L854,648L855,650L855,656L851,660L851,663L891,678L897,680L902,679L903,674L902,669L900,669L903,666",92.58],["M1142,647L1140,648L1140,652L1143,654L1143,656L1148,657L1149,659L1151,659L1151,662L1154,662L1154,664L1152,665L1148,665L1146,663L1144,664L1144,674L1145,676L1149,676L1158,682L1158,684L1155,685L1147,682L1150,680L1156,683",91.55],["M845,818L845,787L905,800",92.39],["M648,383L649,403L653,403L695,426L697,426L695,411L696,408",92.21],["M999,547L962,525L963,531L967,532L999,552",90.99],["M193,654L196,659L194,666L195,674L193,676L196,683L193,687L209,689L217,692L221,691L223,693L232,695L240,695L241,690",90.56],["M1080,654L1080,644L1066,636L1063,636L1063,639L1069,641L1069,680L1063,682L1062,685L1064,685L1065,683",91.17],["M805,666L804,659L799,660L762,647L762,667L768,667L781,672",91.32],["M1361,842L1370,844L1373,848L1372,849L1374,850L1373,851L1379,870L1385,883L1385,889L1388,889L1391,910L1395,911L1395,909",89.86],["M1063,630L1063,633L1067,633L1078,639L1079,641L1083,641L1083,691L1080,691L1078,687L1076,687L1074,691",89.71],["M200,252L214,257L229,265L232,265L232,302L234,303L239,297L246,299",89.19],["M749,605L824,634L827,634L829,629",88.8],["M762,679L762,684L777,688L777,754L779,754",88.52],["M586,729L603,735L618,737L627,740L631,740L631,736L649,739L649,731L652,731L654,729L659,730",87.82],["M1013,747L1032,753L1034,758L1037,758L1036,818",88.32],["M1137,851L1139,851L1139,872L1141,873L1185,880L1185,862",87.79],["M845,537L844,591L858,593L864,598L874,601L873,602",87.82],["M734,801L821,817",88.46],["M925,455L925,458L927,458L929,453L932,452L932,446L934,446L936,449L942,449L952,458L958,460L958,462L961,462L969,469L972,469L974,472L978,473L986,479",87.29],["M963,582L963,579L971,579L969,573L966,573L945,561L938,561L939,567L961,578L966,577",87.29],["M1057,694L1057,690L1060,689L1060,687L1063,687L1073,692L1074,694L1085,698L1086,700L1090,700L1090,704L1088,705L1089,730L1081,730L1082,728L1084,729",87.25],["M978,817L978,835L980,843L997,848L1039,855",86.55],["M608,230L604,233L604,249L606,249L607,244L611,239L621,245L621,238L623,238L623,235L611,229L611,232L621,237",85.76],["M748,549L749,552L758,552L790,568L801,571L813,578L816,578L818,580L821,580L821,578L819,578",86.06],["M1119,668L1112,666L1112,702L1123,709L1124,715L1112,713L1116,712L1116,706",84.69],["M111,852L144,866L155,865L160,868L174,870L175,873L178,874L190,874",85.19],["M976,563L979,564L980,573L983,573L988,577L994,579L995,581L1000,582L1000,596L997,596L985,588L980,587L980,600",84.8],["M1101,919L1101,1004",85.0],["M977,929L977,935L991,936L991,1001",85.04],["M443,546L421,538L417,538L417,589L422,590",83.51],["M1395,731L1394,712L1396,712L1404,717L1409,723L1412,723L1416,720L1418,721L1419,727L1421,727L1421,731L1423,732L1422,738L1426,736L1435,736L1435,738",84.38],["M1006,821L1041,829L1043,831L1056,832L1079,837L1082,839L1087,839",83.91],["M513,560L513,581L515,583L520,583L572,601",83.86],["M1097,912L1097,996",84.0],["M762,685L762,754L776,754",83.0],["M800,686L800,689L798,689L800,693L800,764L797,764",83.47],["M153,531L173,538L232,554",82.32],["M1056,601L1059,606L1072,612L1072,618L1063,615L1064,630L1069,630L1074,634L1083,637L1084,641L1086,641L1086,637",81.68],["M754,352L793,376L797,380L801,381L808,387L815,390L816,392L819,392L820,388",81.77],["M1213,774L1213,789L1215,789L1215,791L1213,791L1213,800L1215,800L1213,801L1213,807L1215,807L1216,809L1216,821L1215,826L1213,826L1213,808",81.57],["M557,310L583,325L584,329L555,312L552,312L551,318L547,318",80.84],["M194,548L194,629",81.0],["M1081,556L1080,560L1077,561L1078,563L1084,567L1090,568L1090,571L1092,573L1099,575L1104,581L1113,585L1113,587L1118,591L1122,592L1122,587L1127,582L1130,582",81.18],["M1026,792L1026,763L1019,761L1018,762L1018,805",80.69],["M930,693L933,678L937,682L936,687L933,689L933,692L935,694L968,705L974,708L974,711",79.98],["M1138,753L1145,754L1157,760L1161,760L1162,762L1164,762L1164,764L1184,770L1186,773L1188,773L1188,789L1185,789L1184,785",80.33],["M591,1032L591,1039L659,1035L659,1040",80.12],["M648,650L648,730",80.0],["M991,892L991,901L995,902L995,910L977,910L977,928L995,928L995,923",80.12],["M44,695L122,708",79.08],["M1321,899L1315,899L1311,902L1311,905L1315,904L1317,908L1320,908L1321,910L1325,910L1326,907L1329,906L1334,911L1334,915L1330,917L1321,917L1319,914L1317,914L1316,917L1318,918L1318,921L1316,921",78.7],["M1136,922L1136,1001",79.0],["M190,855L204,861L211,866L224,868L233,872L244,871L248,874L248,876L235,877",77.92],["M675,891L698,893L698,926L676,925",78.11],["M1262,929L1267,930L1268,936L1278,935L1287,937L1289,946L1288,974L1283,975L1283,977L1286,978",77.95],["M344,1007L344,1038L384,1036L385,1043",78.12],["M905,434L906,443L911,438L911,433L918,435L918,440L913,443L911,449L900,446L884,434",76.96],["M1021,516L1016,520L1017,522L1022,524L1026,528L1030,528L1031,531L1037,535L1042,536L1042,538L1047,542L1051,542L1054,535L1059,537L1060,532L1058,530L1056,530L1057,532",76.72],["M16,544L20,545L24,542L27,542L24,554L28,558L34,558L37,567L39,567L41,562L40,557L43,556L43,548L40,545L37,545",76.53],["M1109,634L1113,637L1116,637L1116,643L1108,641L1109,656L1122,663L1122,665L1126,665L1126,663L1123,660L1111,655",77.29],["M809,957L809,975L807,985L813,994L817,992L821,984L825,984L836,967",76.68],["M1277,995L1217,990L1216,987L1230,988",77.41],["M119,679L138,684L139,685L136,689L138,691L150,692L152,693L152,696L154,698L157,698L161,695L169,699L169,706L167,709",76.55],["M1214,695L1216,696L1216,737L1213,737L1213,757L1216,758L1216,762L1220,762",77.4],["M137,412L138,407L136,406L136,408L134,408L134,410L122,426L100,448L99,451L104,451L107,453",76.22],["M1077,674L1077,647L1072,643L1071,683L1069,682",75.65],["M857,708L857,712L869,716L869,775",75.65],["M268,1043L343,1038",75.17],["M1000,597L1000,660L1006,662L1007,665L1009,664",74.72],["M1040,777L1040,825L1034,825L1031,823L1014,820",74.87],["M872,552L872,539L885,545L885,592",74.32],["M1183,708L1188,711L1184,713L1184,715L1188,715L1188,743L1186,743L1185,746L1182,746L1170,739L1167,739L1167,741L1169,740",73.59],["M1352,836L1358,836L1361,833L1367,836L1367,834L1370,833L1382,869L1383,871L1385,871L1387,881",74.49],["M198,551L229,559L228,601",74.03],["M626,416L594,400L594,422L597,422L608,428",73.31],["M570,443L569,370",73.01],["M852,684L852,667L855,667L887,680L899,682L899,688",72.71],["M400,1045L399,1048L393,1049L329,1054",73.44],["M1219,673L1232,681L1235,686L1241,688L1244,693L1250,695L1250,698L1254,698L1262,704L1263,706L1261,707L1252,699",73.09],["M1101,765L1101,838",73.0],["M157,400L144,395L139,402L151,407L156,407L163,412L168,412L168,408L163,406L161,402L162,398",72.11],["M613,598L595,592L595,614L599,614L601,616L624,623",71.84],["M1036,614L1033,615L1033,667L1029,666L1028,662L1026,662L1026,666L1028,667",71.64],["M1003,739L1003,811",72.0],["M810,1040L810,1001L801,979L804,978L804,981L806,983",71.76],["M418,689L478,703L488,704",71.66],["M1235,915L1236,987",72.01],["M429,316L419,310L416,310L416,336L419,336L444,348",71.39],["M1100,743L1134,755L1135,749L1127,748L1125,746L1122,746L1120,743L1113,743L1113,741L1115,742",70.87],["M761,446L762,464L765,464L791,477L801,484L804,484L806,489",70.69],["M1090,628L1090,699",71.0],["M1145,678L1145,683L1155,688L1156,725L1150,724L1147,721L1144,721L1144,725",70.52],["M1008,748L1008,752L1011,753L1011,755L1008,755L1008,758L1015,760L1016,809",71.45],["M675,636L651,628L648,629L648,639L655,637L678,645",70.09],["M1344,890L1347,890L1347,896L1352,896L1355,894L1356,901L1362,902L1367,900L1372,903L1374,907L1377,907L1380,915L1383,918L1388,919L1389,921",69.57],["M930,805L963,811L978,815L980,817L998,820",70.14],["M428,366L419,361L416,361L417,388L443,399",68.55],["M219,491L235,496L236,548",68.77],["M1039,584L1042,584L1042,589L1037,588L1031,582L1029,577L1026,578L1024,584L1038,592L1038,596L1042,597L1042,600L1039,600L1039,598",68.7],["M49,614L117,628",69.43],["M1001,684L1001,694L994,695L996,703L1002,702L1019,710L1037,716",69.16],["M922,668L923,675L929,674L981,694",68.87],["M873,479L872,495L865,493L855,486L853,486L852,488L849,488L849,485L846,486L844,489L847,490L847,493L851,494L851,499",67.81],["M980,548L980,545L977,545L977,548L974,549L965,541L964,537L961,536L957,550L952,551L946,548L946,546L954,549",68.4],["M622,563L598,554L598,560L595,564L595,582L592,582L592,585L590,585L589,580",67.73],["M886,687L864,679L860,679L861,681L886,690L892,691L892,689L888,688",68.42],["M1047,725L1054,725L1054,728L1061,726L1092,739L1094,738L1094,735L1096,735L1096,733L1088,731",68.38],["M1315,791L1315,772L1312,772L1312,809L1320,813",67.94],["M856,833L923,844",67.9],["M191,296L191,326L156,312",67.7],["M67,281L129,306",66.85],["M56,447L56,455L54,460L33,451L27,454L27,456L37,465L46,465",67.39],["M44,479L45,474L40,473L40,470L35,467L17,474L17,477L20,478L21,481L27,481L29,484L38,487",66.76],["M906,496L885,484L884,491L881,495L880,505L875,506L872,503L865,503L865,501L867,502",66.89],["M663,678L666,676L666,673L660,674L659,679L661,683L666,685L668,691L670,691L670,696L666,696L667,699L665,699L665,697L663,696L665,689L663,685",66.12],["M1409,895L1416,912L1420,910L1427,895L1429,895L1429,898L1424,908L1428,909L1434,907",66.04],["M543,363L543,429",66.0],["M977,936L977,1002",66.0],["M498,533L499,527L504,518L503,510L501,508L493,506L495,515L491,523L492,534",64.72],["M979,798L979,812L981,812L982,814L1008,818L1008,811L1015,810L1017,812L1021,812",65.44],["M1229,882L1214,879L1214,871L1211,872L1211,885L1189,881L1186,882",64.98],["M905,950L908,953L904,953L903,958L900,958L900,1005L902,1005",65.34],["M516,327L519,334L522,336L570,360",64.89],["M694,440L694,502L691,501",65.16],["M1131,653L1131,718",65.0],["M99,411L103,412L103,417L93,417L85,413L85,410L94,410L94,406L87,401L84,402L83,410",63.89],["M58,459L57,461L54,461L56,466L57,468L59,468L61,475L65,476L84,460L92,452L92,450",64.41],["M949,477L960,485L964,485L968,490L976,495L985,498L985,500L994,507L999,508L999,505",64.43],["M514,584L516,584L518,592L569,608",63.7],["M135,675L148,676L149,679L159,680L159,677L157,675L159,671L157,660L158,654L156,650L160,648",62.76],["M718,723L718,755L720,755L721,757L747,762",62.71],["M989,865L979,864L979,877L981,882L990,883L991,888L1011,890",62.69],["M514,595L514,597L516,598L564,614L567,614L567,609",62.83],["M857,713L857,776",63.0],["M1213,758L1213,773L1215,773L1215,781L1223,781L1228,778L1235,784L1235,787L1233,787L1224,782",63.35],["M992,883L1043,890L1048,889L1047,883",62.66],["M230,197L238,200L240,203L240,253",62.15],["M811,461L805,459L796,452L789,450L789,455L786,455L789,458L793,459L794,462L802,464L802,466L800,466L796,463",61.78],["M648,592L647,594L641,592L641,645",61.56],["M433,618L417,614L417,640L436,644",61.91],["M1244,865L1244,867L1235,866L1235,903L1238,902L1240,904L1245,904L1246,907",62.21],["M138,968L138,1030",62.0],["M958,728L940,722L938,723L938,730L956,737L965,737L965,739L963,738",60.76],["M868,504L873,508L893,517L894,532L892,532L890,517",60.5],["M965,740L965,801",61.0],["M189,430L239,447L240,454",59.88],["M632,439L632,379",60.0],["M148,463L148,468L156,469L161,472L200,484",59.7],["M51,523L52,528L49,532L49,538L52,538L52,540L54,540L61,548L63,548L64,537L68,535L66,530L63,528",60.24],["M1130,587L1127,587L1126,591L1123,593L1127,597L1133,599L1137,604L1144,608L1146,608L1149,603L1152,603L1152,600L1149,598L1147,601L1148,602",59.63],["M99,670L102,670L101,667L103,664L94,658L92,658L92,665L89,668L89,671L81,669L74,671L72,669L77,668",60.28],["M1231,769L1222,765L1221,762L1224,762L1247,774L1247,776L1251,776L1262,782",60.48],["M1160,785L1160,779L1158,776L1154,776L1152,774L1139,770L1139,800",60.04],["M1405,903L1410,903L1413,908L1412,920L1408,922L1402,933L1399,934L1394,918",59.8],["M1313,937L1314,940L1311,944L1312,946L1321,946L1325,940L1330,939L1332,942L1330,950L1339,952L1339,959",59.78],["M813,953L813,956L816,956L819,961L822,962L820,966L823,968L824,972L827,972L831,968L834,961L839,962L839,964L834,966L832,969",59.56],["M200,253L200,299L201,301L210,303L211,305",59.69],["M595,212L644,245",59.08],["M1121,596L1169,630",58.82],["M53,674L77,679L82,679L86,675L92,677L93,681L91,681L90,684L87,684L83,680",59.44],["M1108,657L1108,660L1110,660L1111,662L1122,666L1122,706",58.94],["M259,268L259,266L256,265L255,276L247,270L240,269L240,264L243,261L248,265L251,265L253,263L256,264",57.92],["M291,282L285,293L294,292L295,295L298,296L301,303L300,306L297,306L290,302L288,300L290,295",57.96],["M1016,569L1019,569L1018,581L1007,574L1000,576L1000,579L1004,579L1005,595",58.39],["M708,631L708,615L690,608L683,607L680,604L669,602",57.81],["M1026,634L1026,619L1022,616L1019,616L1019,651",58.0],["M1228,757L1228,712L1220,709L1220,713",57.54],["M1304,785L1304,765L1301,765L1301,800",58.0],["M1033,931L1036,931L1036,939L1048,939L1048,950L1036,950L1036,962",58.0],["M518,340L563,364L566,364L566,360",58.0],["M1260,835L1260,846L1262,848L1263,855L1257,855L1255,859L1265,860L1262,866L1259,866L1256,860",57.84],["M685,603L709,612L714,605L713,595L720,597L725,596",56.66],["M671,434L671,491",57.0],["M588,323L588,321L584,320L567,309L558,298L555,299L553,311",55.91],["M1167,667L1167,671L1170,671L1174,673L1174,675L1177,675L1175,679L1169,679L1170,690L1178,693L1178,696L1173,694L1174,693",56.33],["M576,668L576,612",56.0],["M213,724L268,733",55.73],["M1122,836L1122,792L1112,792L1113,790",56.24],["M1297,881L1305,882L1306,880L1308,880L1307,886L1312,886L1314,889L1323,889L1326,885L1340,891",56.22],["M630,713L630,736L604,730L600,730L599,732",55.92],["M773,346L773,358L775,358L777,352L780,351L780,345L783,345L787,348L787,354L784,354L781,362",55.03],["M150,410L148,420L144,426L144,432L146,433L145,440L130,436L129,443",55.31],["M4,531L17,519L19,515L22,514L25,506L32,502L41,493",54.66],["M1293,648L1315,670L1315,675L1312,675L1312,672L1309,671L1305,675L1306,679",55.05],["M39,651L43,650L42,646L34,645L26,640L25,642L29,648L28,653L31,656L21,654",54.73],["M1243,686L1243,643L1239,639L1236,639L1236,642",54.66],["M1172,858L1170,857L1170,855L1178,856L1178,852L1169,849L1169,854L1166,855L1166,876",54.95],["M1425,910L1421,912L1418,919L1411,927L1409,939L1407,942L1407,959",55.49],["M584,229L587,223L589,223L589,216L591,216L591,214L585,211L583,208L579,207L579,218L587,222",54.09],["M105,429L103,427L105,421L109,421L117,426L121,419L124,419L129,413L129,411L133,407L134,402",54.22],["M493,642L493,696",54.0],["M880,870L882,870L882,864L889,865L890,869L888,871L892,876L895,876L897,873L902,873L901,878L905,881L905,883L903,882",54.37],["M672,270L679,273L683,276L683,278L681,278L682,284L680,285L673,280L671,281L666,292L671,296",54.26],["M813,640L813,638L811,638L812,634L815,634L816,643L814,646L812,646L813,650L811,650L811,652L793,646",52.88],["M1262,785L1274,791L1279,791L1285,794L1285,796L1299,801L1302,805L1308,806",53.07],["M773,880L770,879L767,883L754,882L752,884L753,911L755,911",53.05],["M984,1003L993,1003L993,1016L1024,1014",53.06],["M796,439L803,448L814,454L814,459L820,460L819,450L815,449L815,453",53.19],["M761,466L761,473L768,472L796,486L797,488L802,489",52.71],["M148,469L149,522",53.01],["M857,532L857,585",53.0],["M905,550L905,603",53.0],["M551,208L554,201L556,201L556,194L558,194L558,191L545,184L545,187L556,193",51.91],["M781,426L775,426L773,428L766,427L755,422L753,418L753,411L748,411L748,414L752,415",51.58],["M544,475L544,471L540,470L537,473L536,469L533,468L531,474L528,475L528,479L533,482L533,495",51.97],["M952,600L951,580L954,580L962,584L962,604",51.97],["M869,1018L856,1019L856,1024L890,1022",52.1],["M156,232L156,280L159,282",51.61],["M505,536L512,540L518,541L520,543L553,555",52.09],["M717,712L722,714L723,717L721,717L721,719L713,720L711,728L706,732L699,730L695,721",52.39],["M1063,773L1063,775L1068,776L1068,821",52.1],["M690,388L699,395L708,399L708,401L705,401L689,391L683,389",51.44],["M811,465L811,469L813,469L811,470L811,472L814,472L815,475L819,475L820,467L822,467L840,477",51.05],["M895,502L900,505L902,501L904,500L906,502L907,511L902,510L902,520L907,521L907,518L904,519",50.78],["M1310,742L1313,742L1318,748L1326,752L1329,756L1351,771",51.38],["M1117,762L1105,757L1106,746L1102,746L1101,764L1103,764L1104,767",51.24],["M900,885L899,883L896,883L893,887L898,889L896,896L899,896L900,899L905,899L907,902L909,902L909,905L911,907L914,907L914,904",51.5],["M1405,948L1404,959L1407,960L1407,969L1411,969L1414,972L1414,975L1421,978L1425,977L1428,973",51.19],["M1008,759L1008,810",51.0],["M460,137L465,132L467,132L468,136L472,137L479,143L482,143L482,140L480,138L467,131",50.13],["M796,361L796,373L798,373L802,366L810,369L810,363L805,360L802,360L802,365",50.44],["M862,481L851,477L849,473L849,467L846,466L844,468L845,473L843,477L845,478L845,482L843,484L843,487",49.8],["M1102,629L1106,632L1106,637L1102,638L1102,672L1100,672",50.12],["M1029,809L1029,759",50.0],["M1203,965L1203,993L1211,992L1211,1001L1206,1001",50.06],["M492,436L492,486",50.0],["M1130,849L1131,870L1102,866",50.3],["M695,301L695,307L697,307L700,300L703,300L710,304L711,298L704,293L702,293L702,299",49.36],["M588,337L588,327L591,326L595,328L596,338L600,338L615,347",49.18],["M912,494L930,506L941,511L942,513L950,517L954,517",48.9],["M522,541L568,558",49.04],["M18,592L18,595L16,597L19,600L23,601L25,599L23,591L30,591L30,588L24,585L22,587L22,591",48.81],["M1352,677L1334,679L1319,663L1314,655",49.48],["M1297,939L1296,936L1294,936L1293,938L1293,976L1296,977",48.56],["M872,975L872,991L864,991L859,994L855,994L856,996L851,996L850,999L854,997",48.7],["M237,1045L188,1049",49.16],["M796,776L844,787",49.24],["M749,329L749,344L751,344L754,335L757,335L762,339L764,333L764,331L762,331L762,333",48.21],["M540,452L500,434L498,430",48.34],["M927,679L927,694L911,689L909,687L906,687L905,692L902,692L902,694",47.69],["M812,701L811,653",48.01],["M1304,708L1304,697L1301,696L1301,730",48.16],["M1353,915L1353,918L1357,923L1360,932L1363,932L1365,937L1372,943L1369,944L1365,942L1364,938",48.25],["M659,1044L656,1047L656,1053L679,1053L678,1046L671,1048",47.59],["M649,413L687,434L690,434L690,432",48.42],["M687,644L681,646L681,649L677,654L677,656L679,657L677,658L677,660L674,659L671,667L673,667L673,669L676,669L677,664",48.01],["M506,282L521,289L534,298L538,298L538,287",47.36],["M819,376L819,387L821,387L823,382L825,381L825,376L833,379L829,374L825,373L825,375",46.69],["M102,465L101,459L91,457L80,467L80,469L89,470L91,474",46.67],["M685,509L686,515L683,515L649,499",46.66],["M667,647L648,642L648,649L653,649L667,654",46.51],["M1076,793L1076,779L1071,778L1071,806",47.1],["M1053,846L1053,856L1040,854L1039,830",47.17],["M790,858L788,854L796,854L796,859L794,861L795,862L803,860L809,862L809,867L806,870L807,871",46.94],["M819,1040L818,1035L823,1026L855,1024",47.46],["M750,422L754,423L756,431L759,431L759,433L780,443L781,449",46.71],["M818,476L818,523",47.0],["M1055,642L1056,689",47.01],["M767,674L802,686L807,686L805,681",47.39],["M403,688L404,735",47.01],["M1047,716L1047,719L1043,720L1043,726L1040,730L1041,739L1037,742L1037,757",47.18],["M1062,775L1062,822",47.0],["M1108,787L1107,834",47.01],["M199,455L210,457L236,467L239,467L240,463",46.16],["M162,585L155,585L155,624",46.0],["M1230,589L1230,593L1227,594L1226,598L1223,598L1221,593L1225,588L1225,585L1222,584L1216,590L1220,593",45.72],["M204,595L198,595L198,635",46.0],["M1381,746L1376,741L1372,741L1370,737L1367,738L1366,743L1368,749L1366,750L1366,764",46.37],["M1263,940L1263,986",46.0],["M860,698L861,703L884,710L886,712L895,713L893,708",46.41],["M670,742L669,788",46.01],["M1036,914L1036,930L1039,931L1050,930L1049,914",46.24],["M646,275L648,268L652,265L652,259L654,259L654,257L644,251L646,255L652,258",45.12],["M228,402L261,432",44.6],["M583,479L589,482L594,479L594,488L616,497",45.31],["M995,609L980,601L980,625L984,626",45.12],["M875,610L879,610L882,612L882,614L894,618L896,626L900,626L900,630L897,630L896,627",44.66],["M543,647L543,692",45.0],["M1228,864L1214,861L1214,866L1216,866L1216,868L1208,868L1199,870L1199,872L1201,871",44.77],["M127,871L156,873L169,873L171,871",44.9],["M1224,1034L1210,1033L1211,1002",45.05],["M654,411L690,429L690,431L693,431",45.25],["M762,474L762,476L768,477L771,480L774,480L789,489L797,492L799,492L799,490",45.36],["M653,362L640,354L630,354L631,357L629,361L629,368L631,372",44.37],["M777,504L777,542L773,542L773,544",44.0],["M641,530L641,525L650,528L651,520L667,526L668,530",43.76],["M781,534L780,548L785,547L788,552L793,552L795,555L792,560L794,564",43.87],["M642,566L643,575L638,583L638,586L659,593",43.63],["M229,642L229,603L224,602",44.1],["M127,668L121,665L120,667L123,673L118,673L117,676L123,676L124,674L131,673L131,668",44.12],["M1155,736L1161,738L1161,735L1144,726L1141,726L1141,738",43.56],["M674,745L717,755",44.15],["M1276,815L1276,811L1278,811L1279,809L1289,810L1292,814L1298,815L1301,819L1305,818L1309,822",44.15],["M1173,847L1173,809L1179,810",44.08],["M1045,982L1048,982L1048,999L1050,1003L1049,1011L1060,1011",43.53],["M465,146L461,153L460,159L462,162L466,163L469,166L472,165L476,153L478,152",44.16],["M880,472L882,472L884,475L881,476L877,474L877,485L875,490L876,500L872,502",44.15],["M717,761L718,795L727,798",43.5],["M1185,821L1185,859L1179,857",44.32],["M1243,935L1243,979",44.0],["M796,349L807,358L814,361L831,373",42.64],["M193,390L196,391L196,394L193,397L195,403L201,400L205,404L210,404L210,401L208,401L209,399L210,400",42.74],["M799,511L799,554",43.0],["M819,661L819,648L822,645L823,640L836,644L838,646L840,646L841,644",43.01],["M1362,759L1358,758L1357,734L1358,728L1363,721",42.83],["M1022,882L1023,879L1049,882L1049,868",43.33],["M1078,985L1078,1010L1096,1009",43.03],["M725,333L746,347L755,349L754,351L752,351L749,348",42.94],["M762,675L762,678L775,681L793,688L797,688L797,685",42.65],["M663,999L662,1009L660,1013L674,1013L675,1027",42.56],["M539,306L539,302L534,301L533,299L513,289L507,284",41.51],["M159,357L150,355L149,362L151,364L156,363L164,368L164,366L167,366L169,363",42.26],["M794,575L807,580L807,586L809,586L809,588L812,588L812,593L809,593L807,592L807,587",42.16],["M189,633L188,591",42.01],["M1257,686L1257,655L1254,653L1252,653L1252,655L1255,657",42.21],["M1194,689L1196,689L1196,692L1188,690L1188,695L1195,695L1202,692L1211,691",41.92],["M198,552L198,594",42.0],["M1008,612L1008,654",42.0],["M763,645L803,658",42.06],["M1107,767L1123,772L1123,783L1126,788L1121,788L1122,791",41.76],["M1144,800L1144,842",42.0],["M509,167L508,163L510,163L519,170L522,170L522,168L511,160L508,160L508,162",41.13],["M841,391L841,400L843,401L845,396L847,395L847,390L855,393L852,389L848,389",41.4],["M194,488L194,529",41.0],["M909,605L905,604L905,615L902,615L898,612L894,614L882,608",41.01],["M1243,739L1243,725L1236,723L1237,743",41.31],["M1033,773L1033,758L1029,757L1025,759L1019,756L1013,757L1012,755L1014,755",40.62],["M1249,797L1253,795L1268,803L1274,802L1278,805L1278,807L1272,804",41.26],["M1268,836L1268,819L1271,819L1273,821L1273,839",40.83],["M1063,640L1063,681",41.0],["M1108,664L1108,702L1111,702",41.0],["M1169,697L1169,738",41.0],["M596,734L596,772L598,774",40.83],["M56,845L85,859L92,864",40.8],["M823,986L816,999L817,1025",40.78],["M698,282L731,305",40.22],["M998,497L998,504L1000,504L1003,500L1009,502L1010,496L1005,493L1004,496L1008,498",39.87],["M1048,611L1041,607L1041,635L1045,636",40.19],["M1228,629L1229,669",40.01],["M685,659L690,660L690,695",40.1],["M428,668L417,666L418,688L411,687",40.27],["M552,742L550,746L552,753L570,755L571,750L573,750L574,747",40.12],["M1296,1039L1336,1042",40.11],["M594,489L595,529",40.01],["M927,518L927,558",40.0],["M1102,679L1102,707L1108,708L1113,711",39.91],["M1170,808L1169,848",40.01],["M500,177L500,181L503,181L505,175L510,172L512,175L515,175L519,178L521,176L521,171",38.59],["M146,369L150,379L152,379L162,369L166,370L169,374L172,374",39.04],["M86,450L89,448L95,449L115,427",39.42],["M116,507L116,513L114,517L111,517L106,511L107,503L105,501L98,501",39.17],["M68,655L65,654L63,658L69,660L71,666L53,663",38.53],["M1041,675L1041,636",39.0],["M1016,711L1006,708L1006,712L1003,716L1005,721L1011,721L1019,724",39.37],["M488,751L488,712",39.0],["M1265,754L1265,741L1266,739L1270,740L1272,746L1272,759",38.68],["M764,775L765,777L768,777L763,781L769,789L770,793L779,794L780,790",38.94],["M905,817L907,831L927,834L928,829",39.46],["M1229,828L1228,801L1219,799L1220,802",39.4],["M1026,892L1026,895L1016,895L994,892L992,891L992,889",39.44],["M886,1017L872,1017L872,992",39.0],["M594,360L594,399",39.0],["M693,645L698,646L702,650L703,678",38.77],["M1213,697L1213,736",39.0],["M1169,790L1178,792L1178,808L1172,805L1170,805L1170,807L1173,808",39.09],["M150,393L146,392L145,394L142,394L137,401L133,401L132,393L140,394",38.09],["M1014,509L1014,515L1016,515L1019,511L1021,511L1022,513L1025,512L1026,507L1020,505L1020,507L1024,509",38.29],["M930,534L929,539L933,539L934,541L934,568",38.34],["M352,745L390,751",38.47],["M979,766L979,728",38.0],["M1290,794L1290,756",38.0],["M1330,956L1330,977L1347,977",38.0],["M200,301L200,330L191,327",38.49],["M1037,890L1039,906L1046,906L1046,891",38.12],["M1256,940L1256,978",38.0],["M647,515L648,511L651,511L668,520L674,520L674,522L676,523",36.59],["M681,531L680,532L683,533L683,525L705,535",36.74],["M495,574L493,575L493,610",37.24],["M1044,575L1034,568L1027,566L1029,571L1040,577",37.4],["M51,662L47,662L47,664L49,665L48,668L42,669L38,666L39,659L46,661",36.83],["M529,716L530,713L533,713L563,720",36.97],["M1046,750L1040,748L1040,776L1043,776",37.32],["M905,812L905,801L921,804L929,804L929,802",37.28],["M1308,976L1309,939",37.01],["M1008,733L1008,746L1009,748L1011,748L1011,751L1027,757",37.32],["M430,669L465,677",35.9],["M124,709L159,715",35.51],["M1279,787L1279,751",36.0],["M976,550L976,552L981,553L981,559L988,561L996,567L1000,567L1000,569",36.38],["M175,651L177,651L180,655L178,668L180,681L178,682",35.54],["M261,667L260,692L263,703",36.42],["M1144,684L1144,720",36.0],["M1009,732L1030,738L1031,752",35.88],["M294,268L294,265L297,264L306,266L303,275L303,281L299,280",34.99],["M210,388L224,393L238,408",35.38],["M210,656L209,660L211,662L211,667L209,679L211,687L209,688",34.6],["M236,662L237,663L234,667L234,675L236,677L236,686L234,689L236,694",35.23],["M847,664L847,661L845,661L844,665L845,682L836,680",35.37],["M630,690L630,712L617,709",35.34],["M1177,785L1167,781L1167,777L1169,776L1170,771L1173,771L1182,776",35.4],["M1166,816L1166,851",35.0],["M1123,853L1124,851L1126,852L1126,857L1122,859L1119,859L1117,861L1110,861L1107,859L1111,858",34.5],["M876,871L874,873L877,874L877,877L875,877L874,879L877,881L877,884L872,885L869,881L865,884",34.93],["M196,875L231,876",35.01],["M789,906L791,908L791,912L789,912L788,914L782,916L778,913L775,914L777,923",34.77],["M1273,913L1282,918L1285,930L1288,930L1290,927L1290,921",35.27],["M170,368L177,369L181,377L194,381L198,384",34.62],["M1262,708L1267,708L1271,711L1272,714L1280,718L1281,721L1289,726",34.7],["M906,909L906,913L897,913L895,911L891,915L891,929",35.49],["M290,279L283,271L285,267L285,259L291,261L293,265",33.9],["M41,484L41,492L44,492L62,477",34.43],["M559,488L560,485L562,486L564,493L567,496L567,501L565,502L565,504L570,510",33.97],["M221,659L221,662L218,663L220,668L220,690",33.55],["M1108,714L1103,712L1103,737L1099,737",34.39],["M1325,727L1325,715L1321,714L1321,732",34.12],["M1130,744L1130,725L1132,721L1131,719L1128,719L1124,716",33.71],["M1291,744L1296,744L1299,749L1305,751L1308,754L1308,756L1301,754L1301,757",33.68],["M156,282L156,311L151,310",34.1],["M206,657L202,661L205,671L205,679L203,682L205,688",34.03],["M225,660L225,663L227,665L225,677L225,683L227,686L226,692",33.68],["M670,668L672,669L671,672L674,673L671,675L670,682L673,682L674,677L676,677L675,675L673,676",33.81],["M819,675L819,709",34.0],["M1200,751L1205,752L1205,761L1198,762L1196,760L1196,754L1199,752",33.6],["M858,786L891,793",33.73],["M411,104L409,137",33.06],["M811,506L811,473",33.0],["M1265,702L1265,669",33.0],["M1001,705L999,707L999,737",32.83],["M748,801L747,768",33.02],["M898,821L895,820L895,810L890,814L890,816L888,816L883,808",33.0],["M1086,863L1054,857",32.56],["M884,920L887,923L886,929L892,931L897,926L903,929L903,932",33.43],["M900,933L900,938L903,938L906,935L908,936L908,940L916,943L916,945L912,945",33.02],["M1239,942L1239,975",33.0],["M116,406L123,409L122,415L114,416L112,409L115,407",32.65],["M891,417L898,420L898,422L890,420L890,424L896,427L897,423",32.69],["M62,648L65,648L71,652L76,652L78,654L76,660L80,668",33.31],["M380,692L380,725",33.0],["M1231,700L1233,701L1233,703L1242,704L1247,709L1247,711L1240,708L1239,705",33.14],["M1214,827L1214,860",33.0],["M511,879L511,912",33.0],["M656,890L656,923",33.0],["M1267,944L1267,977",33.0],["M163,353L168,358L169,362L172,362L178,357L187,353",31.85],["M516,449L505,444L501,444L502,455L504,455L504,452",32.13],["M488,534L487,512L488,508L493,505",31.98],["M528,548L550,557L558,557",31.77],["M815,584L818,584L818,613",32.0],["M792,676L804,680L801,672L801,661",32.19],["M142,681L140,685L145,686L151,691L156,691L157,693L164,694",31.69],["M1342,713L1347,716L1346,712L1350,710L1351,713L1355,714L1352,716L1358,718",31.64],["M504,718L514,731L517,731L518,728L514,723L511,723",31.97],["M1366,824L1367,828L1365,829L1355,813L1355,810L1351,809",32.35],["M1426,832L1420,833L1416,830L1416,839L1413,840L1410,845L1407,844",32.24],["M838,865L834,863L831,865L830,867L834,869L834,872L833,875L826,876L827,880",32.14],["M1238,922L1240,917L1242,917L1244,927L1248,927L1252,930L1256,927",31.58],["M304,331L309,333L306,341L301,341L299,339L303,334L305,335L305,337",32.4],["M163,371L152,381L148,390L144,390L143,393",31.88],["M671,390L676,394L679,394L683,398L696,404L697,406",31.61],["M912,430L932,442L938,448",31.81],["M119,680L119,686L93,682",32.31],["M643,277L636,274L640,263L645,261L650,265",31.11],["M108,465L107,460L110,459L109,456L101,458L97,453L95,453L95,456",31.07],["M550,465L558,467L578,477",30.61],["M82,491L78,492L73,497L73,501L78,508L85,509",30.87],["M947,531L947,528L950,528L951,530L951,540L948,540L940,535",30.67],["M1070,601L1073,602L1073,597L1077,596L1093,605",30.64],["M946,641L951,643L954,649L941,643L940,647",30.53],["M1183,676L1183,674L1185,674L1185,681L1182,681L1182,685L1185,686L1186,696",31.21],["M1208,678L1211,679L1211,690L1214,690L1214,694L1218,695L1220,697L1220,700",31.11],["M931,701L933,701L934,696L936,696L938,698L956,704",30.9],["M1203,704L1200,704L1196,709L1203,711L1205,715L1202,719L1197,718",31.25],["M845,714L845,683",31.0],["M965,731L968,731L969,726L969,716L966,716L967,726",31.15],["M1396,744L1395,738L1399,735L1397,730L1401,725L1401,721L1405,721",30.87],["M1305,850L1305,844L1309,843L1309,848L1315,850L1314,856L1317,857",30.69],["M1358,955L1361,959L1361,968L1352,964L1354,962L1357,965",30.92],["M120,350L120,352L124,354L124,362L126,362L128,365L133,366L137,366L137,364",31.18],["M955,522L954,542L951,542L951,545L954,545L954,543",31.02],["M1139,759L1143,759L1156,764L1159,766L1159,768L1163,768L1164,765",30.7],["M538,194L538,204L540,204L541,200L544,197L549,197L550,199L548,198",29.84],["M723,313L723,325L725,325L728,318L731,318L735,321",29.62],["M168,444L196,454",29.73],["M836,513L844,517L844,536L842,536",29.94],["M700,551L708,554L709,556L708,569L705,569L705,566",29.82],["M568,564L584,569L584,582",29.76],["M1209,595L1209,625",30.0],["M1296,644L1316,666",29.73],["M1086,672L1085,642",30.02],["M1247,716L1248,714L1256,716L1263,722L1263,724L1261,724L1256,720",30.1],["M1077,728L1073,727L1073,725L1067,724L1067,722L1082,727",30.02],["M864,949L861,953L851,958L847,962L847,964L842,967",29.67],["M245,998L245,1028",30.0],["M121,349L136,350L139,355L138,358L141,360L141,362",29.63],["M767,448L793,462",29.53],["M172,653L174,658L173,663L175,672L173,676L174,682",30.26],["M653,251L677,268",29.41],["M516,461L516,469L511,469L502,465L502,471",28.85],["M780,576L784,576L784,601",29.0],["M746,610L754,610L759,615L759,620L754,627",28.67],["M1171,631L1194,648",28.6],["M973,658L973,661L971,661L970,653L962,648L959,648L959,652",29.5],["M981,713L979,714L979,727L992,731",28.84],["M1278,741L1278,738L1282,738L1286,742L1288,741L1288,739L1282,735L1279,735L1279,737",29.1],["M1060,742L1072,744L1084,749L1086,749L1086,747",29.17],["M1244,826L1244,808L1238,805L1237,809",28.83],["M1204,837L1200,837L1198,839L1198,842L1203,844L1205,848L1203,851L1197,852",29.37],["M999,845L999,820L1002,818",28.61],["M1315,975L1313,972L1313,947",28.61],["M1152,982L1152,1005L1158,1005",29.0],["M1254,1045L1283,1047",29.07],["M468,137L468,145L471,145L471,147L474,147L479,151L480,144",29.47],["M495,254L500,257L500,261L495,259L494,262L492,262L491,257L494,255",29.08],["M1006,503L1004,508L1001,510L1002,512L1013,519L1015,519L1015,516",29.27],["M1212,599L1212,628",29.0],["M90,672L106,677L118,677",28.76],["M1107,768L1107,782L1121,787",28.87],["M1144,781L1155,783L1155,801",29.18],["M735,885L739,886L740,888L740,893L732,893L732,887L735,886",28.52],["M546,178L523,162",28.02],["M538,271L531,279L531,282L537,282L537,286L534,283",27.87],["M258,298L258,294L256,293L247,300L249,302L251,301L251,299L254,299",27.7],["M870,410L867,410L868,404L871,404L875,407L875,412L871,416",27.74],["M944,461L944,470L946,470L949,465L956,467L957,463",28.23],["M126,464L131,465L135,460L140,460L144,464L146,470",28.48],["M552,482L550,491L550,503L543,503",28.22],["M686,540L689,540L692,546L691,549L688,549L688,558L690,561",28.48],["M965,609L965,581",28.0],["M576,692L576,720",28.0],["M659,747L643,742L632,741",27.81],["M1280,836L1280,827L1285,828L1285,842",28.1],["M806,874L812,875L811,884L814,884L816,882L821,883L822,881",28.3],["M813,962L812,990",28.02],["M248,303L248,308L245,308L243,306L236,308L232,306L232,311",27.58],["M551,319L551,321L574,333",27.94],["M749,415L747,423L750,423L750,426L748,427L746,432L748,438",28.19],["M149,680L150,684L154,684L161,691L171,691",28.02],["M1221,692L1226,692L1229,695L1230,699L1228,699L1221,693L1218,694",27.75],["M939,707L951,709L954,712L965,715",27.81],["M1385,890L1388,918",28.16],["M121,465L119,468L101,468L97,471",26.61],["M681,561L680,556L682,534",27.19],["M754,589L759,592L770,590L772,587L771,581",26.7],["M1159,619L1155,616L1155,614L1158,612L1158,610L1162,611L1163,608L1160,606L1158,609",27.1],["M1177,620L1182,621L1181,624L1174,624L1173,627L1169,627L1166,623",27.42],["M543,730L543,732L539,734L539,737L543,742L543,746L545,747L543,752",27.5],["M1075,735L1081,738L1087,738L1087,745L1085,746L1085,741",26.94],["M679,756L681,755L683,757L683,760L688,763L688,766L685,767L688,773",26.77],["M1026,797L1026,814L1021,813L1021,818",27.1],["M1241,816L1241,811L1237,810L1237,828",27.12],["M30,840L48,847L56,848",27.38],["M1250,908L1252,908L1255,912L1260,910L1260,913L1256,917L1257,923",27.12],["M1305,925L1310,926L1308,931L1311,933L1311,935L1310,938L1302,938",27.25],["M905,448L923,461L926,461L926,459",27.2],["M862,523L886,535",26.83],["M941,562L942,565L963,576",26.87],["M146,645L146,647L148,647L150,650L149,655L148,657L146,657L145,647",26.99],["M940,724L941,728L958,733L962,736",26.84],["M1245,787L1251,792L1251,794L1243,791L1242,789L1236,788",26.67],["M405,1022L405,1049",27.0],["M581,237L572,233L574,224L578,218",26.28],["M227,419L218,412L208,408L206,405",25.78],["M60,429L61,439L55,438L53,442L50,442L49,440",25.84],["M38,445L37,444L40,440L40,437L37,432L42,429L46,432",26.08],["M784,448L781,451L777,451L769,446L765,447L765,445L767,445",25.8],["M980,487L980,493L983,493L986,488L991,491L993,486",26.05],["M742,586L742,580L734,575L731,578L732,584",25.76],["M1222,615L1219,614L1220,610L1230,618L1231,621L1228,621",26.25],["M1195,633L1196,636L1192,636L1189,631L1185,631L1186,627L1188,627L1189,630",26.28],["M1240,644L1236,643L1236,665",26.12],["M819,664L819,674L834,679",25.81],["M1271,680L1271,668L1267,665L1265,665L1265,668L1269,669",26.12],["M178,692L180,694L184,693L192,700L200,701",25.64],["M1256,731L1258,732L1257,756",26.26],["M1306,738L1298,732L1294,731L1294,728L1290,727L1291,730L1293,730",26.41],["M1131,763L1131,789",26.0],["M1114,803L1114,810L1112,810L1112,799L1114,799L1114,797L1112,798",26.24],["M1225,806L1220,803L1220,823",25.83],["M626,881L626,876L619,877L619,884L626,884",26.07],["M1316,1050L1290,1048",26.08],["M648,379L655,381L656,383L666,387L667,389L670,388",25.68],["M712,400L711,409L718,412L716,414L713,414L712,411",25.66],["M930,464L940,472L949,474L949,476L947,475",26.26],["M1208,644L1210,644L1212,648L1206,646L1204,651L1202,651L1198,647",25.84],["M1061,690L1085,701",26.4],["M931,910L931,936",26.0],["M196,286L196,311",25.0],["M543,301L543,276",25.0],["M730,309L730,311L738,316L738,322L736,322L733,327",25.26],["M152,416L175,425",24.7],["M575,480L578,480L578,491L582,494L586,494L586,492",25.0],["M1164,617L1164,622L1167,622L1169,618L1172,617L1170,613L1168,615L1169,617",25.17],["M1060,618L1059,610L1055,611L1055,624",25.19],["M756,636L756,661",25.0],["M1322,775L1322,777L1325,778L1325,798",25.16],["M859,807L858,813L861,814L870,815L870,813L872,813L873,811",24.54],["M1176,814L1176,811L1179,811L1179,830",25.0],["M1229,911L1226,907L1224,907L1222,910L1220,917L1221,921L1224,921",25.01],["M851,942L848,945L847,949L839,955L841,957L843,954",24.8],["M1206,1014L1199,1013L1194,1015L1181,1016",25.49],["M416,206L416,231",25.0],["M511,449L511,455L509,457L510,462L502,459L502,456",25.47],["M417,512L417,537",25.0],["M929,516L932,517L933,525L936,525L940,528L946,528",25.22],["M717,535L716,560",25.02],["M956,551L962,553L963,555L965,555L965,557L954,552",24.64],["M226,310L232,312L232,330",24.32],["M263,331L260,331L258,334L259,351",23.63],["M174,435L172,432L170,432L166,436L170,442L175,440",23.86],["M880,438L900,451",23.85],["M755,465L755,441",24.0],["M666,533L665,531L663,531L661,534L662,544L657,548",24.29],["M1081,612L1085,617L1091,619L1091,623L1098,625",24.01],["M879,617L882,615L882,619L891,622L893,624L893,628",23.92],["M1277,637L1278,640L1281,641L1280,646L1282,649L1289,649L1289,647",24.03],["M1202,638L1203,642L1199,642L1199,646L1194,645L1189,640",24.29],["M1254,645L1251,644L1251,641L1255,641L1261,647L1261,650L1259,649",23.88],["M1027,652L1026,661L1023,661L1022,658L1016,658L1015,655",24.38],["M674,751L688,754L691,753L685,751",23.8],["M979,770L979,784L989,786",24.2],["M1009,841L1015,843L1024,843L1025,845L1031,846",23.64],["M1157,855L1161,855L1161,875",24.0],["M1293,921L1293,929L1291,930L1293,932L1298,932L1300,930L1297,930",23.89],["M1226,568L1225,570L1212,574L1211,576L1209,576L1209,578L1211,577",24.31],["M1079,599L1079,607L1077,610L1076,618L1072,619",23.79],["M1117,623L1117,631L1115,631L1115,628L1104,629",24.05],["M417,641L418,665",24.02],["M663,862L664,886",24.02],["M1037,906L1037,913L1045,914L1048,913L1047,907",24.31],["M932,907L956,908",24.02],["M932,908L934,910L955,911",23.85],["M962,476L962,481L965,481L969,476L969,473L975,473",23.4],["M808,492L806,490L803,490L799,494L799,506",23.49],["M1069,548L1068,551L1061,551L1053,546L1052,543",22.76],["M821,586L842,596",23.26],["M1211,586L1211,579L1209,579L1208,582L1209,593",23.21],["M877,614L875,615L876,636",23.26],["M1185,766L1185,751L1188,748L1188,744",23.24],["M1332,782L1333,803L1335,804",23.26],["M1115,839L1115,836L1118,836L1123,840L1123,844L1129,846",22.73],["M1418,856L1413,860L1411,867L1409,867L1408,865L1408,860",22.92],["M871,952L870,954L868,954L868,957L863,963L863,965L869,963",23.37],["M257,994L257,1017",23.0],["M834,1002L831,1003L830,1010L832,1011L836,1008L838,1003",22.85],["M818,1027L818,1025L821,1024L828,1012L832,1012",23.05],["M416,260L416,283",23.0],["M416,337L416,360",23.0],["M417,590L417,613",23.0],["M1012,600L1011,603L1029,612",23.29],["M980,626L980,649",23.0],["M1340,699L1336,704L1338,705L1340,702L1342,702L1344,707L1347,706",22.79],["M1062,766L1063,772L1079,776",22.58],["M1144,782L1144,795L1154,798",23.44],["M273,148L273,155L277,155L286,161",21.82],["M382,180L386,177L387,174L390,173L394,163",22.09],["M805,475L805,481L803,481L801,470L802,467",22.34],["M82,479L85,478L85,483L82,487L73,486",22.22],["M40,498L36,504L28,511L27,515",21.96],["M1063,542L1063,547L1068,544L1072,545L1073,542L1069,543",22.24],["M629,565L630,578L634,578L636,574",21.51],["M804,595L811,599L811,611L809,611",22.06],["M1244,605L1244,608L1249,608L1249,612L1247,612L1244,619",21.62],["M68,625L90,629",22.36],["M880,639L880,625L883,623L886,626",21.85],["M950,639L970,647",21.54],["M689,653L683,653L679,661L675,662L678,662",22.07],["M1073,701L1074,699L1076,700L1076,704L1085,707L1085,711",21.96],["M1333,723L1333,745",22.0],["M780,798L766,796L764,795L764,793L768,793",22.38],["M925,845L947,848",22.2],["M360,910L359,888",22.02],["M1401,988L1401,995L1403,996L1403,998L1400,1008",21.68],["M844,494L844,516",22.0],["M404,757L404,779",22.0],["M1346,780L1345,785L1351,789L1351,792L1347,797",21.71],["M949,849L971,852",22.2],["M433,90L421,92L418,97L415,98",21.16],["M550,303L553,293L553,282",21.44],["M681,350L678,349L665,353L666,349",20.89],["M243,450L244,445L256,446L257,450",21.26],["M145,473L141,475L140,473L136,472L135,468L132,468L130,466",20.78],["M673,551L673,532L675,531",21.24],["M1012,570L1004,567L1004,570L1000,570L999,575",20.64],["M1217,598L1214,596L1213,599L1215,599L1217,603L1223,608",21.05],["M123,633L123,654",21.0],["M1315,714L1314,707L1311,707L1311,718",21.07],["M845,761L845,782",21.0],["M1166,792L1166,813",21.0],["M1365,795L1361,793L1355,793L1355,795L1350,796L1352,799",21.18],["M963,817L957,816L957,814L952,814L950,815L950,818L952,820",21.15],["M1240,980L1256,979L1256,984",21.03],["M272,134L290,145",21.1],["M200,331L219,339",20.62],["M114,436L117,439L123,439L126,442L127,446L129,446",20.61],["M566,443L566,447L570,448L570,454L572,455L571,460",21.46],["M596,682L596,703",21.0],["M1188,751L1188,772",21.0],["M955,914L955,935",21.0],["M1072,918L1073,939",21.02],["M856,971L858,971L859,974L856,977L852,977L851,980L853,980L854,978",20.8],["M857,997L856,1018",21.02],["M644,1014L644,1035",21.0],["M576,209L574,209L571,213L571,226",20.0],["M884,410L871,401L869,401L870,403",20.05],["M728,458L746,467",20.12],["M891,476L908,486",19.72],["M823,488L841,497",20.12],["M1045,523L1048,524L1048,528L1045,528L1046,531L1044,535L1042,535",19.8],["M1006,551L1018,559L1024,559",20.42],["M633,594L630,594L630,611",20.0],["M862,599L880,607",19.7],["M1084,629L1084,626L1081,626L1082,636L1084,636L1084,634",20.05],["M1318,692L1319,687L1323,689L1327,687L1326,685L1324,685L1324,687",20.28],["M1382,706L1382,726",20.0],["M1107,728L1109,727L1113,729L1114,727L1119,727L1119,733",19.94],["M1399,757L1396,757L1394,753L1391,756L1388,756L1387,761",19.81],["M1206,784L1203,782L1202,778L1197,778L1197,785",19.73],["M767,894L761,895L761,897L763,898L762,902L765,904L765,906",20.05],["M1297,941L1297,961",20.0],["M1055,947L1055,967",20.0],["M1280,978L1267,978L1267,985",20.0],["M420,74L440,75",20.02],["M648,403L649,412L653,410L651,404",19.85],["M175,409L187,414L191,420",20.21],["M594,423L594,443",20.0],["M1035,515L1040,518L1040,521L1036,522L1034,520L1035,516",19.91],["M703,536L703,547L706,549L709,549L709,547",19.61],["M1065,552L1066,555L1074,560L1076,560L1076,555",19.6],["M1239,601L1241,601L1241,603L1238,608L1235,608L1238,602",19.54],["M648,608L649,628",20.02],["M595,615L595,635",20.0],["M1003,667L1021,675",19.7],["M909,669L909,673L913,673L920,677L924,676",20.19],["M1219,674L1222,678L1224,678L1234,686",19.81],["M847,1004L847,1024",20.0],["M273,175L273,156",19.0],["M221,357L204,349",18.79],["M849,385L833,374",19.42],["M374,415L386,420L387,414",19.08],["M598,444L594,444L594,459",19.0],["M779,486L796,495",19.24],["M55,506L52,505L50,511L47,514L47,516L50,517",18.89],["M936,514L945,520L950,520L952,518",18.65],["M1027,562L1027,564L1022,564L1021,576",19.04],["M764,578L756,575L756,585",18.54],["M790,586L790,571L786,569",19.47],["M235,600L235,619",19.0],["M872,609L859,603L857,603L856,606",19.48],["M1265,612L1278,626",19.1],["M872,622L867,620L866,627L860,629",18.78],["M694,667L694,686",19.0],["M953,669L953,650",19.0],["M549,727L554,729L554,734L558,734L558,739",19.39],["M535,735L535,740L531,748L536,749",19.04],["M872,756L872,775",19.0],["M1283,757L1282,750L1278,750L1278,747L1281,747L1282,749",19.31],["M783,786L783,794L788,794L790,800",19.32],["M1301,825L1301,833L1304,833L1304,841",19.0],["M1158,846L1158,848L1156,849L1157,851L1145,849",18.64],["M1407,891L1408,884L1410,884L1411,894",19.12],["M670,271L666,274L666,288",19.0],["M496,281L500,285L499,288L495,288L495,282",18.82],["M515,328L514,339L517,339L519,335",18.52],["M631,341L637,343L637,345L635,346L639,353",18.62],["M852,399L847,407L842,406L842,402",18.53],["M937,450L937,454L933,458L932,462L927,462",18.78],["M814,460L813,468L818,469L817,471L815,471L816,472",18.81],["M844,592L846,596L849,594L857,597L859,596",18.86],["M1154,644L1156,645L1156,654L1154,661",18.52],["M147,658L146,662L147,671L149,671L148,675",19.3],["M1212,671L1214,672L1214,689",19.24],["M670,697L670,699L667,700L669,702L669,705L665,705L666,709",19.11],["M662,719L661,722L665,729L665,737",19.22],["M1238,840L1238,843L1234,848L1231,848L1226,844",18.81],["M239,352L239,354L232,356L229,354L230,349",17.98],["M133,421L133,429L143,432",18.44],["M548,442L544,437L543,430L539,428",17.95],["M481,499L480,492L476,491L476,489L480,486",18.19],["M1034,601L1034,597L1031,597L1033,608",18.18],["M1208,631L1222,643",18.44],["M1292,653L1291,658L1287,658L1283,653L1284,651",17.74],["M1304,666L1303,664L1301,666L1302,671L1306,669L1309,670",17.8],["M1354,676L1372,673",18.25],["M1043,685L1040,685L1040,700",18.0],["M1167,690L1166,708",18.03],["M1340,691L1353,704",18.38],["M1324,693L1327,692L1327,689L1330,690L1330,693L1328,693L1326,696",17.93],["M371,725L381,726L381,734",18.05],["M1167,760L1167,742",18.0],["M1375,772L1375,769L1381,769L1380,766L1376,766L1375,768",18.4],["M1139,802L1139,820",18.0],["M1340,806L1350,808L1347,801",17.81],["M867,809L864,809L860,804L859,800L861,799L861,797",17.76],["M841,864L841,862L845,860L846,865L849,865L849,868",17.57],["M781,870L783,871L784,877L777,880L776,882",18.17],["M793,960L794,964L792,965L789,960L790,957L788,958",17.59],["M638,252L635,256L636,269",18.04],["M590,313L594,314L595,318L588,316L589,314",17.76],["M711,414L713,418L716,418L716,429",18.47],["M888,596L888,599L892,603L892,609L890,609L891,610",18.07],["M1216,738L1215,756",18.03],["M752,1011L752,1029",18.0],["M196,258L196,275",17.0],["M745,314L759,324",17.2],["M461,357L476,364",16.55],["M720,476L735,483",16.55],["M543,478L542,480L544,495",17.37],["M517,489L523,484L521,475",17.03],["M811,520L811,537",17.0],["M969,551L976,555L975,561L978,561",17.15],["M946,573L961,581",17.0],["M1235,581L1247,593",16.97],["M650,595L662,599L664,599L662,597",17.48],["M852,603L852,607L856,607L856,611L854,611L853,608",17.16],["M750,628L749,623L752,619L752,612",17.1],["M1236,632L1236,627L1238,626L1246,632",17.24],["M1124,658L1124,649L1122,649L1118,645",16.66],["M780,686L796,691",16.76],["M1032,686L1035,687L1034,692L1036,693L1036,700",17.5],["M258,699L241,696",17.26],["M1225,717L1224,715L1220,714L1221,725",17.4],["M1057,746L1058,763",17.03],["M1119,763L1126,765L1127,775",17.33],["M935,825L935,827L950,830",17.3],["M1297,865L1299,862L1306,865L1307,862L1304,862",17.38],["M1239,869L1245,871L1256,871",17.32],["M1262,875L1264,872L1266,872L1273,878L1273,880",16.83],["M840,935L838,936L838,939L835,939L831,942L832,946",17.36],["M848,998L849,999L847,1003L843,1003L841,999L838,999",17.36],["M1208,1011L1191,1012",17.03],["M603,1015L590,1015L590,1019",17.0],["M1354,1044L1371,1045",17.03],["M278,298L277,302L270,310L270,312",16.75],["M571,335L573,352",17.12],["M1092,556L1096,558L1096,561L1093,562L1092,566L1090,567",16.99],["M966,558L969,560L969,562L967,562L967,566L969,566L969,563",16.61],["M1311,676L1310,679L1311,681L1314,681L1314,685L1310,682",17.4],["M709,695L709,703L715,710",17.22],["M664,709L663,719L670,718",17.12],["M1051,718L1060,718L1065,720L1066,722",16.62],["M780,931L780,938L784,947",16.85],["M511,192L501,187L502,182",16.28],["M667,365L669,365L670,370L670,376L667,376",16.1],["M193,386L204,385L208,387",15.52],["M560,498L561,506L566,512",15.87],["M471,556L486,561",15.81],["M1006,556L1016,562L1018,562L1018,560",15.66],["M636,565L634,564L634,575L632,577",16.06],["M92,630L108,633",16.28],["M1126,641L1123,638L1120,638L1120,642L1116,644",15.71],["M1010,679L1010,681L1005,681L1005,690",16.0],["M1024,684L1024,679L1020,679L1021,676L1023,676L1024,678",16.4],["M934,718L934,702",16.0],["M1186,719L1186,735",16.0],["M1355,725L1352,723L1352,721L1355,721L1356,719L1351,718",15.94],["M1276,733L1274,728L1264,725",15.83],["M756,742L756,758",16.0],["M982,756L997,761",15.81],["M630,757L630,741",16.0],["M1345,772L1347,774L1347,779L1341,779L1341,781",15.83],["M1204,814L1198,816L1198,821L1203,821",16.32],["M958,825L957,826L962,830L966,830L968,826",16.29],["M1291,828L1291,844",16.0],["M852,888L848,888L848,883L854,880",15.71],["M661,924L656,924L656,929L662,929",16.0],["M1238,934L1248,934L1249,937L1246,938",16.32],["M887,992L886,1008",16.03],["M778,427L780,429L781,442",15.87],["M758,429L772,437",16.12],["M929,525L933,526L933,538",16.12],["M938,544L939,560",16.03],["M1033,674L1042,679L1040,684",15.68],["M857,680L857,696",16.0],["M575,729L591,732",16.28],["M1040,826L1043,828L1053,829L1054,831",15.89],["M1230,838L1237,838L1239,840L1241,840L1241,838L1239,838",15.83],["M752,911L751,914L747,916L747,918L753,919",15.72],["M547,215L542,213L538,209L539,205",15.17],["M856,390L868,399",15.0],["M152,420L152,435",15.0],["M594,469L594,465L597,465L604,469",15.06],["M550,473L550,475L555,475L555,478L552,478L552,476",15.0],["M557,480L557,478L559,477L569,482",15.42],["M557,492L557,507",15.0],["M578,504L575,504L574,507L578,509L579,513",14.76],["M729,546L743,552",15.23],["M582,563L589,566L589,573",14.62],["M790,590L790,605",15.0],["M970,595L970,580",15.0],["M235,627L235,642",15.0],["M887,635L890,640L894,641L896,646",15.34],["M948,638L942,634L937,633L938,631",14.55],["M733,647L747,652",14.87],["M694,664L693,657L687,656L686,654",15.39],["M1014,681L1016,682L1016,685L1012,691L1009,691",15.45],["M1376,699L1376,714",15.0],["M958,705L972,709",14.56],["M1355,707L1365,718",14.87],["M1151,734L1153,741L1149,740L1150,737",14.57],["M1003,735L1002,725L1004,721",14.52],["M1089,757L1089,764L1097,766",15.25],["M785,777L783,780L779,780L779,783L775,785",15.08],["M789,779L792,782L792,786L794,786L797,790",15.24],["M1343,791L1341,793L1344,798L1346,798L1346,800L1344,801",14.9],["M875,798L876,801L879,802L888,801",15.38],["M948,825L943,824L939,819L939,816",14.5],["M1318,825L1314,824L1312,827L1319,830",15.34],["M1011,831L1011,829L1008,829L1009,825L1006,825L1007,828",15.29],["M1081,843L1084,843L1084,852L1081,853",15.16],["M1025,912L1025,919L1017,919",15.0],["M1399,1023L1399,1038",15.0],["M200,386L203,392L209,398",15.19],["M1152,666L1156,670L1156,679",14.66],["M762,668L762,674L766,673L765,668",15.22],["M120,687L135,690",15.3],["M1059,692L1073,698",15.23],["M1038,719L1036,720L1036,726L1038,726L1039,721",15.34],["M1026,727L1035,731L1037,730L1037,727",15.08],["M983,848L983,854L992,856",15.22],["M1410,868L1409,883",15.03],["M857,978L856,993",15.03],["M660,1014L660,1029",15.0],["M277,290L279,297L284,293",13.68],["M683,365L683,369L679,378",13.85],["M119,370L122,379L126,380",13.61],["M449,376L462,382",14.32],["M987,484L987,482L990,482L997,487",13.6],["M1084,550L1084,548L1081,548L1080,552L1084,554",13.6],["M420,564L433,568",13.6],["M1234,595L1234,598L1230,601L1230,603L1232,603L1233,601",14.24],["M849,598L846,597L846,608",14.16],["M1154,609L1153,613L1150,613L1145,609",13.53],["M720,622L733,627",13.93],["M895,633L899,634L900,644",14.17],["M1189,637L1189,639L1184,638L1182,636L1184,632",14.4],["M1125,644L1128,646L1131,645L1132,648L1136,649",14.05],["M1210,659L1213,660L1213,658L1217,657L1218,662",14.38],["M973,669L973,675L967,670",13.81],["M1001,674L1002,662L1000,663",14.28],["M805,690L805,704",14.0],["M812,703L812,717",14.0],["M1110,723L1109,721L1111,720L1118,721L1120,723",14.37],["M756,725L756,739",14.0],["M510,734L511,744L515,745",14.17],["M1290,750L1290,755L1294,756L1294,761",14.12],["M849,763L849,777",14.0],["M630,765L630,779",14.0],["M686,778L684,778L685,781L694,782",14.22],["M1071,809L1071,823",14.0],["M1017,832L1020,828L1023,828L1023,830L1021,830L1020,832",14.24],["M1035,832L1032,831L1032,842",14.16],["M1288,874L1286,875L1286,877L1290,881L1292,881L1293,879",14.13],["M1433,884L1431,891L1429,891L1429,893L1431,892",13.52],["M826,932L825,938L822,938L822,943",14.08],["M898,955L894,958L897,962L897,964L895,964",14.0],["M838,989L838,987L840,986L839,982L837,982L838,986",14.48],["M1214,1021L1214,1031L1218,1031",14.0],["M505,1076L491,1077",14.04],["M492,275L492,289",14.0],["M259,355L267,355L267,358L265,360",13.83],["M638,356L638,370",14.0],["M255,471L255,477L247,476",14.06],["M857,517L857,523L861,522L860,518",14.25],["M630,579L630,593",14.0],["M709,595L709,609",14.0],["M1205,652L1211,657L1214,657L1216,656L1215,655",14.46],["M1318,678L1319,686L1322,685L1323,682",14.39],["M890,692L892,706",14.14],["M1188,696L1188,710",14.0],["M938,708L938,722",14.0],["M804,774L818,777",14.32],["M1108,784L1108,786L1120,789",14.37],["M1253,830L1260,831L1261,834L1259,834L1258,832",14.47],["M1226,839L1229,839L1226,843L1224,843L1224,841L1226,840",14.24],["M1108,841L1122,844",14.32],["M831,1014L823,1025",13.6],["M827,390L830,384L832,384L832,380",12.71],["M918,503L929,510",13.04],["M914,520L907,517L906,512",12.71],["M503,534L515,538",12.65],["M705,541L706,545L708,546L710,546L710,541",13.36],["M666,542L665,548L659,551",12.79],["M781,572L783,572L783,570L786,570L787,573L784,573",13.16],["M1119,575L1118,573L1115,573L1114,577L1118,578",13.48],["M1253,615L1251,616L1252,621L1249,620L1250,618",12.73],["M1127,627L1123,624L1120,624L1120,622L1123,623",13.16],["M1272,632L1269,633L1270,638L1268,638L1268,635",13.26],["M948,653L946,654L946,659L941,661",12.62],["M1272,657L1266,654L1265,657L1268,658",13.03],["M729,665L741,669",12.65],["M1297,666L1300,660L1302,662L1304,662L1303,661",12.95],["M1140,668L1140,660L1143,660L1144,662",13.24],["M1327,678L1336,687",12.73],["M1382,686L1378,679L1374,676",13.06],["M659,687L655,688L655,686L657,683L660,683",12.73],["M1294,689L1295,702",13.04],["M1372,698L1372,685",13.0],["M1140,704L1140,717",13.0],["M1372,704L1372,717",13.0],["M984,714L996,718",12.65],["M1352,760L1349,764L1351,766L1353,766L1354,764L1355,765",13.48],["M1201,793L1201,806",13.0],["M1260,815L1260,828",13.0],["M1326,817L1336,821L1337,823",13.01],["M1196,874L1193,873L1192,870L1199,869",13.4],["M1190,877L1199,877L1199,873",13.0],["M1256,888L1269,891",13.34],["M1337,946L1343,949L1345,949L1345,947L1343,947",12.71],["M783,949L785,948L785,950L787,951L787,953L785,953L784,951",12.71],["M1283,950L1284,937",13.04],["M829,973L821,983",12.81],["M829,994L828,997L824,1000L827,1004",13.16],["M702,290L710,294L712,297",12.55],["M591,338L593,338L593,343L590,342L590,339",13.16],["M253,358L252,361L254,363L257,363L258,367",13.11],["M270,432L268,439L264,443",12.94],["M939,543L943,543L945,544L945,546L941,544",12.71],["M877,603L889,608",13.0],["M1088,620L1087,626L1091,627L1091,624",13.21],["M1162,664L1163,667L1161,669L1161,672L1163,672L1163,670",12.99],["M909,674L905,681L907,686",13.45],["M1199,675L1197,688",13.15],["M1175,680L1178,683L1178,692",13.24],["M976,694L974,707",13.15],["M1236,771L1247,777",12.53],["M1169,791L1169,804",13.0],["M1242,833L1245,833L1244,835L1240,835L1240,837L1242,836",13.47],["M1243,928L1243,932L1252,931",13.06],["M793,932L795,937L795,940L793,940L793,937",13.39],["M1284,978L1284,991",13.0],["M672,999L674,1012",13.15],["M923,1006L923,1019",13.0],["M513,190L518,179",12.08],["M267,329L271,333L276,329",12.06],["M478,341L489,346",12.08],["M133,359L135,362L143,364",11.85],["M640,386L640,374",12.0],["M640,388L640,400",12.0],["M632,445L632,457",12.0],["M41,516L39,518L45,525",12.05],["M698,518L698,515L693,512L694,510L695,511",12.48],["M466,529L477,533",11.7],["M693,558L701,567",12.04],["M766,568L777,573",12.08],["M986,627L997,632",12.08],["M449,648L461,651",12.37],["M959,659L958,671",12.04],["M1279,669L1278,667L1281,666L1286,670",11.8],["M1277,672L1277,675L1283,679L1282,681",12.45],["M455,704L467,706",12.17],["M893,718L894,730",12.04],["M119,727L118,715",12.04],["M1123,731L1126,731L1127,740",12.06],["M1347,736L1347,748",12.0],["M1201,741L1201,729",12.0],["M1333,775L1331,774L1332,772L1335,772L1338,775",11.71],["M1331,827L1327,826L1325,829L1323,829L1323,831",11.73],["M1204,828L1198,829L1198,823",12.08],["M1071,843L1075,840L1076,845L1078,845",12.1],["M1119,854L1118,852L1115,852L1115,849L1117,849L1117,851",12.24],["M860,887L860,881L862,879L865,881",12.43],["M984,895L981,895L981,901L984,901",12.0],["M1026,908L1025,896",12.04],["M1225,932L1220,932L1220,925",12.0],["M1404,973L1405,961",12.04],["M1174,1003L1178,1003L1178,995",12.0],["M605,250L604,253L611,258",11.76],["M494,435L495,438L497,438L497,440L501,443",12.16],["M117,440L119,444L126,446",11.75],["M1102,569L1104,569L1105,572L1103,576L1101,576",11.63],["M980,574L980,586",12.0],["M514,585L514,594L517,593",12.16],["M1121,625L1122,630L1120,637",12.38],["M849,648L849,655L847,660",12.39],["M1198,771L1204,772L1204,776L1202,777",12.32],["M900,914L900,926",12.0],["M614,256L619,246",11.18],["M244,323L244,320L246,320L250,324",10.66],["M179,382L184,381L189,384",10.93],["M479,439L489,443",10.77],["M121,460L122,455L128,456",11.18],["M900,534L900,545",11.0],["M658,536L657,542L652,544",11.47],["M812,555L811,566",11.05],["M722,563L716,561L716,566",11.32],["M770,564L780,568",10.77],["M1157,591L1166,598",11.4],["M970,622L970,633",11.0],["M1197,623L1206,630",11.4],["M1220,623L1220,626L1222,626L1225,631",10.83],["M1055,635L1055,641L1050,639",11.39],["M720,643L731,646",11.4],["M1104,671L1104,676L1102,676L1102,678L1104,677",11.24],["M728,684L739,687",11.4],["M1020,685L1021,696",11.05],["M1315,716L1315,727",11.0],["M1085,717L1085,715L1078,710",10.6],["M188,720L199,721",11.05],["M1026,730L1026,728L1021,728L1022,726L1024,727",11.47],["M1351,740L1352,751",11.05],["M233,744L232,733",11.05],["M504,744L505,746L514,747",11.29],["M577,744L577,749L580,751L580,753",10.61],["M1118,752L1129,755",11.4],["M314,757L312,746",11.18],["M703,762L703,764L696,769",10.6],["M644,770L643,772L652,774",11.46],["M682,773L684,762",11.18],["M1184,777L1180,779L1180,786",11.47],["M872,800L876,810",10.77],["M1139,834L1139,845",11.0],["M982,874L993,875",11.05],["M1224,884L1216,883L1215,880",11.22],["M1405,1030L1405,1041",11.0],["M242,1045L253,1045",11.0],["M546,458L552,461L552,465",10.71],["M79,469L72,475L72,477",11.22],["M845,477L850,478L850,484",11.1],["M486,500L483,502L483,504L487,508",11.26],["M675,519L680,519L682,521L682,524",10.83],["M1140,589L1133,598",11.4],["M1055,605L1057,605L1058,607L1057,609L1055,609L1055,606",11.47],["M747,612L748,623",11.05],["M1173,628L1181,635",10.63],["M684,646L684,649L679,655",10.81],["M1129,647L1129,652L1132,652L1132,649",11.0],["M659,672L656,677L657,682",10.93],["M1025,815L1031,818L1031,822",10.71],["M1308,834L1308,837L1311,837L1309,842",11.39],["M774,859L779,861L781,861L781,859L779,859",11.39],["M1188,861L1188,869L1191,870",11.16],["M1203,871L1203,882",11.0],["M981,883L981,894",11.0],["M1048,951L1048,962",11.0],["M288,161L288,151",10.0],["M305,290L295,291",10.05],["M479,293L488,297",9.85],["M127,389L123,380",9.85],["M478,390L487,394",9.85],["M176,396L186,399",10.44],["M423,414L432,418",9.85],["M156,438L165,443",10.3],["M116,486L117,483L120,483L123,486",10.4],["M620,499L629,503",9.85],["M883,503L892,508",10.3],["M822,506L831,510",9.85],["M1028,518L1028,524L1030,525L1030,527",10.24],["M498,521L495,531",10.44],["M615,540L624,544",9.85],["M451,549L461,552",10.44],["M576,564L582,565L584,568",9.69],["M795,596L794,601L797,605",10.1],["M1083,604L1092,609",10.3],["M860,614L860,618L854,616",10.32],["M965,617L965,627",10.0],["M1029,619L1029,629",10.0],["M634,621L634,631",10.0],["M493,625L493,635",10.0],["M748,627L748,632L743,631",10.1],["M1140,635L1148,641",10.0],["M929,645L928,655",10.05],["M1147,652L1151,652L1151,658",10.0],["M1292,662L1294,662L1296,660L1296,657L1298,656",10.06],["M962,665L962,668L966,674",10.21],["M630,668L630,678",10.0],["M748,674L748,684",10.0],["M467,678L477,680",10.2],["M1025,688L1024,698",10.05],["M1172,702L1172,697L1177,697",10.0],["M1295,704L1295,714",10.0],["M1074,708L1075,707L1076,709L1082,709",9.65],["M1017,726L1010,724L1009,722",9.52],["M1341,736L1341,746",10.0],["M644,749L644,751L647,752L649,756",9.63],["M979,795L979,785",10.0],["M1076,799L1076,809",10.0],["M938,810L940,812L940,816L943,817",9.99],["M1325,810L1324,804L1328,804",10.08],["M1343,820L1341,825L1345,826",9.51],["M1332,831L1340,831L1340,833",10.0],["M1061,851L1071,853",10.2],["M1337,854L1336,853L1338,851L1343,854",10.07],["M771,865L777,864L778,868",10.21],["M1253,876L1256,881L1260,881",9.83],["M1245,893L1247,898L1252,897",10.48],["M1336,909L1340,909L1341,913L1343,913",10.12],["M829,948L828,950L831,952L830,956",9.96],["M1343,957L1352,962",10.3],["M1352,973L1342,975",10.2],["M847,994L844,991L845,987L843,987",10.37],["M1200,1001L1203,1001L1203,994",10.0],["M130,1024L130,1028L124,1027",10.08],["M1378,1046L1388,1046",10.0],["M180,290L189,294",9.85],["M149,381L150,382L145,389",10.02],["M854,394L854,398L848,396",10.32],["M879,507L887,513",10.0],["M906,522L905,532",10.05],["M1001,559L1003,559L1004,562L1001,562L1000,560",10.4],["M1023,590L1031,596",10.0],["M1057,593L1059,594L1059,597L1056,596L1056,594",10.4],["M1175,662L1174,672",10.05],["M1329,697L1333,697L1333,700L1335,698",9.83],["M565,724L575,726",10.2],["M1104,738L1110,739L1110,741L1112,741",10.08],["M1215,762L1215,772",10.0],["M968,810L978,812",10.2],["M815,930L817,931L818,936L821,937",10.5],["M863,966L861,969L859,969L859,971L861,970",9.84],["M835,973L836,979L839,981",9.69],["M1211,981L1211,983L1216,983L1216,986",10.0],["M367,185L375,189",8.94],["M585,205L592,210",8.6],["M700,314L696,312L695,308",8.6],["M576,452L576,461",9.0],["M249,454L246,462",8.54],["M971,482L972,479L974,479L974,475",9.16],["M866,485L866,488L860,486",9.32],["M92,488L83,488",9.0],["M87,491L90,493L88,498",8.99],["M524,498L525,495L531,493",9.49],["M575,498L584,501",9.49],["M18,523L14,531",8.94],["M786,557L781,549",9.43],["M1051,584L1059,589",9.43],["M165,587L174,589",9.22],["M666,596L674,599",8.54],["M900,598L900,607",9.0],["M860,609L868,612",8.54],["M1088,616L1089,613L1091,614L1091,618",9.4],["M630,621L630,630",9.0],["M1259,623L1257,627L1258,629L1260,629",8.71],["M908,624L916,627",8.54],["M838,637L838,634L844,632",9.32],["M942,639L938,638L937,640L934,640",9.36],["M1275,641L1272,644L1268,642",8.71],["M472,654L481,656",9.22],["M904,657L912,660",8.54],["M1006,673L1014,676",8.54],["M1290,679L1294,678L1296,682",8.6],["M1078,701L1087,704",9.49],["M916,706L925,709",9.49],["M1321,706L1323,704L1326,709",8.66],["M979,710L981,701",9.22],["M877,715L882,717L885,716",8.55],["M1206,727L1197,728",9.06],["M822,728L831,730",9.22],["M1254,730L1251,729L1251,732L1254,733",9.32],["M1064,731L1073,734",9.49],["M931,734L931,743",9.0],["M1057,735L1055,735L1054,738L1055,742",9.29],["M659,742L650,740",9.22],["M1158,746L1158,741L1160,741L1160,739",9.0],["M1312,758L1317,758L1319,761",8.61],["M651,759L656,766",8.6],["M700,773L700,776L696,780",8.66],["M1340,787L1337,786L1337,792",9.16],["M465,790L474,791",9.06],["M795,795L792,792L792,787",9.24],["M886,805L883,805L880,809L881,810",9.41],["M966,833L957,832",9.06],["M1054,842L1053,833",9.06],["M1404,844L1403,848L1398,849",9.22],["M1106,847L1112,854",9.22],["M1378,897L1376,901L1372,902",8.6],["M1215,903L1215,894",9.0],["M1325,960L1325,969",9.0],["M1152,965L1152,974",9.0],["M1402,965L1401,974",9.06],["M97,1026L106,1027",9.06],["M1341,1043L1350,1043",9.0],["M581,211L588,216",8.6],["M499,262L501,271",9.22],["M493,263L490,271",8.54],["M673,272L680,277",8.6],["M559,273L559,278L557,278L557,280",9.0],["M239,355L240,358L243,358L244,355",9.32],["M866,411L863,419",8.54],["M57,469L58,478",9.06],["M717,520L717,529",9.0],["M1044,527L1040,530L1039,534",9.12],["M1141,591L1143,592L1143,595L1139,594",9.36],["M896,615L905,618",9.49],["M1075,620L1082,625",8.6],["M1130,638L1132,639L1132,641L1129,641L1129,639",9.24],["M145,640L146,644L150,642",8.6],["M105,678L106,681L109,681L108,678",9.32],["M1236,687L1243,693",9.22],["M905,693L905,702",9.0],["M511,699L514,708",9.49],["M1237,719L1243,722L1243,724",8.71],["M969,732L970,737L966,736",9.22],["M671,739L672,741L665,741",9.24],["M1139,760L1139,769",9.0],["M1145,796L1145,798L1152,798",9.0],["M1036,940L1036,949",9.0],["M1084,999L1084,1008",9.0],["M244,275L244,283",8.0],["M216,306L212,307L212,305L214,305",8.12],["M282,327L286,328L286,330L284,329",8.36],["M777,336L783,341",7.81],["M576,378L576,386",8.0],["M43,433L46,433L46,435L49,436",8.16],["M797,449L799,449L803,453",7.66],["M529,483L528,486L524,488",7.63],["M891,498L885,492",8.49],["M781,523L781,531",8.0],["M493,541L491,543L493,548",8.21],["M755,562L756,567L759,567",8.1],["M762,571L762,563",8.0],["M768,578L775,582",8.06],["M634,587L633,579",8.06],["M1065,602L1059,601L1059,603",8.08],["M952,603L952,611",8.0],["M1239,613L1241,614L1244,609",8.07],["M1280,628L1286,634",8.49],["M630,637L630,645",8.0],["M929,643L929,635",8.0],["M1163,660L1163,663L1158,662",8.1],["M250,661L258,663",8.25],["M1178,669L1180,661",8.25],["M1038,679L1031,676",7.62],["M1316,695L1311,694L1310,697",8.26],["M1072,710L1072,718",8.0],["M974,714L976,716L975,721",7.93],["M1338,722L1341,721L1343,725",7.63],["M1123,723L1123,725L1125,725L1127,728",7.61],["M974,728L974,736",8.0],["M691,730L690,738",8.06],["M1311,731L1312,739",8.06],["M535,732L530,732L531,735",8.16],["M845,734L845,742",8.0],["M1060,736L1061,728",8.06],["M520,738L515,732",7.81],["M974,740L974,748",8.0],["M1090,745L1090,753",8.0],["M649,749L650,753L654,754",8.25],["M648,769L649,771L655,772",8.32],["M931,773L931,781",8.0],["M807,784L801,790",8.49],["M1224,785L1220,785L1220,789",8.0],["M737,799L729,800",8.06],["M795,799L803,800",8.06],["M1330,808L1328,808L1328,806L1332,804",8.47],["M1334,810L1332,813L1333,815L1335,815",7.84],["M1253,812L1252,816L1256,816",8.12],["M927,813L927,805",8.0],["M1286,815L1288,815L1289,813L1286,811",7.84],["M969,821L969,826L971,828",7.83],["M962,823L958,819L958,817",7.66],["M1252,825L1252,817",8.0],["M1019,835L1017,838L1013,839",7.73],["M1348,841L1348,839L1346,839L1343,842",8.24],["M1390,865L1388,865L1385,870",7.83],["M1276,866L1273,867L1273,870L1272,868",8.4],["M762,890L762,888L766,886L766,884",8.47],["M1329,891L1323,896",7.81],["M883,914L880,914L881,919",8.1],["M1269,917L1268,919L1262,918",8.32],["M1055,973L1055,981",8.0],["M1411,988L1419,988",8.0],["M1055,1002L1055,1010",8.0],["M1330,1052L1338,1052",8.0],["M545,188L545,196",8.0],["M594,319L596,327",8.25],["M712,388L717,389L717,392",8.1],["M174,410L172,414L169,413",7.63],["M384,421L380,424L379,427",8.16],["M763,477L770,481",8.06],["M857,498L864,501",7.62],["M693,503L696,506L696,508L694,509",8.48],["M585,519L588,519L588,521L585,520",8.16],["M957,520L956,521L960,522L961,524",7.77],["M627,546L627,548L621,550",8.32],["M595,583L595,591",8.0],["M518,584L521,591",7.62],["M1072,603L1072,611",8.0],["M927,628L928,631L930,631L931,628",8.32],["M1218,651L1216,654L1214,654L1215,652",7.84],["M899,670L900,678",8.06],["M670,683L669,685L671,686L672,683",7.63],["M709,714L713,715L713,719",8.12],["M1057,719L1064,722",7.62],["M1126,756L1126,764",8.0],["M1143,761L1143,769",8.0],["M1259,796L1263,796L1265,800",8.47],["M1149,844L1153,845L1155,848",7.73],["M241,877L241,879L245,879L246,877",8.24],["M1358,972L1360,974L1365,973",7.93],["M433,121L427,117",7.21],["M219,244L225,247",6.71],["M620,350L626,353",6.71],["M453,353L459,356",6.71],["M129,395L127,394L128,392L131,392",7.47],["M904,423L910,427",7.21],["M46,448L46,451L43,454",7.24],["M519,471L521,474L524,473",6.77],["M101,480L105,481L104,484",7.29],["M805,494L805,501",7.0]]};
-  var sketchPaths = [];
-
-  var sketchGroup = null, sketchNext = 0;
-
-  // Stroke lengths are baked exactly into the data above (every stroke is a
-  // pure polyline, so the length is computed offline). Nothing here calls
-  // getTotalLength — that pass cost 1600 geometry computations, twice over,
-  // and was what made the build visible as a hitch mid-scroll.
-  function sketchChunk (limit) {
-    if (!sketchSvg || sketchNext >= SKETCH.strokes.length) return true;
-    var NS = 'http://www.w3.org/2000/svg';
-    if (!sketchGroup) {
-      sketchGroup = document.createElementNS(NS, 'g');
-      sketchGroup.setAttribute('fill', 'none');
-      sketchGroup.setAttribute('stroke', '#d9b25e');
-      sketchGroup.setAttribute('stroke-width', '1.6');
-      sketchGroup.setAttribute('stroke-linecap', 'round');
-      sketchGroup.setAttribute('stroke-linejoin', 'round');
-      sketchSvg.appendChild(sketchGroup);
-    }
-    var end = limit ? Math.min(SKETCH.strokes.length, sketchNext + limit) : SKETCH.strokes.length;
-    var frag = document.createDocumentFragment();
-    for (; sketchNext < end; sketchNext++) {
-      var s = SKETCH.strokes[sketchNext];
-      var p = document.createElementNS(NS, 'path');
-      p.setAttribute('d', s[0]);
-      p.style.strokeDasharray = s[1];
-      p.style.strokeDashoffset = reduceMo ? 0 : s[1];   // rest fully retracted
-      frag.appendChild(p);
-      sketchPaths.push({ el: p, len: s[1] });
-    }
-    sketchGroup.appendChild(frag);
-    return sketchNext >= SKETCH.strokes.length;
+  // ── Self-drawing facade sketch (the framed picture in this section), drawn
+  // once by window.penSketch when the picture is in view. Its strokes live in
+  // assets/brand/facade-sketch.js, fetched after the page has loaded.
+  var sketchHost = document.getElementById('introSketch'), sketch = null, sketchDue = false, sketchAsked = false;
+  function loadSketch () {
+    if (!sketchHost || sketchAsked) return;
+    sketchAsked = true;
+    var js = document.createElement('script');
+    js.src = 'assets/brand/facade-sketch.js';
+    js.onload = function () {
+      sketch = window.penSketch(sketchHost, window.STORIES_FACADE, {
+        ms: 4000, overlap: 0.92, min: 90, width: 1.6, glow: [5, 'rgba(217,178,94,0.45)']
+      });
+      if (reduceMo) sketch.end();
+      else if (sketchDue) sketch.play();
+    };
+    document.head.appendChild(js);
   }
-
-  function buildSketch () { sketchChunk(0); }          // finish whatever is left
-
-  // Spread the build over frames as soon as the page has loaded — on index the
-  // loader is still up at that point, so the work is invisible, and it sits on
-  // neither the critical path nor the scroll path.
-  function sketchBuildIdle () {
-    if (sketchChunk(200)) return;
-    requestAnimationFrame(sketchBuildIdle);
-  }
-  if (sketchSvg) {
-    if (document.readyState === 'complete') sketchBuildIdle();
-    else window.addEventListener('load', sketchBuildIdle);
-  }
-
-  function playSketchReveal () {
-    if (!sketchSvg || reduceMo || !sketchPaths.length) return;
-    var DURATION = 4000;                       // ms for the whole drawing pass
-    var OVERLAP  = 0.92;                       // <1 lets strokes overlap slightly
-    var speed = SKETCH.total / DURATION;       // px per ms — constant pen speed
-    var cum = 0;
-    sketchPaths.forEach(function (p) {
-      var anim = p.el.animate(
-        [{ strokeDashoffset: p.len }, { strokeDashoffset: 0 }],
-        { duration: Math.max(90, p.len / speed), delay: (cum / speed) * OVERLAP, easing: 'linear', fill: 'forwards' }
-      );
-      anim.onfinish = function () { p.el.style.strokeDashoffset = 0; };
-      cum += p.len;
-    });
-  }
+  if (document.readyState === 'complete') loadSketch();
+  else window.addEventListener('load', loadSketch);
 
   if (introStrip) {
-    // Safety net: the chunked build normally finishes during the loader, but
-    // if a visitor reaches the section before it has, finish the remainder
-    // here rather than revealing a half-built drawing.
+    // Normally fetched by now; a visitor who gets here before the page has
+    // finished loading asks for it at once.
     var sketchWarm = new IntersectionObserver(function (entries) {
       if (!entries[0].isIntersecting) return;
-      buildSketch();
+      loadSketch();
       sketchWarm.disconnect();
     }, { rootMargin: '100% 0px' });
     sketchWarm.observe(introStrip);
@@ -3219,8 +3330,8 @@ window.whenLibsReady = function (fn) {
       entries.forEach(function (e) {
         if (e.isIntersecting) {
           introStrip.classList.add('revealed');
-          buildSketch();                 // no-op if the warm pass already ran
-          playSketchReveal();
+          sketchDue = true;
+          if (sketch && !reduceMo) sketch.play();
           introObs.disconnect();
         }
       });
@@ -3313,7 +3424,7 @@ window.whenLibsReady = function (fn) {
       var target = lamp && lamp.offsetHeight ? lamp : document.getElementById('pleasures');
       if (!target) return;
       if (window.__lenis && typeof window.__lenis.scrollTo === 'function') {
-        window.__lenis.scrollTo(target, { offset: 0, duration: 1.1 });
+        window.__lenis.scrollTo(window.pageTop(target), { duration: 1.1 });
       } else {
         target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
@@ -3370,6 +3481,11 @@ window.whenLibsReady = function (fn) {
   }, { threshold: [0.35, 0.6] });
 
   sections.forEach(function (s) { obs.observe(s); });
+
+  var cueObs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { e.target.classList.toggle('in-sight', e.isIntersecting); });
+  });
+  document.querySelectorAll('.scrollcue').forEach(function (c) { cueObs.observe(c); });
 
   // ── Rooms cinema (M2 — static panel + scroll-driven gallery + click jumps)
   // The panel is sticky for the whole cinema scroll. All 6 galleries (18
@@ -3464,7 +3580,7 @@ window.whenLibsReady = function (fn) {
         var navH = body.classList.contains('nav-hidden') ? 0 : 92;
         var off = (bar && isMobile) ? -(navH + bar.offsetHeight + 8) : 0;
         if (window.__lenis && typeof window.__lenis.scrollTo === 'function') {
-          window.__lenis.scrollTo(target, { offset: off, duration: 1.0 });
+          window.__lenis.scrollTo(window.pageTop(target) + off, { duration: 1.0 });
         } else {
           target.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
@@ -3472,11 +3588,14 @@ window.whenLibsReady = function (fn) {
     });
 
     // body.in-cinema toggle for logo color sync
+    // (a covered card still intersects the screen, hence the second test)
+    var cinemaSeen = false;
+    function syncCinema () { body.classList.toggle('in-cinema', cinemaSeen && !cinema.classList.contains('is-under')); }
     var cinemaObs = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-body.classList.toggle('in-cinema', e.isIntersecting);
-      });
+      entries.forEach(function (e) { cinemaSeen = e.isIntersecting; });
+      syncCinema();
     }, { threshold: 0 });
+    document.addEventListener('sheets:cover', syncCinema);
     cinemaObs.observe(cinema);
   }
 
@@ -3632,7 +3751,7 @@ body.classList.toggle('in-cinema', e.isIntersecting);
   var root = document.documentElement;
   if (!fly || !dock || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   root.classList.add('hl-fly');
-  var target = null, w0 = 1, docked = null, ticking = false;
+  var target = null, w0 = 1, docked = null, shade = -1, ticking = false;
   function measure () {
     var r = dock.getBoundingClientRect();
     target = { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width };
@@ -3643,13 +3762,16 @@ body.classList.toggle('in-cinema', e.isIntersecting);
     if (!target) measure();
     var vw = window.innerWidth, vh = window.innerHeight;
     var p = Math.min(1, Math.max(0, window.scrollY / (vh * 0.6)));
+    if (p >= 1 && docked) return;        // landed, and hidden behind the bar's own
     var e = p * p * (3 - 2 * p);
     var x = vw / 2 + (target.x - vw / 2) * e;
     var y = vh / 2 + (target.y - vh / 2) * e;
     var s = 1 + (target.w / w0 - 1) * e;
     fly.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0) scale(' + s.toFixed(4) + ') translate(-50%,-50%)';
     // the shadowed faces: black over the photo, the bar's bronze on landing
-    fly.style.setProperty('--wm-dark', 'rgb(' + Math.round(42 + 48 * e) + ',' + Math.round(31 + 43 * e) + ',' + Math.round(14 + 34 * e) + ')');
+    // (eight steps, not every frame: each new colour repaints the mark and its soft shadow)
+    var c = Math.round(e * 8) / 8;
+    if (c !== shade) { shade = c; fly.style.setProperty('--wm-dark', 'rgb(' + Math.round(42 + 48 * c) + ',' + Math.round(31 + 43 * c) + ',' + Math.round(14 + 34 * c) + ')'); }
     var d = p >= 1;
     if (d !== docked) { docked = d; root.classList.toggle('hl-docked', d); }
   }
@@ -3659,6 +3781,23 @@ body.classList.toggle('in-cinema', e.isIntersecting);
   window.addEventListener('load', function () { target = null; request(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { target = null; request(); });
   frame();
+})();
+</script>
+<script>
+/* BACKDROPS — see the rule of the same name in the styles. */
+(function () {
+  if (!document.documentElement.classList.contains('bg-wait')) return;
+  var all = Array.prototype.slice.call(document.querySelectorAll('.spotlight-bridge, #pleasures, .pleasures-body, .bk-coffee-scene, .reserve-plate, footer'));
+  function on (el) {
+    el.classList.add('bg-on');
+    el.querySelectorAll('video[data-poster]').forEach(function (v) { v.poster = v.dataset.poster; v.removeAttribute('data-poster'); });
+  }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) { on(e.target); io.unobserve(e.target); } });
+  }, { rootMargin: '200% 0px' });
+  all.forEach(function (el) { io.observe(el); });
+  // on a phone they come as the reader gets near; elsewhere, as soon as the line is free
+  if (matchMedia('(min-width: 881px)').matches) window.addEventListener('load', function () { setTimeout(function () { all.forEach(on); }, 600); });
 })();
 </script>
 <script>
@@ -3688,9 +3827,17 @@ body.classList.toggle('in-cinema', e.isIntersecting);
 
   gsap.registerPlugin(ScrollTrigger);
   function clamp01 (v) { return Math.min(1, Math.max(0, v)); }
+  // Most of the scene's fourteen values stand still at any moment; each write
+  // restyles the whole stage, map included, so only real changes are written.
+  var vars = {};
+  function put (k, v) { if (vars[k] !== v) { vars[k] = v; stage.style.setProperty(k, v); } }
+  function reach (el, on) {
+    if (!el || el._on === on) return;
+    el._on = on; el.style.pointerEvents = on ? 'auto' : 'none'; el.inert = !on;
+  }
 
   // ── stage 1: the pour, drawn from a frame sequence ──────────────────────
-  var N = 120, imgs = [], started = false, painted = false, lastF = 0;
+  var N = 120, imgs = [], started = false, painted = false, stale = true, lastF = 0;
   var ctx = canvas.getContext('2d', { alpha: false });
   var dpr = Math.min(window.devicePixelRatio || 1, 2);
   function pad (n) { return ('00' + n).slice(-3); }
@@ -3704,8 +3851,10 @@ body.classList.toggle('in-cinema', e.isIntersecting);
   // it, so the pour never visibly steps between frames.
   function drawBlend (f) {
     f = Math.max(0, Math.min(N - 1, f));
+    if (!stale && Math.abs(f - lastF) < 0.004) return;       // the same picture: leave it
     var i0 = Math.floor(f), i1 = Math.min(N - 1, i0 + 1), t = f - i0;
-    var a = imgs[i0];
+    var a = imgs[i0], dir = f < lastF ? -1 : 1;
+    stale = !ok(a) || !ok(imgs[i1]);                          // not loaded yet: draw again next time
     if (!ok(a)) {
       for (var k = i0; k >= 0; k--) if (ok(imgs[k])) { a = imgs[k]; break; }
       if (!ok(a)) return;
@@ -3714,11 +3863,15 @@ body.classList.toggle('in-cinema', e.isIntersecting);
     var b = imgs[i1];
     if (i1 !== i0 && t > 0.02 && ok(b)) { ctx.globalAlpha = t; cover(b); ctx.globalAlpha = 1; }
     painted = true; lastF = f;
+    // decode the next few off the main thread, before the scroll gets there
+    for (var n = 1; n < 5; n++) { var nx = imgs[i0 + dir * n + (dir > 0 ? 1 : 0)]; if (ok(nx) && nx.decode) nx.decode().catch(function () {}); }
   }
   function resize () {
     var r = canvas.getBoundingClientRect();
-    canvas.width  = Math.max(1, Math.round(r.width  * dpr));
-    canvas.height = Math.max(1, Math.round(r.height * dpr));
+    var d = Math.min(dpr, Math.max(1, 1600 / Math.max(1, r.width)));   // the frames are 1280 wide: more canvas adds nothing
+    canvas.width  = Math.max(1, Math.round(r.width  * d));
+    canvas.height = Math.max(1, Math.round(r.height * d));
+    stale = true;
     drawBlend(lastF);
   }
   function preloadFrames () {
@@ -3733,6 +3886,19 @@ body.classList.toggle('in-cinema', e.isIntersecting);
   }
 
   // ── stages 2 and 3: the clips ───────────────────────────────────────────
+  // They play only while the scene is on screen and not under the next card.
+  var seen = false, awake = false;
+  function run (v, after) { v.play().catch(after || function () {}); }
+  function wake () {
+    var on = seen && !scene.classList.contains('is-under');
+    if (on === awake) return;
+    awake = on;
+    if (!on) { [loopV, transV, skyV].forEach(function (v) { v.pause(); }); return; }
+    if (!clipsLoaded) return;
+    if (phase === 'coffee') run(loopV);
+    else if (phase === 'transition') run(transV, function () { setPhase('settled'); });
+    if (sky === 'rising') run(skyV, function () { setSky('sky'); });
+  }
   var clipsLoaded = false;
   function loadClips () {
     if (clipsLoaded) return;
@@ -3740,34 +3906,35 @@ body.classList.toggle('in-cinema', e.isIntersecting);
     [loopV, transV, skyV].forEach(function (v) {
       if (v.dataset.src && !v.src) { v.src = v.dataset.src; v.load(); }
     });
-    loopV.play().catch(function () {});
+    if (awake) run(loopV);
   }
 
   var TRIGGER = 0.46;              // scroll point that commits to the morph
   var phase = 'coffee', hold = null;
   function setPhase (next) {
+    if (next === 'transition' && !awake) next = 'settled';      // passed at speed: the clip's last frame
     if (phase === next) return;
     phase = next;
     clearTimeout(hold);
     if (next === 'coffee') {
-      stage.style.setProperty('--bk-trans-opacity', '0');
-      stage.style.setProperty('--dn-photo-opacity', '0');
+      put('--bk-trans-opacity', '0');
+      put('--dn-photo-opacity', '0');
       try { transV.pause(); transV.currentTime = 0; } catch (e) {}
-      loopV.play().catch(function () {});
+      if (awake && clipsLoaded) run(loopV);
     } else if (next === 'transition') {
       loadClips();
       try { transV.currentTime = 0; } catch (e) {}
       // The morph clip opens on coffee, so it fades in over the loop and the
       // loop only stops once it is fully covered — no flash of the layer below.
-      stage.style.setProperty('--bk-trans-opacity', '1');
-      transV.play().catch(function () { setPhase('settled'); });
+      put('--bk-trans-opacity', '1');
+      run(transV, function () { setPhase('settled'); });
       hold = setTimeout(function () { loopV.pause(); }, 800);
     } else {                        // settled — the photograph takes over
-      stage.style.setProperty('--dn-photo-opacity', '1');
+      put('--dn-photo-opacity', '1');
       loopV.pause();
       hold = setTimeout(function () {
         transV.pause();
-        stage.style.setProperty('--bk-trans-opacity', '0');
+        put('--bk-trans-opacity', '0');
       }, 1000);
     }
   }
@@ -3778,26 +3945,27 @@ body.classList.toggle('in-cinema', e.isIntersecting);
   var SKY_TRIGGER = 0.79;
   var sky = 'river', skyHold = null;
   function setSky (next) {
+    if (next === 'rising' && !awake) next = 'sky';
     if (sky === next) return;
     sky = next;
     clearTimeout(skyHold);
     if (next === 'river') {
-      stage.style.setProperty('--dn-skyclip-opacity', '0');
-      stage.style.setProperty('--dn-sky-opacity', '0');
+      put('--dn-skyclip-opacity', '0');
+      put('--dn-sky-opacity', '0');
       try { skyV.pause(); skyV.currentTime = 0; } catch (e) {}
     } else if (next === 'rising') {
       loadClips();
       try { skyV.currentTime = 0; } catch (e) {}
       // The clip opens on this same river frame, so it fades in over the
       // photograph without a visible cut, then lifts.
-      stage.style.setProperty('--dn-skyclip-opacity', '1');
-      stage.style.setProperty('--dn-sky-opacity', '0');
-      skyV.play().catch(function () { setSky('sky'); });
+      put('--dn-skyclip-opacity', '1');
+      put('--dn-sky-opacity', '0');
+      run(skyV, function () { setSky('sky'); });
     } else {                        // sky — the clip's own last frame holds
-      stage.style.setProperty('--dn-sky-opacity', '1');
+      put('--dn-sky-opacity', '1');
       skyHold = setTimeout(function () {
         skyV.pause();
-        stage.style.setProperty('--dn-skyclip-opacity', '0');
+        put('--dn-skyclip-opacity', '0');
       }, 900);
     }
   }
@@ -3838,26 +4006,24 @@ body.classList.toggle('in-cinema', e.isIntersecting);
     var detailIn = clamp01((p - 0.845) / 0.05);
 
     if (!painted) canvasIn = 0;    // never reveal an unpainted canvas
-    stage.style.setProperty('--bk-hero-opacity', (1 - heroOut).toFixed(3));
-    stage.style.setProperty('--bk-hero-y', (-heroOut * 26).toFixed(1) + 'px');
-    stage.style.setProperty('--bk-hero-blur', (heroOut * 10).toFixed(1) + 'px');
-    stage.style.setProperty('--bk-photo-opacity', (1 - canvasIn).toFixed(3));
-    stage.style.setProperty('--bk-photo-brightness', (0.82 - canvasIn * 0.32).toFixed(3));
-    stage.style.setProperty('--bk-canvas-opacity', canvasIn.toFixed(3));
-    stage.style.setProperty('--bk-loop-opacity', loopIn.toFixed(3));
-    stage.style.setProperty('--bk-content-opacity', bkVis.toFixed(3));
-    stage.style.setProperty('--bk-content-y', ((1 - bkIn) * 24).toFixed(1) + 'px');
-    stage.style.setProperty('--dn-content-opacity', dnVis.toFixed(3));
-    stage.style.setProperty('--dn-content-y', ((1 - dnIn) * 28).toFixed(1) + 'px');
-    stage.style.setProperty('--dn-detail-opacity', detailIn.toFixed(3));
-    stage.style.setProperty('--dn-detail-y', ((1 - detailIn) * 26).toFixed(1) + 'px');
+    put('--bk-hero-opacity', (1 - heroOut).toFixed(3));
+    put('--bk-hero-y', (-heroOut * 26).toFixed(1) + 'px');
+    put('--bk-hero-blur', (heroOut * 10).toFixed(1) + 'px');
+    put('--bk-photo-opacity', (1 - canvasIn).toFixed(3));
+    put('--bk-photo-brightness', (0.98 - canvasIn * 0.32).toFixed(3));
+    put('--bk-canvas-opacity', canvasIn.toFixed(3));
+    put('--bk-loop-opacity', loopIn.toFixed(3));
+    put('--bk-content-opacity', bkVis.toFixed(3));
+    put('--bk-content-y', ((1 - bkIn) * 24).toFixed(1) + 'px');
+    put('--dn-content-opacity', dnVis.toFixed(3));
+    put('--dn-content-y', ((1 - dnIn) * 28).toFixed(1) + 'px');
+    put('--dn-detail-opacity', detailIn.toFixed(3));
+    put('--dn-detail-y', ((1 - detailIn) * 26).toFixed(1) + 'px');
     // Mirror reachability on both axes. pointer-events alone left these blocks
     // in the tab order while fully transparent, so keyboard focus disappeared
     // into invisible layers of a 1200vh sticky scene with no visible ring.
     var bkOn = bkVis > 0.75, dnOn = dnVis > 0.75, detOn = detailIn > 0.6;
-    if (content) { content.style.pointerEvents = bkOn ? 'auto' : 'none'; content.inert = !bkOn; }
-    if (dnContent) { dnContent.style.pointerEvents = dnOn ? 'auto' : 'none'; dnContent.inert = !dnOn; }
-    if (dnDetail) { dnDetail.style.pointerEvents = detOn ? 'auto' : 'none'; dnDetail.inert = !detOn; }
+    reach(content, bkOn); reach(dnContent, dnOn); reach(dnDetail, detOn);
 
     drawBlend(clamp01((p - 0.035) / 0.165) * (N - 1));
   }
@@ -3887,6 +4053,8 @@ body.classList.toggle('in-cinema', e.isIntersecting);
     });
   }, { rootMargin: '250% 0px' });
   warm.observe(scene);
+  new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; wake(); }).observe(scene);
+  document.addEventListener('sheets:cover', wake);
   }
   whenLibsReady(start);
 })();
@@ -3916,6 +4084,7 @@ body.classList.toggle('in-cinema', e.isIntersecting);
   var bounds = [];    // chapter starts in probe space (probe = scrollY + vh/2)
   var endP = 1;       // probe value at the very bottom
   var targets = [];   // scrollY destinations for clicks
+  var shown = [];     // last --p written per segment
   var ready = false;
 
   function measure () {
@@ -3928,24 +4097,25 @@ body.classList.toggle('in-cinema', e.isIntersecting);
     if (!stage || !rituals || !cinema || !bk || !reserve) return;
     // the lamp scene collapses on phones and under reduced motion
     var lux = rituals.offsetHeight ? rituals : document.getElementById('pleasures');
+    var cinemaTop = window.pageTop(cinema), luxTop = window.pageTop(lux), bkTop = window.pageTop(bk), reserveTop = window.pageTop(reserve);
     var bkSpan = Math.max(1, bk.offsetHeight - vh);
-    var split = bk.offsetTop + 0.50 * bkSpan;      // Breakfast→Neighbourhood handover
+    var split = bkTop + 0.50 * bkSpan;      // Breakfast→Neighbourhood handover
     bounds = [
       0,
-      cinema.offsetTop,
-      lux.offsetTop,
-      bk.offsetTop,
+      cinemaTop,
+      luxTop,
+      bkTop,
       split + vh * 0.5,
-      reserve.offsetTop
+      reserveTop
     ];
     endP = document.documentElement.scrollHeight - vh * 0.5;
     targets = [
       0,
-      cinema.offsetTop,
-      lux.offsetTop,
-      bk.offsetTop,
-      bk.offsetTop + bkSpan,                       // scene end: Danube photo + titles
-      reserve.offsetTop
+      cinemaTop,
+      luxTop + 40,                          // past the seam, where the bar drops the rooms' colours
+      bkTop,
+      bkTop + bkSpan,                       // scene end: Danube photo + titles
+      reserveTop
     ];
     for (var i = 0; i < segs.length; i++) {
       var next = (i + 1 < bounds.length) ? bounds[i + 1] : endP;
@@ -3966,7 +4136,8 @@ body.classList.toggle('in-cinema', e.isIntersecting);
     for (var i = 0; i < bounds.length; i++) {
       var next = (i + 1 < bounds.length) ? bounds[i + 1] : endP;
       var f = Math.min(1, Math.max(0, (p - bounds[i]) / Math.max(1, next - bounds[i])));
-      segs[i].style.setProperty('--p', f.toFixed(4));
+      f = f.toFixed(4);
+      if (shown[i] !== f) { shown[i] = f; segs[i].style.setProperty('--p', f); }
       if (p >= bounds[i]) active = i;
     }
     if (numEl.textContent !== CH[active].num) {
@@ -4093,54 +4264,13 @@ body.classList.toggle('in-cinema', e.isIntersecting);
     var t0 = performance.now(), fired = false;
 
     // ── the drawing ──────────────────────────────────────────────────────
-    var SVG = document.getElementById('loaderSketch');
     var SKETCH = {"W":1448,"H":1086,"total":48242.3,"strokes":[["M251,2L203,192L111,578L54,806L42,860L28,913L26,926L21,941L21,943L23,944L26,943L27,940L40,927L40,925L46,920L47,917L67,897L67,895L79,884L93,867L120,840L127,832L127,830L130,829L138,820L154,812L174,807L187,807L199,812L212,828L218,842L224,864L229,893L230,910L235,909L247,885L298,798L300,796L305,796L306,793L301,792L298,760L289,727L286,721L279,714L271,711L261,711L247,714L237,718L227,728L224,730L220,730L215,734L179,770",1667.55],["M855,0L846,0L769,13L740,16L567,41L536,44L515,48L419,60L331,69L301,74L301,77L351,173L376,225L418,227L763,255L763,194L765,194L765,191L770,191L771,187L767,185L757,186L755,189L757,191L761,191L762,194",1219.55],["M377,283L376,520L374,520L373,517L371,517L371,520L372,523L376,523L375,526L379,537L380,545L383,545L383,416L464,418L464,501L468,503L499,503L500,501L500,418L609,420L609,475L595,475L587,477L587,501",904.25],["M1342,112L1313,123L1311,125L1308,125L1294,132L1291,132L1289,134L1276,138L1274,140L1271,140L1269,142L1266,142L1264,144L1261,144L1259,146L1256,146L1254,148L1251,148L1249,150L1246,150L1244,152L1241,152L1172,180L1166,181L1164,183L1148,188L1035,233L942,267L930,270L930,535L937,536L939,539L945,540L946,580L904,577L848,578L849,584L855,583L857,586L860,586",884.54],["M946,581L972,585L986,591L990,595L991,600L989,602L978,605L972,605L969,607L937,609L935,611L923,612L638,621L636,634L643,641L653,644L704,645L721,641L729,636L733,636L735,639L736,664L733,664L725,670L704,674L677,675L654,673L649,671L642,673L635,670L634,668L631,669L632,688L635,693L637,693L637,695L657,700L675,701L675,720L637,720L637,733L649,731L675,731L675,721",848.06],["M1343,351L1343,344L1339,345L1340,384L1356,384L1357,386L1362,387L1362,413L1371,415L1372,417L1387,426L1395,434L1403,450L1404,466L1402,476L1398,485L1394,491L1381,503L1369,509L1354,512L1332,512L1332,765L1315,760L1314,758L1305,756L1207,718L1188,712L1186,710L1180,709L1178,707L1169,704L1162,704L1158,700L1134,691L1133,689L1126,688L1072,667",803.29],["M1309,175L1328,168L1330,168L1331,173L1326,175L1283,188L1177,224L1169,225L1169,227L1149,232L1075,256L1073,258L1074,331L1072,470L1072,666L1068,666L1048,658L1027,652L1014,651L1006,654L997,654L999,657L1001,657L1002,655",794.73],["M1138,305L1138,308L1140,308L1140,427L1143,427L1152,422L1179,421L1185,422L1193,426L1200,431L1210,442L1214,451L1215,467L1213,476L1207,487L1200,494L1187,501L1173,504L1161,504L1150,502L1142,498L1139,499L1139,519L1133,521L1133,547L1139,547L1139,673L1137,676L1137,680L1311,732",698.24],["M1424,59L1425,689L1420,688",635.1],["M1059,846L1056,847L1007,813L965,786L963,786L962,784L957,784L957,782L947,780L922,778L886,779L864,782L850,786L843,790L837,796L836,819L839,832L844,842L846,842L911,907L928,926L933,927L940,942L943,942L946,945L1056,1066L1060,1072L1065,1076L1066,1079L1073,1085",633.95],["M376,226L377,282L604,295L612,297L612,303L624,304L641,304L722,310L738,310L744,307L744,387L747,387L749,383L759,378L770,379L778,385L784,385L785,387",558.53],["M647,392L647,399L652,399L654,401L654,406L658,406L663,410L669,412L677,412L685,409L690,404L692,404L702,408L709,416L710,431L708,436L702,442L697,444L685,444L677,442L678,461L744,461L744,415L747,415L748,418L762,422L777,420L777,424L765,432L760,443L760,449L764,458L766,459L766,461L774,465L808,464L808,462L804,461L795,461L799,456L801,450L801,441L798,433L794,428L807,425L808,461",499.69],["M1169,245L1121,259L1118,261L1111,262L1108,264L1101,265L1096,267L1095,269L1087,271L1086,671",487.22],["M235,374L184,597L127,829",467.66],["M1111,294L1103,293L1103,291L1114,292L1112,499L1103,499L1101,496L1102,294",442.73],["M290,629L295,626L298,626L299,710L393,710L384,822L389,822L392,817L395,792L397,787L405,737L405,730L409,712L409,710L405,710L404,726",438.7],["M1209,238L1224,238L1229,235L1240,233L1246,230L1264,226L1302,213L1313,211L1313,216L1304,219L1205,247L1202,249L1194,250L1169,259L1164,259L1140,267L1136,267L1132,270L1109,270L1109,267L1127,267L1166,254L1173,255L1185,250L1193,249L1195,247L1199,247L1210,242",435.56],["M510,600L508,602L509,606L513,606L535,614L560,619L590,619L616,617L678,616L828,610L835,611L925,608L935,609",435.23],["M342,489L330,488L328,491L348,555L373,548L373,546L378,546L379,549L389,547L442,548L446,549L448,553L615,549L615,559L618,560L618,544L616,544L615,547L576,547",431.0],["M1107,879L1105,880L1106,881L1119,890L1158,916L1168,921L1222,957L1239,970L1248,975L1249,977L1254,979L1256,982L1264,986L1273,994L1275,994L1295,1009L1299,1014L1305,1017L1310,1023L1313,1023L1313,1019L1315,1018L1316,1013L1317,1004L1314,1004L1315,990L1319,991L1321,979L1332,948L1343,928L1350,920L1350,918L1348,918L1347,920L1341,922L1341,924L1335,931L1334,935L1330,937L1330,939L1332,938",413.92],["M1067,252L1065,396L1065,663",411.01],["M995,725L1035,744L1101,780L1117,787L1119,790L1124,790L1124,794L1129,794L1231,846L1336,903L1344,909L1346,909L1347,911L1352,911L1352,913",409.73],["M306,797L319,810L330,830L337,850L339,866L341,866L357,855L377,846L410,834L436,827L472,821L500,821L512,826L518,831L523,845L537,956",395.96],["M386,329L412,330L422,332L439,331L485,334L512,334L529,336L593,338L609,340L609,391L595,393L593,395L588,412L588,416L609,415L609,403L603,401L599,402L596,415",370.12],["M579,505L609,506L609,542L490,545L464,545L464,507L578,506",363.06],["M1345,0L1345,161L1333,160L1322,165L1223,199L1176,215L1169,216L1169,222",352.52],["M1389,688L1359,681L1358,679L1354,680L1354,684L1356,686L1367,688L1369,690L1375,690L1396,697L1425,704L1425,803L1422,803L1407,796L1385,796L1377,801L1368,812L1361,827L1363,829L1365,827L1368,817L1370,816L1373,810L1383,800L1388,797",341.74],["M707,774L697,779L680,783L643,784L618,779L611,776L600,767L597,767L597,853L601,861L603,861L610,867L624,873L638,875L638,899L619,895L610,890L603,883L601,879L601,862",336.6],["M756,919L743,957L743,961L861,975L861,983L860,990L856,990L744,977L742,973L740,973L737,980L737,984L749,985",324.94],["M724,771L724,812L752,804L773,804L785,808L794,813L810,824L842,852L844,852L845,855L898,908L933,949L935,951L939,951L939,953L937,952",321.09],["M1371,102L1371,414",312.0],["M313,501L312,494L314,493L315,488L319,486L324,486L330,510L344,553L345,561L347,561L350,558L355,558L356,560L360,559L361,561L411,561L412,559L423,559L425,557L429,557L430,555L436,555L437,557L444,555L448,558L447,581L439,585L435,589L432,589L432,592L427,592L422,596L413,596L412,599L416,614L405,615",308.31],["M393,391L390,391L390,393L387,394L383,394L383,412L418,412L418,334L392,333L386,332L386,330L383,330L382,332L383,383L406,383L411,384L412,386L412,391L404,391L404,411",296.85],["M848,451L848,391L901,391L901,535L929,535",285.0],["M647,247L648,298L743,304L747,306L747,311L763,313L876,320",285.01],["M795,617L795,721L682,720L682,732L703,737L714,743L721,750L723,761",284.2],["M383,284L383,287L386,287L388,290L500,296L500,330L389,325L383,325L383,329",276.88],["M1344,513L1344,770L1338,768",263.32],["M244,331L247,309L249,308L250,296L252,294L258,261L300,77",261.58],["M1051,1082L971,991L963,984L963,982L959,980L959,982L961,983L960,984L964,987L964,990L975,1005L995,1039L1011,1072L1015,1085L1017,1085",262.24],["M1338,513L1338,767L1332,766",260.08],["M554,642L549,642L549,650L623,644L623,646L621,647L621,663L562,666L562,682L592,681L606,683L619,691L623,691L623,694L617,697",255.69],["M449,664L457,664L457,595L453,596L451,599L443,603L442,605L433,610L432,612L430,612L429,614L427,614L423,618L421,618L417,622L299,622L298,625",249.15],["M422,334L421,413L534,414L587,416",245.05],["M580,551L581,576L613,575L613,580L598,582L588,582L585,581L583,578L580,578L580,584L584,585L584,588L645,587L645,595L638,595L632,597L613,597L613,594L634,592L640,592L641,594",243.72],["M315,1002L305,1007L305,1009L307,1009L341,993L375,980L445,959L490,950L520,949",238.15],["M1259,587L1259,589L1256,589L1250,595L1245,597L1245,600L1260,599L1313,610L1314,757",238.04],["M1098,1085L1099,1069L1108,1051L1123,1038L1142,1029L1180,1021L1218,1018L1272,1019L1299,1022",235.16],["M775,192L789,193L789,197L783,198L783,200L781,201L781,257L805,260L821,260L929,269",232.92],["M1335,161L1335,384L1339,384",227.0],["M930,918L931,925L933,925L931,913L931,897L935,886L944,878L955,874L1008,868L1059,868L1081,871L1094,871L1095,874L1101,876L1104,879",225.96],["M423,675L423,691L426,691L428,685L436,685L436,682L440,682L455,666L457,666L457,668L455,669L457,671L541,668L541,687L533,691L533,693L531,694L531,699L535,698L539,704L543,704L543,708L545,709L545,711L541,712L542,708",224.37],["M877,327L878,319L896,316L896,388L810,386L805,389L797,390L785,388L783,389L783,391L785,390",216.86],["M820,531L815,531L815,529L811,529L811,533L830,533L838,531L870,532L870,391",215.26],["M905,651L895,661L894,666L902,666L927,675L955,681L956,710L984,718L984,699L989,679L985,678L978,680L956,680",213.6],["M1331,174L1331,384",210.0],["M1313,217L1314,407L1315,414L1321,415L1326,413",208.54],["M315,339L324,344L324,352L319,350L318,351L318,361L323,363L324,370L318,371L317,382L324,385L324,391L327,391L332,398L337,397L339,388L338,378L331,361L332,359L338,358L337,352L334,349L331,349L329,353L326,354L328,368L334,380L334,388L331,388L330,386L328,386L329,388",206.96],["M802,617L802,698L873,693L874,644",201.19],["M771,556L769,553L764,552L763,556L765,556L766,558L758,560L757,562L766,562L770,566L772,572L775,573L775,575L778,577L778,579L830,578L831,584L800,584L799,586L802,588L823,587L827,588L827,590L830,591L833,591L832,587L827,587",196.66],["M315,494L335,560L337,562L344,561L344,593L347,595L367,596L405,596L407,597L407,601L413,614",193.05],["M1128,494L1128,687",193.0],["M885,731L890,732L889,660L903,646L912,646L924,650L946,654L975,655L993,653L994,655L996,655",192.28],["M1427,1075L1426,958L1423,958L1399,941L1363,919",191.61],["M503,419L503,500L514,501L516,499L514,497L515,486L517,484L523,484L525,487L525,500L527,501L553,500L554,503L577,502",188.62],["M628,428L629,439L634,449L646,454L655,454L661,452L667,446L669,446L669,457L617,457L616,461L677,461",189.16],["M773,866L773,870L777,879L779,879L780,876L781,866L776,856L769,855L767,853L767,849L765,848L763,858L763,868L768,876L768,879L771,881L771,916L780,917L783,919L784,923L781,924L782,927L779,928L769,928L765,926L765,924L780,925",185.39],["M505,291L505,296L509,297L603,302L603,335L609,335L609,299L606,299L604,301",184.08],["M423,333L439,335L536,338L594,342L605,341",182.35],["M1170,0L1172,0L1170,23L1169,179",181.09],["M339,867L322,923L300,982L293,1006L291,1009L289,1009L289,994L285,994L285,990L287,989L288,993",181.46],["M1109,587L1101,587L1102,661L1112,660L1112,584L1102,584L1102,586",180.06],["M795,1009L835,1014L854,1013L866,1016L874,1016L876,1017L876,1019L894,1020L892,1026L893,1033L890,1034L891,1037L896,1038L898,1037L896,1004L893,1004L894,1019",180.12],["M785,920L863,928L863,943L877,944L878,959L892,961L895,1003",178.73],["M764,256L777,256L781,258L781,307L892,315",177.76],["M1130,271L1128,429L1129,434L1132,435L1133,432L1136,432L1140,428",178.09],["M612,466L612,538L616,538L615,522L618,517L622,515L623,503L626,503L626,513L633,519L633,538L654,537",176.62],["M1369,510L1369,674L1358,678",175.7],["M1306,564L1294,564L1294,573L1286,575L1277,574L1277,576L1274,576L1266,583L1264,583L1261,586L1261,588L1276,586L1276,578L1284,578L1289,580L1313,583L1313,593L1277,587",169.38],["M734,666L731,669L716,675L696,678L683,678L682,702L703,701L720,698L727,695L735,688L737,688L738,708L736,708L736,700",166.2],["M1343,224L1343,343L1349,344L1350,346L1350,383",164.32],["M894,667L893,728L895,731L927,742L947,745L965,745L969,736L981,723",164.22],["M1232,601L1240,600L1241,597L1246,595L1248,592L1250,592L1260,583L1265,581L1271,575L1279,571L1292,560L1297,558L1310,547L1313,547L1313,550L1307,552L1305,555L1303,555L1295,562L1313,561L1313,567L1302,566",161.56],["M734,1013L735,1017L759,1019L766,1021L890,1037",160.51],["M612,304L612,416L633,417L641,412L643,409L653,410L654,407",159.28],["M811,424L811,519L842,520L842,516L835,514L835,502L845,501",159.35],["M613,465L771,465",158.0],["M224,285L223,296L234,301L233,365L241,365L241,309L242,307L246,308",157.5],["M460,419L460,545L429,546",157.02],["M1360,832L1357,840L1351,873L1350,907L1353,907L1354,875L1362,833",153.87],["M1169,260L1168,368L1165,368L1165,372L1167,372L1168,369L1172,370L1172,399",153.29],["M348,482L363,482L364,490L368,499L372,516L370,516L367,503L364,497L364,493L362,490L362,486L355,486L373,545",152.72],["M1425,804L1426,957",153.0],["M738,1014L889,1033",152.19],["M1133,280L1133,431",151.0],["M736,311L736,460",149.0],["M718,896L717,943L727,943L733,946L735,949L735,954L733,956L717,957L709,955L708,948L715,943L717,944L715,951L726,952L727,949L721,948L721,944",148.91],["M229,919L197,976L191,991L188,994L172,1025L171,1030L167,1034L161,1047",145.73],["M776,518L776,520L780,520L783,522L782,528L786,528L786,531L790,532L791,535L798,535L800,537L849,535L901,536",140.85],["M716,569L715,553L716,548L718,548L718,581L741,580L742,587L751,597L764,597L765,594L772,587L773,579L777,579",137.8],["M641,920L641,928L645,928L650,948L652,950L653,956L655,957L655,961L657,962L663,977L660,980L665,981L665,983L667,983L673,997L675,998L678,1004L678,1006L674,1008L676,1011L681,1010L681,1012L684,1015L684,1017L682,1017L679,1011",135.8],["M686,532L659,532L655,533L655,537L732,536L732,532L730,532L730,529L727,527L724,527L724,531L722,533",134.56],["M564,1085L546,989L537,957L534,956",134.08],["M511,607L515,610L530,615L561,622L595,622L598,623L598,628L608,629L621,635L625,634L625,639L623,639L624,643",134.37],["M1314,417L1302,425L1290,438L1283,455L1283,473L1292,490L1302,500L1314,507L1331,511",133.23],["M985,617L993,618L1003,622L1005,626L1002,626L997,629L983,632L946,632L927,629L927,627L924,627L917,629L906,641",131.25],["M505,297L505,330L507,331L602,335",130.32],["M1341,162L1342,223L1344,223L1345,162",124.02],["M736,985L736,999L762,1001L764,1003L770,1003L772,1004L772,1006L787,1008L800,1006L842,1012",123.85],["M819,995L881,1002L879,978L882,978L884,999L887,1011",122.94],["M80,1081L80,1078L65,1040L57,1026L49,1018L41,1013L30,1010L15,1011L0,1016",122.97],["M430,764L441,762L439,690L436,690L427,699L427,701L425,701L416,709L410,709",120.98],["M1369,691L1369,780L1344,771",115.57],["M424,961L381,974L379,976L376,976L343,989L317,1001",114.85],["M633,635L631,639L633,639L635,642L641,645L652,648L664,649L710,648L728,643L733,639",111.32],["M204,284L202,288L203,296L216,318L219,330L219,343L217,351L211,359L202,359L193,352L196,350L198,354",110.18],["M906,650L936,657L952,659L977,659L990,657L991,668L994,666L995,662L999,658",109.51],["M891,733L894,735L898,735L899,737L903,737L908,740L929,746L963,749L960,765L961,783",109.95],["M1310,201L1313,201L1313,206L1222,233L1217,236",108.75],["M947,610L947,628L985,628L998,625L998,622L988,621L985,620L985,618L979,618L967,628",109.17],["M1133,548L1133,650L1135,650L1137,647",107.61],["M304,383L304,338L308,338L308,386L302,387L300,385",105.91],["M230,913L230,919L234,919L236,917L245,920L262,935L273,952L281,968L287,988",104.0],["M329,790L341,790L354,744L358,736L363,736L372,711",100.32],["M200,268L194,274L194,294L197,306L201,314L207,321L211,330L211,341L210,343L206,344L209,331",99.57],["M1395,1081L1351,1048L1314,1024",99.1],["M290,359L290,373L292,374L293,383L295,385L298,385L300,377L301,350L298,351L295,357L295,365L298,377",96.62],["M262,305L268,305L272,308L277,319L278,328L281,331L283,331L283,320L287,319L295,324L299,338L305,337L305,333L308,334L308,337",93.74],["M1081,251L1165,223L1169,224",92.67],["M235,920L241,922L243,925L250,929L264,945L268,953L270,954L272,960L274,961L283,986L285,986L284,990",91.69],["M535,552L535,594L557,590L583,588",90.44],["M676,1012L678,1013L677,1014L679,1015L678,1016L684,1027L702,1056L723,1085",89.77],["M267,1085L269,1075L280,1046L287,1022L290,1016L296,1015L304,1009",89.01],["M666,182L681,183L681,187L675,188L675,191L672,192L672,247",86.28],["M1128,738L1130,738L1130,742L1128,746L1127,756L1124,756L1122,770L1122,786L1125,786L1126,757",85.68],["M781,315L781,351L784,351L790,346L794,345L793,337L796,334L799,334L801,336L802,345L795,346",85.19],["M434,556L435,559L437,559L437,561L426,563L423,566L424,586L429,584L430,581L436,580L437,572L432,572L430,574L430,577L434,578L435,577L433,574",85.27],["M743,838L745,838L745,840L743,840L743,849L739,855L735,857L721,856L710,863L705,871L701,884L701,887L706,885",85.18],["M416,623L416,707",84.0],["M350,711L346,731L342,733L342,735L344,735L345,738L335,789",84.0],["M262,0L300,73",82.3],["M630,639L631,662L624,662L624,664L621,665L621,686L624,687L624,665",81.35],["M606,485L594,485L594,502L609,501L609,482L594,482L594,484",80.03],["M1223,602L1143,605",80.06],["M657,574L662,575L664,591L676,591L678,594L665,594L664,599L656,600L642,599L642,596",80.03],["M689,309L689,375L678,369",78.53],["M897,315L901,315L901,390",79.0],["M1395,63L1371,73L1371,101L1365,102L1348,109",78.47],["M1185,259L1263,264",78.16],["M1070,306L1070,384",78.0],["M1335,394L1335,385L1327,387L1327,413L1361,413",77.25],["M469,950L489,947L518,946L522,949L530,950L533,953L533,955L531,955L527,951",76.2],["M797,178L807,180L807,184L800,185L800,188L798,189L798,199L802,199L804,201L804,204L793,205L790,204L790,201L797,199L798,204",75.92],["M764,528L766,528L766,530L763,530L760,539L771,543L771,545L779,545L781,547L784,547L784,569L779,569L775,572",76.02],["M691,538L691,540L631,541L618,543",75.16],["M647,388L647,380L650,380L650,383L652,384L654,379L660,373L668,368L668,360L670,358L676,359L677,368L669,369",73.57],["M1169,228L1169,244L1177,243L1225,228",74.35],["M479,590L479,663",73.0],["M317,717L310,753L310,755L312,756L312,760L310,761L311,765L309,765L310,771L307,771L307,776L309,776L309,772",73.35],["M648,306L649,379",73.01],["M1129,437L1121,452L1119,466L1122,478L1127,485L1129,491L1131,491L1132,494L1135,494L1139,497",71.6],["M790,466L790,525L797,529L798,534",72.16],["M848,461L848,468L837,464L831,464L825,469L821,469L817,477L817,485L818,489L823,494L821,495L821,497L823,496",71.13],["M747,312L747,383",71.0],["M429,357L441,380L444,379L446,386L446,388L444,389L437,390L440,412",69.9],["M807,465L808,533L810,533",70.01],["M686,195L697,196L697,200L692,201L690,204L690,248",67.75],["M559,650L559,667L544,667L544,684L556,686L561,682",67.57],["M453,650L453,638L451,635L447,634L442,640L440,640L440,642L450,643L450,648L443,654L443,663L445,664",67.04],["M176,774L179,775L188,766L188,764L192,762L197,757L197,755L223,731",66.82],["M230,301L229,364L232,365",66.17],["M763,314L763,356L764,367L767,369L767,378",65.65],["M642,929L642,932L644,932L643,935L645,936L644,939L646,939L646,945L648,946L647,948L649,949L648,951L650,951L649,954L651,954L650,956L652,957L651,959L654,962L653,964L659,978",66.09],["M697,558L693,558L693,555L690,555L690,565L711,565L713,569L693,570",65.5],["M191,277L191,299L194,307L196,307L195,309L197,309L196,311L198,311L198,314L206,323L208,327L207,331",64.65],["M648,181L647,245",64.01],["M252,320L251,349L254,364L258,363L260,371L258,371L258,369L256,368L257,367",64.33],["M754,538L753,545L747,544L744,546L741,549L738,556L745,556L749,553L755,554L755,548L764,542",63.52],["M763,257L763,305L748,305",63.0],["M1102,522L1112,522L1112,563L1102,563L1101,561",63.24],["M1259,590L1268,593L1313,601L1313,609",63.19],["M874,614L874,643L904,641L905,645",63.19],["M282,332L282,353L279,355L275,373L271,377L265,377L260,372",61.77],["M715,516L721,516L726,523L721,524L713,520L710,523L711,525L715,525L713,532L721,530L721,527L724,526L723,525",62.23],["M545,620L548,632L570,629L597,628",61.59],["M427,702L435,762",60.53],["M696,1038L698,1038L698,1040L700,1041L700,1043L702,1044L710,1058L713,1060L716,1066L731,1085",61.12],["M757,987L817,994",60.41],["M264,319L268,319L271,324L271,338L275,339L275,348L271,348L271,356L274,357L274,349",60.12],["M456,344L455,350L458,362L457,371L460,372L465,354L462,355L459,361",59.22],["M343,736L339,740L315,780L313,780L313,782L315,781",58.54],["M424,354L425,412",58.01],["M662,501L685,501L688,536",58.13],["M679,676L679,732L681,732",58.0],["M676,835L656,846L643,856L640,862L638,874",58.1],["M745,841L746,851L744,857L735,872L726,878L724,888L722,891",58.49],["M263,320L260,330L260,345L262,356L264,361L268,364L272,362L273,358",55.6],["M424,335L424,353L427,353L429,356L431,356L439,367L442,367L442,362L440,362L441,359L442,361",55.61],["M771,502L754,502L751,505L751,513L749,516L739,515L737,517L737,519L744,518",54.8],["M420,652L424,654L424,658L419,656L418,690L419,693L423,692",55.16],["M555,487L554,500L578,500L578,502L593,502",54.04],["M754,535L754,537L747,537L747,539L736,538L734,541L731,541L731,544L749,542L749,540L747,541",54.0],["M796,206L798,207L798,258",53.24],["M482,380L494,381L494,385L492,386L492,393L495,393L497,395L497,399L492,402L492,404L494,405L494,413",53.17],["M603,421L604,474",53.01],["M177,776L147,808L143,816",52.81],["M1221,205L1172,221",51.55],["M950,713L963,715L977,719L982,722L987,721L992,724L994,724L995,722L992,722",51.71],["M1169,249L1125,262L1121,265",50.88],["M632,418L632,420L612,421L613,428L629,427L631,421",51.45],["M689,250L689,300",50.0],["M347,596L340,601L305,619L304,621",50.2],["M1109,525L1101,525L1101,560L1107,560",49.0],["M898,550L898,541L938,540",49.01],["M672,249L672,298",49.0],["M201,267L208,267L215,274L218,281L218,285L215,291L212,291L211,287L209,287L209,285L211,286",48.58],["M672,308L672,357",49.0],["M387,333L387,382",49.0],["M602,343L603,391",48.01],["M450,373L451,389L460,389L461,391L458,412",48.48],["M744,466L744,514",48.0],["M747,466L747,514",48.0],["M798,260L797,307",47.01],["M803,346L813,352L818,362L818,374L812,385",47.37],["M747,418L747,461L751,461",47.0],["M650,675L666,678L675,678L675,700",47.28],["M448,345L448,349L450,351L450,360L448,361L449,371L452,371L454,356",46.25],["M313,340L314,382L312,382L312,380",46.01],["M721,896L721,942",46.0],["M788,554L789,545L800,544L800,549L803,550L803,540L801,539L800,543",44.62],["M360,596L350,614L354,614L366,597",45.4],["M532,616L532,619L535,619L537,622L540,622L542,626L546,644L545,650L548,650",44.6],["M538,466L534,469L534,472L530,471L529,469L531,465L534,463L534,461L526,465L525,461L529,456",43.91],["M848,507L848,503L846,500L851,497L854,489L853,476L848,469",43.62],["M452,600L440,610L440,612L445,612L448,619L447,633",44.27],["M436,613L435,616L429,617L419,625L419,630L422,631L422,633L426,634L426,630L422,630",44.34],["M719,873L711,875L711,878L720,879L720,892L722,892L722,895L719,895L719,893",43.3],["M769,507L768,513L764,514L765,519L763,520L763,522L765,526L773,524L777,527L777,529L781,528",43.38],["M549,454L552,452L556,453L559,455L560,460L557,460L552,457L552,461L554,461L557,464L560,464L560,461",41.51],["M808,389L811,390L816,400L817,406L815,416L811,423L808,424",41.85],["M0,975L0,971L3,970L3,968L18,952L21,945L23,945",40.71],["M255,321L254,346L257,362",41.3],["M783,392L784,407L782,414L785,417L785,424L778,425",40.63],["M695,545L735,545",40.0],["M613,296L647,298L648,304",40.14],["M731,467L731,507",40.0],["M766,531L768,538L801,538",40.28],["M420,632L420,642L428,647L428,653L426,653L426,650L424,649L421,649L421,651L423,650",39.91],["M1133,271L1134,280L1136,280L1138,290L1140,292L1140,307",39.08],["M1132,651L1132,683L1134,684L1136,680",38.71],["M713,772L720,766L721,762L723,762L723,767L729,769L737,761",37.98],["M1346,345L1346,383",38.0],["M474,486L492,486L493,501L498,501",38.03],["M1313,508L1313,546",38.0],["M1146,708L1135,721L1131,735L1129,735L1129,737L1131,736",37.83],["M662,985L664,986L663,987L665,988L664,989L666,990L665,991L667,992L666,993L668,994L667,995L669,996L668,997L670,998L669,999L671,1000L670,1001L672,1002L671,1003L673,1004L673,1007",38.09],["M427,656L427,660L424,662L428,664L428,677L425,678L426,687",37.3],["M1058,848L1085,866L1088,870",37.45],["M1271,241L1307,244",36.12],["M699,558L711,557L712,562L693,563",36.17],["M383,288L383,324",36.0],["M484,386L484,392L478,395L478,399L483,401L484,403L481,406L481,413",35.57],["M690,566L689,573L711,572L712,576L709,576",36.22],["M1098,835L1093,861L1094,870",35.53],["M290,333L293,336L293,348L289,348L289,337L291,336L289,336",35.48],["M1161,410L1161,401L1157,401L1157,403L1155,403L1155,421",35.0],["M1319,965L1319,967L1321,968L1323,958L1325,956L1325,953L1331,940",34.58],["M781,352L775,365L776,375L781,384",34.66],["M812,389L847,390",35.01],["M613,429L612,461L615,461",35.02],["M465,417L499,418",34.01],["M532,620L533,638L537,643L541,645L542,648L544,648",34.07],["M599,622L619,622L623,625L623,630L625,633",33.61],["M1005,627L1005,648L993,652",33.65],["M427,654L429,655L431,675L431,680L429,681L431,682L431,684",33.81],["M596,683L567,685L562,684",34.17],["M1169,182L1169,215",33.0],["M387,291L387,324",33.0],["M760,518L757,521L757,524L767,527L771,533L776,533L777,530",33.06],["M871,543L869,576",33.06],["M548,470L549,476L553,475L553,479L556,479L560,472L559,465",32.34],["M730,751L735,753L735,759L737,760L739,755L739,749L736,748L736,752",32.17],["M420,563L420,595",32.0],["M1369,781L1388,788L1390,790L1393,790L1398,794",32.48],["M777,883L776,915",32.02],["M939,954L942,960L945,962L958,979",31.71],["M548,451L544,453L537,453L535,451L529,450L527,454L533,455",30.94],["M162,1049L160,1048L155,1060L148,1071L149,1074",31.44],["M642,162L653,162L658,165L657,169L650,170L649,173",31.19],["M871,537L871,542L897,541",31.02],["M691,541L691,547L716,547",31.0],["M435,645L435,649L437,650L437,661L434,661L435,650",31.28],["M952,681L952,712",31.0],["M613,741L607,745L599,754L598,766",31.29],["M307,777L308,781L306,782L307,785L305,785L305,787L311,788L313,783L311,783L311,785L309,786",31.23],["M799,549L799,560L801,560L800,577",30.03],["M436,665L436,667L434,668L434,679L437,680L437,668",30.4],["M863,944L861,974",30.07],["M661,982L662,984L664,983L666,985L676,1005",29.66],["M685,1018L692,1032L694,1032L694,1034L696,1035L696,1037L694,1037L692,1033",30.36],["M750,445L752,461L765,461",29.12],["M744,523L744,531L742,531L746,535L748,535L751,532L751,530L756,530",28.9],["M1403,692L1425,697L1425,703",28.56],["M1313,989L1311,1001L1312,1018",29.19],["M439,336L440,344L442,344L445,353L447,353L447,360",28.55],["M283,354L284,379L282,379L282,377",29.02],["M1165,373L1164,394L1165,400L1167,400",29.11],["M689,376L693,384L694,395L694,400L691,403",29.23],["M579,476L583,476L582,501",29.02],["M652,503L654,532",29.07],["M384,553L413,553",29.0],["M736,1000L740,1002L764,1004",28.56],["M1136,313L1136,341",28.0],["M224,284L231,284L249,295",28.1],["M434,686L434,688L422,700L419,700L419,694",27.97],["M728,504L728,507L731,508L732,512L732,521L736,522L736,520L734,520",27.41],["M693,576L709,577L711,578L711,581L717,581",27.27],["M1214,611L1188,605",26.68],["M452,954L426,960",26.68],["M397,384L397,411",27.0],["M745,388L742,395L742,406L745,414",27.16],["M617,561L616,585L613,586",27.18],["M750,556L750,562L746,565L741,579",25.87],["M443,580L442,582L434,585L427,590L423,590L423,587",26.38],["M595,685L609,687L619,694",26.35],["M638,900L640,912L639,918L642,919L641,915",25.53],["M1329,939L1320,963",25.63],["M1362,916L1357,917L1352,914L1349,914L1344,917L1341,921",24.76],["M1171,1020L1146,1025",25.5],["M1132,495L1132,520",25.0],["M844,520L848,521L848,527L862,531",24.68],["M832,521L831,530L815,528",25.18],["M1313,568L1313,575L1295,574",25.03],["M735,665L737,665L735,678L738,679L738,672",25.32],["M453,671L446,678L446,680L438,687L439,689",24.77],["M634,711L634,734L636,733",25.24],["M737,722L737,747",25.0],["M696,1039L710,1060",25.24],["M671,422L671,432L672,435L674,435L674,439L677,439L677,441",24.16],["M1169,397L1168,400L1179,400L1181,402L1181,404L1179,404L1179,402",22.99],["M856,589L850,589L849,591L834,592",23.27],["M763,306L780,307L781,313",23.11],["M655,410L663,414L668,419L671,419L671,421L669,420",23.25],["M771,506L773,508L774,513L781,512L781,516L779,519",22.6],["M776,546L776,569",23.0],["M689,580L689,582L710,581",23.02],["M688,583L683,585L665,585",23.39],["M435,590L438,593L447,592L456,594",22.52],["M711,956L716,960L728,960L732,957",23.4],["M642,166L638,166L638,168L645,170L645,173L648,174L648,177",22.44],["M1290,1019L1300,1020L1300,1022L1310,1024",22.25],["M539,470L541,470L540,475L542,479L552,479",21.57],["M578,477L578,499",22.0],["M373,524L379,545",21.84],["M445,558L445,580",22.0],["M559,668L559,682L551,683",22.06],["M1331,408L1331,387",21.0],["M524,500L523,502L516,503L504,502",21.35],["M779,547L779,568",21.0],["M635,699L635,711L637,712L637,719",21.24],["M1123,794L1116,800L1116,802L1113,803L1113,805L1115,805L1116,803",20.62],["M772,1003L793,1005",21.1],["M393,394L390,394L389,411",20.03],["M1359,408L1359,402L1358,400L1356,400L1356,410",20.24],["M790,569L789,568L788,571L797,571L797,577",19.58],["M192,330L198,332L202,342L205,343",20.26],["M191,331L188,339L191,339L195,332",19.61],["M674,440L674,460",20.0],["M425,635L425,637L427,638L427,644L423,643L425,638",19.74],["M1320,969L1316,989",20.4],["M846,1014L851,1016L866,1017",20.42],["M313,383L314,391L320,393L324,392",18.51],["M412,392L412,411",19.0],["M542,480L542,499",19.0],["M727,507L727,522L731,522",19.0],["M781,539L782,542L798,543",19.19],["M414,552L431,552L432,554",19.24],["M689,574L689,579L703,578",19.04],["M927,626L946,628",19.1],["M541,648L541,667",19.0],["M1144,533L1139,533L1139,546",18.0],["M1108,1044L1103,1049L1098,1059",18.25],["M383,384L383,390L389,390L389,384",18.0],["M364,711L362,720L360,720L360,723L362,723L362,721",18.22],["M827,479L825,479L824,483L826,485L826,488L830,491",16.95],["M260,307L257,313L254,314L254,316L257,316L257,314",16.87],["M798,316L798,333",17.0],["M1158,404L1158,421",17.0],["M330,483L347,483",17.0],["M693,554L706,554L709,556",16.61],["M435,562L433,563L435,565L434,569L431,569L431,571L434,571",17.19],["M1292,563L1287,568L1278,573",17.37],["M435,628L436,642L439,642",17.04],["M631,663L632,666L645,670",16.76],["M545,688L544,701L542,701L543,703",17.27],["M878,960L880,968L880,977",17.25],["M539,457L539,455L543,456L543,461L545,465",15.6],["M569,474L569,484L570,486L574,486",16.24],["M222,843L226,859",16.49],["M1181,405L1180,415L1178,416L1179,420",16.41],["M748,517L746,533",16.12],["M435,617L436,627L434,627L434,623",16.05],["M802,699L797,714",15.81],["M682,703L682,719",16.0],["M1128,739L1124,755",16.49],["M880,1003L879,1016L876,1016",16.04],["M600,597L606,596L605,592L603,592L603,595",15.21],["M1219,608L1205,604",14.56],["M749,816L743,823L741,823L741,825L743,824",15.46],["M759,837L765,838L766,842L764,842L763,839",15.37],["M439,344L439,346L441,347L441,358",15.24],["M601,486L601,501",15.0],["M614,559L613,574",15.03],["M840,567L845,567L847,577",15.2],["M562,650L562,665",15.0],["M545,651L544,666",15.03],["M741,830L741,832L743,832L744,834L744,837L742,837L741,833",15.36],["M737,1002L737,1011L735,1011L735,1013L737,1012",15.24],["M1137,374L1137,388",14.0],["M1137,406L1137,420",14.0],["M451,550L465,550",14.0],["M231,884L232,898",14.04],["M473,487L473,501",14.0],["M485,488L485,502",14.0],["M527,502L541,502",14.0],["M734,547L734,557L738,557",14.0],["M624,647L624,661",14.0],["M1112,805L1111,807L1109,807L1109,809L1112,810L1114,806",13.87],["M1244,197L1232,201",12.65],["M1384,679L1397,682",13.34],["M707,878L706,884L711,879",13.15],["M761,918L770,916L771,920",13.34],["M665,183L664,186L666,188L670,188L671,191",13.15],["M289,374L289,381L283,380",13.08],["M481,381L482,385L491,385",13.12],["M651,385L652,398",13.04],["M602,402L599,415",13.34],["M341,486L354,487",13.04],["M541,501L543,503L553,503",12.83],["M434,633L434,644L436,643",13.24],["M541,688L541,690L537,691L534,694L534,697",13.37],["M484,549L496,549",12.0],["M790,181L789,183L793,186L796,186L797,188",12.47],["M1191,242L1200,242L1202,244",11.83],["M606,403L604,415",12.17],["M539,471L539,474L535,477L534,473",12.12],["M824,498L827,498L828,500L834,502",11.56],["M1139,520L1139,532",12.0],["M644,575L656,575",12.0],["M423,664L425,676",12.17],["M532,700L540,709",12.04],["M1111,296L1111,307",11.0],["M822,484L823,488L825,489L823,493",10.83],["M818,506L816,502L820,497",10.88],["M774,193L773,196L780,200",11.22],["M1096,270L1107,270",11.0],["M227,285L227,296",11.0],["M188,340L188,343L192,350",11.06],["M762,356L763,367",11.05],["M457,377L455,388",11.18],["M1357,389L1358,395L1356,395L1356,392",11.08],["M757,510L761,518L763,519",11.18],["M432,593L435,597L438,597L438,594",11.0],["M625,621L636,621",11.0],["M619,624L620,630L622,631L621,633",10.55],["M394,709L405,709",11.0],["M737,709L737,720",11.0],["M734,760L735,761L732,764L727,766",11.04],["M1318,992L1317,1003",11.05],["M1137,390L1137,400",10.0],["M794,556L794,566",10.0],["M1264,623L1274,625",10.2],["M98,857L91,864",9.9],["M929,905L929,915",10.0],["M937,944L937,947L939,947L939,942",10.0],["M1144,1026L1134,1029",10.44],["M682,197L683,200L688,201L689,203",10.5],["M253,316L253,320L256,320L256,317",10.0],["M300,339L299,349",10.05],["M761,368L759,370L759,377",9.83],["M671,435L669,445",10.2],["M532,447L537,448L539,452",9.57],["M622,538L632,538",10.0],["M443,550L443,552L439,552L436,554",9.61],["M798,560L799,570",10.05],["M829,568L839,568",10.0],["M643,576L644,586",10.05],["M1099,828L1099,832L1101,832L1101,834L1099,833",10.24],["M771,880L774,880L775,882L778,882L778,880",10.24],["M742,962L742,972",10.0],["M1353,394L1353,385",9.0],["M517,490L518,499",9.06],["M1316,977L1318,968",9.22],["M1169,251L1178,251",9.0],["M192,340L195,349",9.49],["M609,392L608,401",9.06],["M547,446L552,448L554,451",8.99],["M825,499L826,501L832,503",8.56],["M829,515L834,515L834,519",9.0],["M840,521L840,530",9.0],["M735,523L741,530",9.22],["M770,541L776,542L778,544",8.91],["M1312,552L1312,554L1310,555L1310,560",9.24],["M437,562L437,571",9.0],["M542,691L541,700",9.06],["M1108,809L1107,812L1110,813L1111,811",8.56],["M843,842L844,851",9.06],["M737,475L737,483",8.0],["M737,508L736,516",8.06],["M755,567L754,575",8.06],["M898,568L898,576",8.0],["M1292,577L1285,577L1286,576",8.41],["M85,871L79,877",8.49],["M925,1000L928,998L930,998L930,1000",7.61],["M933,1004L935,1006L935,1009L933,1010",8.06],["M1246,1015L1254,1015",8.0],["M1169,247L1177,247",8.0],["M441,368L442,370L444,370L444,372L442,371",8.47],["M457,372L457,376L459,375L459,373",8.24],["M484,393L492,394",8.06],["M645,400L644,408",8.06],["M551,468L554,468L558,471",8.0],["M520,477L522,477L522,483",8.0],["M653,502L661,502",8.0],["M769,514L769,516L771,517L774,514",8.48],["M811,520L811,528",8.0],["M759,539L756,546",7.62],["M802,551L801,559",8.06],["M416,561L424,561",8.0],["M430,564L431,568L429,568L429,566",8.12],["M828,569L829,577",8.06],["M427,578L426,581L429,581L428,582",7.58],["M548,633L549,641",8.06],["M436,662L436,664L442,663",8.08],["M991,669L989,677",8.25],["M634,693L634,697L636,698L637,696",8.47],["M740,825L739,827L741,829L742,826",8.23],["M1313,1005L1314,1013",8.06],["M1161,412L1161,419",7.0],["M822,474L821,481",7.07],["M761,570L760,563",7.07],["M862,589L869,589",7.0],["M1209,1015L1216,1015",7.0],["M1262,1016L1269,1016",7.0],["M272,340L272,347",7.0],["M441,381L444,387",6.71],["M601,393L602,400",7.07],["M786,425L793,427",7.28],["M633,449L633,456",7.0],["M758,509L764,512",6.71],["M756,524L751,529",7.07],["M770,546L770,549L766,551",7.47],["M756,555L757,557L762,558",7.34],["M744,557L745,564",7.07],["M427,577L432,579L431,580",6.8],["M849,585L856,586",7.07],["M1005,649L1005,651L1002,652L1003,653",6.58],["M737,680L737,687",7.0],["M359,723L359,726L361,726L361,724",7.0],["M358,726L358,729L360,729L360,727",7.0],["M357,729L357,732L359,732L359,730",7.0],["M1361,829L1360,831L1363,832L1363,830",7.4],["M893,996L893,1003",7.0],["M1424,51L1418,53",6.32],["M1077,253L1071,254",6.08],["M1071,267L1071,273",6.0],["M740,469L740,475",6.0],["M716,572L716,578",6.0],["M436,696L436,702",6.0],["M123,831L119,835",5.66],["M273,332L274,338",6.08],["M404,384L404,390",6.0],["M786,532L788,535L790,535",5.61],["M612,539L612,541L616,543",6.47],["M784,543L784,545L788,545",6.0],["M691,548L690,554",6.08],["M348,562L354,562",6.0],["M1313,576L1313,582",6.0],["M1258,592L1258,598",6.0],["M1313,594L1313,600",6.0],["M1425,690L1425,696",6.0],["M1153,704L1159,704",6.0],["M356,733L356,735L358,735L358,733",6.0],["M355,736L354,742",6.08],["M1103,818L1103,821L1106,820",6.16],["M1102,821L1102,823L1104,824L1105,822",6.47],["M1101,823L1101,826L1104,825",6.16],["M1100,826L1100,828L1102,829L1103,827",6.47],["M868,1017L874,1018",6.08],["M467,348L465,353",5.39],["M1174,413L1174,418",5.0],["M378,823L383,822",5.1],["M1283,1018L1288,1018",5.0],["M148,1076L146,1081",5.39],["M1191,246L1196,246",5.0],["M204,283L209,284",5.1],["M797,309L797,314",5.0],["M270,356L270,361",5.0],["M443,373L443,378",5.0],["M673,413L671,418",5.39],["M827,464L823,467",5.0],["M551,469L552,474",5.1],["M601,476L601,481",5.0],["M609,476L609,481",5.0],["M519,478L518,483",5.1],["M324,484L329,484",5.0],["M822,498L819,502",5.0],["M727,544L732,545",5.1],["M1313,555L1313,560",5.0],["M988,603L983,605",5.39],["M994,656L994,661",5.0],["M650,673L645,674",5.1],["M724,768L724,770L727,770",5.0],["M1106,812L1106,814L1109,814",5.0],["M1105,814L1105,816L1108,816",5.0],["M1104,816L1104,818L1107,818",5.0],["M763,919L764,924",5.1],["M290,1010L290,1015",5.0],["M1227,203L1223,204",4.12],["M737,469L737,473",4.0],["M847,473L847,477",4.0],["M848,479L850,483",4.47],["M834,484L833,486L835,487",4.47],["M541,548L545,548",4.0],["M760,581L760,585",4.0],["M754,594L750,594",4.0],["M1009,649L1011,649L1012,651",4.24],["M453,653L453,657",4.0],["M230,877L230,881",4.0],["M931,888L930,892",4.12],["M909,1053L909,1057",4.0],["M646,168L650,169",4.12],["M671,187L675,187",4.0],["M1181,249L1185,249",4.0],["M501,291L500,295",4.12],["M672,301L672,305",4.0],["M689,302L689,306",4.0],["M763,307L763,311",4.0],["M1356,386L1356,388L1358,387",4.24],["M446,389L450,389",4.0],["M779,415L777,419",4.47],["M1181,416L1182,420",4.12],["M543,448L542,452",4.12],["M594,477L594,481",4.0],["M337,487L341,487",4.0],["M523,503L527,503",4.0],["M769,517L769,519L771,518",4.24],["M617,539L621,539",4.0],["M884,540L888,540",4.0],["M412,562L416,562",4.0],["M779,571L783,572",4.12],["M773,574L773,578",4.0],["M530,594L534,594",4.0],["M525,595L529,595",4.0],["M407,596L411,596",4.0],["M520,596L524,596",4.0],["M454,670L455,672L457,672",4.24],["M545,686L549,686",4.0],["M310,756L309,760",4.12],["M308,766L307,770",4.12],["M308,788L308,790L310,789",4.24],["M765,843L766,847",4.12],["M297,1011L294,1014",4.24]]};
-    (function draw () {
-      if (!SVG) return;
-      var NS = 'http://www.w3.org/2000/svg';
-      var g = document.createElementNS(NS, 'g');
-      g.setAttribute('fill', 'none');
-      g.setAttribute('stroke', '#d9b25e');
-      g.setAttribute('stroke-width', '1.5');
-      g.setAttribute('stroke-linecap', 'round');
-      g.setAttribute('stroke-linejoin', 'round');
-      SVG.appendChild(g);
-
-      var speed = SKETCH.total / DRAW_MS;   // px per ms — one constant pen speed
-      var OVERLAP = 0.9, cum = 0, frag = document.createDocumentFragment();
-      var sign = [];                        // the STORIES lettering on the wall
-      SKETCH.strokes.forEach(function (s) {
-        var p = document.createElementNS(NS, 'path');
-        p.setAttribute('d', s[0]);
-        p.style.strokeDasharray = s[1];
-        p.style.strokeDashoffset = s[1];
-        p.animate([{ strokeDashoffset: s[1] }, { strokeDashoffset: 0 }], {
-          duration: Math.max(60, s[1] / speed),
-          delay: (cum / speed) * OVERLAP,
-          easing: 'linear', fill: 'forwards'
-        });
-        cum += s[1];
-        frag.appendChild(p);
-        // Bounding box test, same as the source sketch: strokes inside this
-        // window are the sign, which lights up as the drawing lands.
-        var x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9;
-        s[0].slice(1).split('L').forEach(function (pt) {
-          var c = pt.split(','), x = +c[0], y = +c[1];
-          if (x < x1) x1 = x; if (y < y1) y1 = y;
-          if (x > x2) x2 = x; if (y > y2) y2 = y;
-        });
-        if (x1 >= 180 && y1 >= 255 && x2 <= 355 && y2 <= 400) sign.push(p);
-      });
-      g.appendChild(frag);
-      sign.forEach(function (p) {
-        p.animate([
-          { stroke: '#d9b25e', strokeWidth: 1.5 },
-          { stroke: '#ffffff', strokeWidth: 2.25, offset: 0.3 },
-          { stroke: '#ffffff', strokeWidth: 2.25, offset: 0.75 },
-          { stroke: '#d9b25e', strokeWidth: 1.5 }
-        ], { duration: 1100, delay: DRAW_MS * 0.72, easing: 'ease-in-out' });
-      });
-    })();
+    var host = document.getElementById('loaderSketch');
+    if (host) window.penSketch(host, SKETCH, {
+      ms: DRAW_MS, overlap: 0.9, min: 60, width: 1.5, cover: true, glow: [3, 'rgba(217,178,94,0.38)'],
+      // strokes inside this window are the STORIES sign, which lights up as the drawing lands
+      sign: [180, 255, 355, 400], signAt: DRAW_MS * 0.72
+    }).play();
 
     // ── real readiness, not a timer ──────────────────────────────────────
     var bar = loader.querySelector('.loader-line span');
@@ -4336,15 +4466,34 @@ body.classList.toggle('in-cinema', e.isIntersecting);
 <script>
 /* SHEETS (trial, 2026-12-08) — every <main> section with class "sheet" becomes a
    card: its height goes into --sh for the sticky rule, and each card stacks
-   above the one before it. */
+   above the one before it. A card that the next one has covered stays in place
+   but is not drawn (.is-under), and whatever moves in it rests: without this
+   the browser repainted every section so far, hero included, down to the footer.
+   28px past the edge, because the next card's round corners still show it. */
 (function () {
-  var sheets = document.querySelectorAll('main > .sheet');
+  var sheets = Array.prototype.slice.call(document.querySelectorAll('main > .sheet'));
   if (!sheets.length) return;
+  var tops = [], under = [], ticking = false;
   document.documentElement.classList.add('sheets');
-  function set () { Array.prototype.forEach.call(sheets, function (el, i) { el.style.setProperty('--sh', el.offsetHeight + 'px'); el.style.zIndex = String(i + 1); }); }
+  function cover () {
+    ticking = false;
+    var y = window.scrollY, changed = false;
+    sheets.forEach(function (el, i) {
+      var u = i + 1 < tops.length && y >= tops[i + 1] + 28;
+      if (u !== !!under[i]) { under[i] = u; el.classList.toggle('is-under', u); changed = true; }
+    });
+    if (changed) document.dispatchEvent(new CustomEvent('sheets:cover'));
+  }
+  function set () {
+    var y = sheets[0].parentElement.getBoundingClientRect().top + window.scrollY;
+    var h = sheets.map(function (el) { return el.offsetHeight; });
+    sheets.forEach(function (el, i) { tops[i] = y; y += h[i]; el.style.setProperty('--sh', h[i] + 'px'); el.style.zIndex = String(i + 1); });
+    cover();
+  }
   set();
-  if ('ResizeObserver' in window) { var ro = new ResizeObserver(set); Array.prototype.forEach.call(sheets, function (el) { ro.observe(el); }); }
+  if ('ResizeObserver' in window) { var ro = new ResizeObserver(set); sheets.forEach(function (el) { ro.observe(el); }); }
   window.addEventListener('load', set);
+  window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(cover); } }, { passive: true });
 })();
 </script>
 <script>
@@ -4363,8 +4512,8 @@ body.classList.toggle('in-cinema', e.isIntersecting);
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var photo = document.querySelector('.photo-hero .sp-img'), haze = document.getElementById('heroHaze'), dust = document.getElementById('heroDust');
   if (!photo || !haze || !dust) return;
-  var hx = haze.getContext('2d'), dx = dust.getContext('2d');
-  var IW = 2400, IH = 1600;
+  var hx = haze.getContext('2d', { willReadFrequently: true }), dx = dust.getContext('2d');
+  var IW = 2400, IH = 1600, HZ = 6;      /* the haze is all blur: a sixth of the size is plenty */
   /* beams in photo pixels: the skylight down to the patch it throws on the left
      wall, and the window out of frame on the right down to the patch on the back wall */
   var BEAMS = [
@@ -4421,10 +4570,12 @@ body.classList.toggle('in-cinema', e.isIntersecting);
     return m;
   }
   function layout () {
-    dpr = Math.min(2, window.devicePixelRatio || 1);
+    dpr = Math.min(1.5, window.devicePixelRatio || 1);      /* soft specks: more pixels would not show */
     W = dust.clientWidth; H = dust.clientHeight;
-    [haze, dust].forEach(function (c) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); });
-    hx.setTransform(dpr, 0, 0, dpr, 0, 0); dx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!W || !H) return;
+    dust.width = Math.round(W * dpr); dust.height = Math.round(H * dpr);
+    haze.width = Math.ceil(W / HZ); haze.height = Math.ceil(H / HZ);
+    hx.setTransform(1 / HZ, 0, 0, 1 / HZ, 0, 0); dx.setTransform(dpr, 0, 0, dpr, 0, 0);
     var pos = getComputedStyle(photo).backgroundPosition.split(' ').map(function (v) { return parseFloat(v) / 100; });
     s = Math.max(W / IW, H / IH); ox = (W - IW * s) * (isNaN(pos[0]) ? 0.5 : pos[0]); oy = (H - IH * s) * (isNaN(pos[1]) ? 0.38 : pos[1]);
     beams = BEAMS.map(function (b) { return { P: b.poly.map(toScreen), from: toScreen(b.from), to: toScreen(b.to), power: b.power, soft: Math.max(18, 70 * s) }; });
@@ -4459,13 +4610,32 @@ body.classList.toggle('in-cinema', e.isIntersecting);
       }
       hx.restore();
     });
+    soften(haze.width, haze.height, 18 / HZ);
+  }
+  /* three box blurs ≈ the 18px Gaussian that used to run as a live CSS filter */
+  function soften (w, h, sigma) {
+    var im = hx.getImageData(0, 0, w, h), d = im.data, n = w * h, a = new Float32Array(n * 4), b = new Float32Array(n * 4);
+    for (var i = 0; i < n * 4; i += 4) { var al = d[i + 3] / 255; a[i] = d[i] * al; a[i + 1] = d[i + 1] * al; a[i + 2] = d[i + 2] * al; a[i + 3] = d[i + 3]; }
+    var R = Math.max(1, Math.round((Math.sqrt(4 * sigma * sigma + 1) - 1) / 2)), div = 2 * R + 1;
+    function pass (src, dst, len, lines, step, lineStep) {
+      for (var l = 0; l < lines; l++) for (var c = 0; c < 4; c++) {
+        var o = l * lineStep + c, sum = 0, k;
+        for (k = -R; k <= R; k++) sum += src[o + Math.min(len - 1, Math.max(0, k)) * step];
+        for (k = 0; k < len; k++) { dst[o + k * step] = sum / div; sum += src[o + Math.min(len - 1, k + R + 1) * step] - src[o + Math.max(0, k - R) * step]; }
+      }
+    }
+    for (var t = 0; t < 3; t++) { pass(a, b, w, h, 4, w * 4); pass(b, a, h, w, w * 4, 4); }
+    for (i = 0; i < n * 4; i += 4) { var q = a[i + 3]; d[i + 3] = q; if (q > 0) { d[i] = a[i] * 255 / q; d[i + 1] = a[i + 1] * 255 / q; d[i + 2] = a[i + 2] * 255 / q; } }
+    hx.putImageData(im, 0, 0);
   }
   sprites = [makeSprite(false), makeSprite(true)];
-  var last = performance.now(), T = 0, running = true;
+  var last = performance.now(), T = 0, running = false, seen = true, hero = photo.closest('.photo-hero');
   function frame (now) {
     if (!running) return;
+    requestAnimationFrame(frame);
+    if (now - last < 30 || !bbox) return;               /* the drift is slow: 30 a second looks the same */
     var dt = Math.min(0.05, (now - last) / 1000); last = now; T += dt;
-    dx.clearRect(0, 0, W, H); dx.globalCompositeOperation = 'lighter';
+    dx.clearRect(bbox.x0 - 40, bbox.y0 - 40, bbox.x1 - bbox.x0 + 80, bbox.y1 - bbox.y0 + 80); dx.globalCompositeOperation = 'lighter';
     var k = Math.max(0.6, s * 2.2);                     /* speeds scale with the photo */
     for (var i = 0; i < motes.length; i++) {
       var m = motes[i];
@@ -4486,13 +4656,19 @@ body.classList.toggle('in-cinema', e.isIntersecting);
       dx.drawImage(sprites[m.soft ? 1 : 0], m.x - sz / 2, m.y - sz / 2, sz, sz);
     }
     dx.globalAlpha = 1;
-    requestAnimationFrame(frame);
   }
   layout();
   window.addEventListener('resize', layout);
-  /* rest when the hero is out of sight */
-  if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { var vis = e[0].isIntersecting; if (vis && !running) { running = true; last = performance.now(); requestAnimationFrame(frame); } running = vis; }).observe(dust);
-  requestAnimationFrame(frame);
+  /* rest when the hero is out of sight, or lies under the next card */
+  function wake () {
+    var on = seen && !hero.classList.contains('is-under');
+    document.documentElement.classList.toggle('hero-rest', !on);
+    if (on && !running) { running = true; last = performance.now(); requestAnimationFrame(frame); }
+    running = on;
+  }
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { seen = e[0].isIntersecting; wake(); }).observe(hero);
+  document.addEventListener('sheets:cover', wake);
+  wake();
 })();
 </script>
 </body>
