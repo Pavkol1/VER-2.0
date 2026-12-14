@@ -79,7 +79,6 @@ nav.top.scrolled { background: rgba(13, 11, 8, 0.85); backdrop-filter: blur(14px
 .plate-id .n { color: var(--accent); }
 .plate-title-block { align-self: end; max-width: 1080px; }
 .plate-title-block h1 { font-family: 'Libre Caslon Text', serif; font-weight: 400; font-size: clamp(52px, 8.5vw, 148px); line-height: 0.96; letter-spacing: -0.018em; color: #fff; margin-bottom: 24px; text-wrap: balance; }
-.plate-title-block em { font-style: italic; color: var(--accent); font-weight: 400; }
 .plate-deck { font-size: 17px; line-height: 1.55; color: rgba(255,255,255,0.78); max-width: 540px; font-weight: 300; }
 .scrollcue { position: absolute; right: clamp(40px, 6vw, 96px); bottom: clamp(40px, 5vw, 72px); color: rgba(255,255,255,0.55); font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.28em; text-transform: uppercase; display: flex; align-items: center; gap: 12px; z-index: 3; }
 .scrollcue .line { width: 1px; height: 52px; background: linear-gradient(180deg, transparent, rgba(255,255,255,0.6), transparent); animation: scrolldrop 2.2s ease-in-out infinite; }
@@ -194,8 +193,6 @@ nav.top.scrolled { background: rgba(13, 11, 8, 0.85); backdrop-filter: blur(14px
 .room-entry.dark-info .room-num { color: var(--accent); }   /* gold still reads on ink */
 .room-info h2 { font-family: 'Libre Caslon Text', serif; font-weight: 400; font-size: clamp(32px, 4vw, 56px); line-height: 1.05; letter-spacing: -0.01em; color: var(--ink); margin-bottom: 16px; }
 .room-entry.dark-info .room-info h2 { color: #fff; }
-.room-info h2 em { font-style: italic; color: var(--primary); }
-.room-entry.dark-info .room-info h2 em { color: var(--accent); }
 .room-info .room-desc { font-size: 16px; line-height: 1.7; color: var(--text-2); font-weight: 300; max-width: 440px; margin-bottom: 28px; }
 .room-entry.dark-info .room-info .room-desc { color: rgba(255,255,255,0.65); }
 .room-specs {
@@ -509,26 +506,6 @@ body.menu-open nav.top { transform: none !important; }
 .foot-legal a[aria-current="true"] { color: rgba(255,255,255,0.82); }
 .foot-legal .sep { opacity: 0.4; }
 
-/* ── Emphasis: the underline ───────────────────────────────────────────────
-   A word marked <em class="u"> gets the house underline: 2px at display
-   sizes, fading to nothing at its right end, drawn left to right once the
-   word scrolls into view — the same line as the intro's "stories"
-   (.intro-strip .em-word). The word keeps the flat accent gold its own
-   rules give it; the line's colour is set with the headings below. Without JavaScript, or with reduced
-   motion, the line is simply there. */
-em.u { display: inline-block; }
-em.u::after {
-  content: ""; display: block;
-  height: max(1px, 0.017em); margin-top: -0.08em;
-  background: linear-gradient(90deg, rgba(255,255,255,0.92), rgba(255,255,255,0));
-  transform-origin: left center; transform: scaleX(1);
-  transition: transform 0.9s var(--ease) 0.15s;
-}
-html.u-armed em.u:not(.is-drawn)::after { transform: scaleX(0); }
-@media (prefers-reduced-motion: reduce) {
-  em.u::after, html.u-armed em.u:not(.is-drawn)::after { transform: scaleX(1); transition: none; }
-}
-
 /* ── Mobile bar (client, 2026-11-17) ─────────────────────────────────────
    Wherever the menu button shows (≤1024px): the wordmark on the left,
    Reserve in the middle, the button in the right corner. The side columns
@@ -544,17 +521,12 @@ html.u-armed em.u:not(.is-drawn)::after { transform: scaleX(0); }
 }
 
 /* ── Headings on dark surfaces (client, 2026-11-17) ───────────────────────
-   A heading on a dark surface (.hg, with the hero's fill and room service's
-   "Choose 4" card) is a softened white, #F0EAD6 at 92% — an alpha on the
-   colour, not opacity, so its one emphasised word (<em class="u">) keeps the
-   flat accent gold its own rules give it, at full strength, on an underline
-   of the same gold. No metal, no glint. The <span class="hg-t"> wrappers left
-   from the metal version are inert. */
+   A heading on a dark surface (.hg, with room service's "Choose 4" card) is a
+   softened white, #F0EAD6 at 92%. Headings are one colour throughout; the gold
+   italic word is kept for the first and last headings of the homepage only
+   (client, 2026-12-14). The <span class="hg-t"> wrappers are inert. */
 .hg, .sp-fill, .dish.combo .dish-name { color: rgba(240,234,214,0.92) !important; }
-em.u::after, .intro-strip h2 .w.em-word::after { background: linear-gradient(90deg, rgba(185,144,78,0.95), rgba(185,144,78,0)); }
 </style>
-<script>/* emphasis underline: hide until drawn, only where it can be drawn */
-if ('IntersectionObserver' in window) document.documentElement.classList.add('u-armed');</script>
 </head>
 <body>
 <a href="#main" class="skip-link">Skip to content</a>
@@ -637,7 +609,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
   <div class="plate-content">
     <div class="plate-id"><span class="n">II</span><span>·</span><span>Six characters, forty-four rooms</span></div>
     <div class="plate-title-block">
-      <h1 class="hg"><span class="hg-t">The <em class="u">rooms.</em></span></h1>
+      <h1 class="hg"><span class="hg-t">The rooms.</span></h1>
       <p class="plate-deck">Every room in the house has a number and a nature. Choose by size, by mood, by what you need a stay to feel like.</p>
     </div>
   </div>
@@ -685,7 +657,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
   </div>
   <div class="room-info">
     <div class="room-num"><span>I</span><span>·</span><span>01 / 06</span></div>
-    <h2>Superior <em>Room</em></h2>
+    <h2>Superior Room</h2>
     <p class="room-desc">The smallest character in the house — deliberately so. Seventeen square metres shaped around a queen bed. Two colour variants on the floor: grey and pink. Cosy by intention.</p>
     <div class="room-specs">
       <div class="spec-item"><div class="spec-label">Size</div><div class="spec-val">17 m²</div></div>
@@ -717,7 +689,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
   </div>
   <div class="room-info">
     <div class="room-num"><span>II</span><span>·</span><span>02 / 06</span></div>
-    <h2>Deluxe <em>Queen</em></h2>
+    <h2>Deluxe Queen</h2>
     <p class="room-desc">A queen-bed room that looks onto the inner courtyard — the quiet face of Twenty Six. Thirty square metres arranged with care. The courtyard changes colour through the day, and the room is better for it.</p>
     <div class="room-specs">
       <div class="spec-item"><div class="spec-label">Size</div><div class="spec-val">30 m²</div></div>
@@ -760,7 +732,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
   </div>
   <div class="room-info">
     <div class="room-num"><span>III</span><span>·</span><span>03 / 06</span></div>
-    <h2>Deluxe <em>Room</em></h2>
+    <h2>Deluxe Room</h2>
     <p class="room-desc">A king-bed room with a sitting area, original Budapest art on the walls, and four character variants on the floor: blue, pink, green, grey. Same room, four moods — pick by colour.</p>
     <div class="room-specs">
       <div class="spec-item"><div class="spec-label">Size</div><div class="spec-val">34–45 m²</div></div>
@@ -804,7 +776,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
   </div>
   <div class="room-info">
     <div class="room-num"><span>IV</span><span>·</span><span>04 / 06</span></div>
-    <h2>Junior <em>Suite</em></h2>
+    <h2>Junior Suite</h2>
     <p class="room-desc">A duplex suite — living area downstairs with a sofa-bed, sleeping mezzanine above with twin skylights. Four character variants on the floor: pink, blue, green, grey. Same footprint, different temperament.</p>
     <div class="room-specs">
       <div class="spec-item"><div class="spec-label">Size</div><div class="spec-val">65–75 m²</div></div>
@@ -842,7 +814,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
   </div>
   <div class="room-info">
     <div class="room-num"><span>V</span><span>·</span><span>05 / 06</span></div>
-    <h2>King <em>Suite</em></h2>
+    <h2>King Suite</h2>
     <p class="room-desc">A generous suite built around the ritual of the bath. A full Jacuzzi tub, a private sauna, a rainfall shower and a spacious living area. Eighty-five square metres of considered quiet.</p>
     <div class="room-specs">
       <div class="spec-item"><div class="spec-label">Size</div><div class="spec-val">85 m²</div></div>
@@ -880,7 +852,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
   </div>
   <div class="room-info">
     <div class="room-num"><span>VI</span><span>·</span><span>06 / 06</span></div>
-    <h2>Presidential <em>Suite</em></h2>
+    <h2>Presidential Suite</h2>
     <p class="room-desc">The largest room in the house — a three-floor suite with a private sauna and Jacuzzi. For stays that call for more space, more quiet, more of everything.</p>
     <div class="room-specs">
       <div class="spec-item"><div class="spec-label">Size</div><div class="spec-val">165–180 m²</div></div>
@@ -1209,21 +1181,6 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
     if (e.matches) setOpen(false);
   });
   window.addEventListener('pageshow', function (e) { if (e.persisted) setOpen(false); });
-})();
-</script>
-<script>
-/* Draw each emphasis underline once its word is in view (see em.u). */
-(function () {
-  var words = document.querySelectorAll('em.u');
-  if (!words.length || !('IntersectionObserver' in window)) return;
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      if (!e.isIntersecting) return;
-      e.target.classList.add('is-drawn');
-      io.unobserve(e.target);
-    });
-  }, { rootMargin: '0px 0px -12% 0px', threshold: 0.6 });
-  Array.prototype.forEach.call(words, function (w) { io.observe(w); });
 })();
 </script>
 </body>

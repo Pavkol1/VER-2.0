@@ -77,7 +77,6 @@ nav.top.scrolled { background: rgba(13, 11, 8, 0.85); backdrop-filter: blur(14px
 .plate-id .n { color: var(--accent); }
 .plate-title-block { align-self: end; max-width: 1080px; }
 .plate-title-block h1 { font-family: 'Libre Caslon Text', serif; font-weight: 400; font-size: clamp(52px, 8.5vw, 148px); line-height: 0.96; letter-spacing: -0.018em; color: #fff; margin-bottom: 24px; text-wrap: balance; }
-.plate-title-block em { font-style: italic; color: var(--accent); font-weight: 400; }
 .plate-deck { font-size: 17px; line-height: 1.55; color: rgba(255,255,255,0.78); max-width: 540px; font-weight: 300; }
 .scrollcue { position: absolute; right: clamp(40px, 6vw, 96px); bottom: clamp(40px, 5vw, 72px); color: rgba(255,255,255,0.55); font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.28em; text-transform: uppercase; display: flex; align-items: center; gap: 12px; z-index: 3; }
 .scrollcue .line { width: 1px; height: 52px; background: linear-gradient(180deg, transparent, rgba(255,255,255,0.6), transparent); animation: scrolldrop 2.2s ease-in-out infinite; }
@@ -89,14 +88,12 @@ nav.top.scrolled { background: rgba(13, 11, 8, 0.85); backdrop-filter: blur(14px
 
 .bk-intro { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(40px, 5vw, 80px); align-items: start; margin-bottom: clamp(64px, 8vw, 96px); }
 .bk-intro h2 { font-family: 'Libre Caslon Text', serif; font-weight: 400; font-size: clamp(28px, 3.2vw, 44px); line-height: 1.1; color: var(--ink); margin-bottom: 20px; letter-spacing: -0.01em; }
-.bk-intro h2 em { font-style: italic; color: var(--primary); }
 .bk-intro p { font-size: 16px; line-height: 1.7; color: var(--text); margin-bottom: 14px; font-weight: 300; }
 .bk-right { padding-top: 4px; }
 .bk-fact { display: flex; justify-content: space-between; padding: 18px 0; border-top: 1px solid var(--rule); }
 .bk-fact:last-child { border-bottom: 1px solid var(--rule); }
 .bk-fact .l { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-2); }
 .bk-fact .v { font-family: 'Libre Caslon Text', serif; font-size: 18px; color: var(--ink); font-weight: 500; }
-.bk-fact .v em { font-style: italic; color: var(--primary); font-weight: 400; }
 
 /* MENU SECTION */
 .section-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--text-3); margin-bottom: 32px; display: flex; align-items: center; gap: 16px; }
@@ -104,7 +101,6 @@ nav.top.scrolled { background: rgba(13, 11, 8, 0.85); backdrop-filter: blur(14px
 .menu-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2px; margin-bottom: clamp(64px, 8vw, 96px); }
 .menu-cat { background: var(--paper-2); padding: 32px; }
 .menu-cat h3 { font-family: 'Libre Caslon Text', serif; font-weight: 400; font-size: 22px; color: var(--ink); margin-bottom: 20px; letter-spacing: -0.005em; }
-.menu-cat h3 em { font-style: italic; color: var(--primary); }
 .menu-item { padding: 10px 0; border-bottom: 1px solid var(--rule); display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
 .menu-item:last-child { border-bottom: none; }
 .menu-item .name { font-size: 15px; color: var(--text); font-weight: 300; }
@@ -395,26 +391,6 @@ body.menu-open nav.top { transform: none !important; }
 .foot-legal a[aria-current="true"] { color: rgba(255,255,255,0.82); }
 .foot-legal .sep { opacity: 0.4; }
 
-/* ── Emphasis: the underline ───────────────────────────────────────────────
-   A word marked <em class="u"> gets the house underline: 2px at display
-   sizes, fading to nothing at its right end, drawn left to right once the
-   word scrolls into view — the same line as the intro's "stories"
-   (.intro-strip .em-word). The word keeps the flat accent gold its own
-   rules give it; the line's colour is set with the headings below. Without JavaScript, or with reduced
-   motion, the line is simply there. */
-em.u { display: inline-block; }
-em.u::after {
-  content: ""; display: block;
-  height: max(1px, 0.017em); margin-top: -0.08em;
-  background: linear-gradient(90deg, rgba(255,255,255,0.92), rgba(255,255,255,0));
-  transform-origin: left center; transform: scaleX(1);
-  transition: transform 0.9s var(--ease) 0.15s;
-}
-html.u-armed em.u:not(.is-drawn)::after { transform: scaleX(0); }
-@media (prefers-reduced-motion: reduce) {
-  em.u::after, html.u-armed em.u:not(.is-drawn)::after { transform: scaleX(1); transition: none; }
-}
-
 /* ── Mobile bar (client, 2026-11-17) ─────────────────────────────────────
    Wherever the menu button shows (≤1024px): the wordmark on the left,
    Reserve in the middle, the button in the right corner. The side columns
@@ -430,17 +406,12 @@ html.u-armed em.u:not(.is-drawn)::after { transform: scaleX(0); }
 }
 
 /* ── Headings on dark surfaces (client, 2026-11-17) ───────────────────────
-   A heading on a dark surface (.hg, with the hero's fill and room service's
-   "Choose 4" card) is a softened white, #F0EAD6 at 92% — an alpha on the
-   colour, not opacity, so its one emphasised word (<em class="u">) keeps the
-   flat accent gold its own rules give it, at full strength, on an underline
-   of the same gold. No metal, no glint. The <span class="hg-t"> wrappers left
-   from the metal version are inert. */
+   A heading on a dark surface (.hg, with room service's "Choose 4" card) is a
+   softened white, #F0EAD6 at 92%. Headings are one colour throughout; the gold
+   italic word is kept for the first and last headings of the homepage only
+   (client, 2026-12-14). The <span class="hg-t"> wrappers are inert. */
 .hg, .sp-fill, .dish.combo .dish-name { color: rgba(240,234,214,0.92) !important; }
-em.u::after, .intro-strip h2 .w.em-word::after { background: linear-gradient(90deg, rgba(185,144,78,0.95), rgba(185,144,78,0)); }
 </style>
-<script>/* emphasis underline: hide until drawn, only where it can be drawn */
-if ('IntersectionObserver' in window) document.documentElement.classList.add('u-armed');</script>
 </head>
 <body>
 <a href="#main" class="skip-link">Ugrás a tartalomra</a>
@@ -522,7 +493,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
   <div class="plate-content">
     <div class="plate-id"><span class="n">IV</span><span>·</span><span>Reggeli a Twenty Six-ben</span></div>
     <div class="plate-title-block">
-      <h1 class="hg"><span class="hg-t">Egy asztal,<br><em class="u">szándékkal</em> megterítve.</span></h1>
+      <h1 class="hg"><span class="hg-t">Egy asztal,<br>szándékkal megterítve.</span></h1>
       <p class="plate-deck">Nem büfé. Ön rendel, leül, beszélget — szelíd rituálé minden nap kezdetére.</p>
     </div>
   </div>
@@ -533,7 +504,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
   <div class="body-inner">
     <div class="bk-intro">
       <div>
-        <h2>A <em>Twenty Six</em> épület földszintjén.</h2>
+        <h2>A Twenty Six épület földszintjén.</h2>
         <p>A reggelit a földszinti Twenty Six étteremben szolgáljuk fel — egy teremben, amely a VI. kerület nappalijaként működik. Rövid étlap, frissen elkészítve, amely az évszakokkal együtt változik.</p>
         <p>Nálunk nincs büfé. Ön rendel, leül, beszélget. A tojást olyasvalaki készíti, akinek fontos. A narancslevet a szeme láttára facsarjuk.</p>
         <p>A reggeli à la carte rendelhető — az aktuális árról kérdezze a recepciót. Ha korán indulna, szóljon előző este, és megoldjuk.</p>
@@ -541,7 +512,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
       <div class="bk-right">
         <div class="bk-fact"><span class="l">Nyitvatartás</span><span class="v">07:30 — 11:00</span></div>
         <div class="bk-fact"><span class="l">Helyszín</span><span class="v">Twenty Six, földszint</span></div>
-        <div class="bk-fact"><span class="l">Stílus</span><span class="v"><em>À la carte</em></span></div>
+        <div class="bk-fact"><span class="l">Stílus</span><span class="v">À la carte</span></div>
         <div class="bk-fact"><span class="l">Ár</span><span class="v">Kérdezze a recepciót</span></div>
       </div>
     </div>
@@ -550,21 +521,21 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
 
     <div class="menu-grid">
       <div class="menu-cat">
-        <h3><em>Kezdésnek</em></h3>
+        <h3>Kezdésnek</h3>
         <div class="menu-item"><div class="menu-item-inner"><div class="name">Kovászos kenyér és érlelt vaj</div><div class="desc">Melegen tálalva</div></div></div>
         <div class="menu-item"><div class="menu-item-inner"><div class="name">Idénygyümölcs-tál</div><div class="desc">Ami azon a héten a legjobb</div></div></div>
         <div class="menu-item"><div class="menu-item-inner"><div class="name">Magyar húsválogatás</div><div class="desc">Mangalica, Pick szalámi és füstölt sajt</div></div></div>
         <div class="menu-item"><div class="menu-item-inner"><div class="name">Joghurt és granola</div><div class="desc">Helyi méz, magvak</div></div></div>
       </div>
       <div class="menu-cat">
-        <h3>Tojás és <em>főételek</em></h3>
+        <h3>Tojás és főételek</h3>
         <div class="menu-item"><div class="menu-item-inner"><div class="name">Tojás, ahogy szereti</div><div class="desc">Tükör-, rántotta vagy buggyantott</div></div></div>
         <div class="menu-item"><div class="menu-item-inner"><div class="name">Shakshuka</div><div class="desc">Sült paprika, fűszeres paradicsom</div></div></div>
         <div class="menu-item"><div class="menu-item-inner"><div class="name">Avokádós pirítós</div><div class="desc">Kovászos kenyér, buggyantott tojás, chili</div></div></div>
         <div class="menu-item"><div class="menu-item-inner"><div class="name">Omlett</div><div class="desc">Friss fűszernövénnyel, sajttal vagy sonkával</div></div></div>
       </div>
       <div class="menu-cat">
-        <h3><em>Kávé</em> &amp; drinks</h3>
+        <h3>Kávé &amp; drinks</h3>
         <div class="menu-item"><div class="menu-item-inner"><div class="name">Eszpresszó</div><div class="desc">Single origin, idényjellegű</div></div></div>
         <div class="menu-item"><div class="menu-item-inner"><div class="name">Filteres kávé</div><div class="desc">Batch brew</div></div></div>
         <div class="menu-item"><div class="menu-item-inner"><div class="name">Frissen facsart narancslé</div><div class="desc">Rendelésre facsarva</div></div></div>
@@ -871,21 +842,6 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
     if (e.matches) setOpen(false);
   });
   window.addEventListener('pageshow', function (e) { if (e.persisted) setOpen(false); });
-})();
-</script>
-<script>
-/* Draw each emphasis underline once its word is in view (see em.u). */
-(function () {
-  var words = document.querySelectorAll('em.u');
-  if (!words.length || !('IntersectionObserver' in window)) return;
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      if (!e.isIntersecting) return;
-      e.target.classList.add('is-drawn');
-      io.unobserve(e.target);
-    });
-  }, { rootMargin: '0px 0px -12% 0px', threshold: 0.6 });
-  Array.prototype.forEach.call(words, function (w) { io.observe(w); });
 })();
 </script>
 </body>

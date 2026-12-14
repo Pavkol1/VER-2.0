@@ -79,7 +79,6 @@ nav.top.scrolled { background: rgba(13, 11, 8, 0.85); backdrop-filter: blur(14px
 .plate-id .n { color: var(--accent); }
 .plate-title-block { align-self: end; max-width: 1080px; }
 .plate-title-block h1 { font-family: 'Libre Caslon Text', serif; font-weight: 400; font-size: clamp(52px, 8.5vw, 148px); line-height: 0.96; letter-spacing: -0.018em; color: #fff; margin-bottom: 24px; text-wrap: balance; }
-.plate-title-block em { font-style: italic; color: var(--accent); font-weight: 400; }
 .plate-deck { font-size: 17px; line-height: 1.55; color: rgba(255,255,255,0.78); max-width: 540px; font-weight: 300; }
 .scrollcue { position: absolute; right: clamp(40px, 6vw, 96px); bottom: clamp(40px, 5vw, 72px); color: rgba(255,255,255,0.55); font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.28em; text-transform: uppercase; display: flex; align-items: center; gap: 12px; z-index: 3; }
 .scrollcue .line { width: 1px; height: 52px; background: linear-gradient(180deg, transparent, rgba(255,255,255,0.6), transparent); animation: scrolldrop 2.2s ease-in-out infinite; }
@@ -179,7 +178,6 @@ nav.top.scrolled { background: rgba(13, 11, 8, 0.85); backdrop-filter: blur(14px
 
 .place-cats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: clamp(32px, 4vw, 56px); }
 .place-cat h2 { font-family: 'Libre Caslon Text', serif; font-weight: 400; font-size: 20px; color: #fff; margin-bottom: 20px; letter-spacing: -0.005em; }
-.place-cat h2 em { font-style: italic; color: var(--accent); }
 .place-item { padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
 .place-item:last-child { border-bottom: none; }
 .place-name { font-family: 'Libre Caslon Text', serif; font-size: 16px; color: rgba(255,255,255,0.88); margin-bottom: 2px; }
@@ -469,26 +467,6 @@ body.menu-open nav.top { transform: none !important; }
 .foot-legal a[aria-current="true"] { color: rgba(255,255,255,0.82); }
 .foot-legal .sep { opacity: 0.4; }
 
-/* ── Emphasis: the underline ───────────────────────────────────────────────
-   A word marked <em class="u"> gets the house underline: 2px at display
-   sizes, fading to nothing at its right end, drawn left to right once the
-   word scrolls into view — the same line as the intro's "stories"
-   (.intro-strip .em-word). The word keeps the flat accent gold its own
-   rules give it; the line's colour is set with the headings below. Without JavaScript, or with reduced
-   motion, the line is simply there. */
-em.u { display: inline-block; }
-em.u::after {
-  content: ""; display: block;
-  height: max(1px, 0.017em); margin-top: -0.08em;
-  background: linear-gradient(90deg, rgba(255,255,255,0.92), rgba(255,255,255,0));
-  transform-origin: left center; transform: scaleX(1);
-  transition: transform 0.9s var(--ease) 0.15s;
-}
-html.u-armed em.u:not(.is-drawn)::after { transform: scaleX(0); }
-@media (prefers-reduced-motion: reduce) {
-  em.u::after, html.u-armed em.u:not(.is-drawn)::after { transform: scaleX(1); transition: none; }
-}
-
 /* ── Mobile bar (client, 2026-11-17) ─────────────────────────────────────
    Wherever the menu button shows (≤1024px): the wordmark on the left,
    Reserve in the middle, the button in the right corner. The side columns
@@ -504,17 +482,12 @@ html.u-armed em.u:not(.is-drawn)::after { transform: scaleX(0); }
 }
 
 /* ── Headings on dark surfaces (client, 2026-11-17) ───────────────────────
-   A heading on a dark surface (.hg, with the hero's fill and room service's
-   "Choose 4" card) is a softened white, #F0EAD6 at 92% — an alpha on the
-   colour, not opacity, so its one emphasised word (<em class="u">) keeps the
-   flat accent gold its own rules give it, at full strength, on an underline
-   of the same gold. No metal, no glint. The <span class="hg-t"> wrappers left
-   from the metal version are inert. */
+   A heading on a dark surface (.hg, with room service's "Choose 4" card) is a
+   softened white, #F0EAD6 at 92%. Headings are one colour throughout; the gold
+   italic word is kept for the first and last headings of the homepage only
+   (client, 2026-12-14). The <span class="hg-t"> wrappers are inert. */
 .hg, .sp-fill, .dish.combo .dish-name { color: rgba(240,234,214,0.92) !important; }
-em.u::after, .intro-strip h2 .w.em-word::after { background: linear-gradient(90deg, rgba(185,144,78,0.95), rgba(185,144,78,0)); }
 </style>
-<script>/* emphasis underline: hide until drawn, only where it can be drawn */
-if ('IntersectionObserver' in window) document.documentElement.classList.add('u-armed');</script>
 </head>
 <body>
 <a href="#main" class="skip-link">Ugrás a tartalomra</a>
@@ -596,7 +569,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
   <div class="plate-content">
     <div class="plate-id"><span class="n">V</span><span>·</span><span>VI. kerület, gyalogosan</span></div>
     <div class="plate-title-block">
-      <h1 class="hg"><span class="hg-t">Egy negyed, amiért<br>érdemes <em class="u">sétálni.</em></span></h1>
+      <h1 class="hg"><span class="hg-t">Egy negyed, amiért<br>érdemes sétálni.</span></h1>
       <p class="plate-deck">A Király utca Budapest egyik leginkább bejárható negyedén fut végig. Ezekre a helyekre küldjük a vendégeinket, ha kérdezik — és ide járunk mi magunk is.</p>
     </div>
   </div>
@@ -625,7 +598,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
 
     <div class="place-cats">
       <div class="place-cat">
-        <h2 class="hg"><span class="hg-t">Kávé és <em class="u">pékségek</em></span></h2>
+        <h2 class="hg"><span class="hg-t">Kávé és pékségek</span></h2>
         <div class="place-item"><div class="place-name">Gerbeaud</div><div class="place-note">Történelmi kávéház, Vörösmarty tér · 8 perc</div></div>
         <div class="place-item"><div class="place-name">Onyx Coffee</div><div class="place-note">Specialty pörkölő, V. kerület · 10 perc</div></div>
         <div class="place-item"><div class="place-name">Espresso Embassy</div><div class="place-note">Harmadik hullám, Arany János utca · 12 perc</div></div>
@@ -633,7 +606,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
         <div class="place-item"><div class="place-name">Vian</div><div class="place-note">Liszt Ferenc téri terasz · 8 perc</div></div>
       </div>
       <div class="place-cat">
-        <h2 class="hg"><span class="hg-t">Bárok és <em class="u">esték</em></span></h2>
+        <h2 class="hg"><span class="hg-t">Bárok és esték</span></h2>
         <div class="place-item"><div class="place-name">Szimpla Kert</div><div class="place-note">Az eredeti romkocsma · 4 min</div></div>
         <div class="place-item"><div class="place-name">Gozsdu Udvar</div><div class="place-note">Hét udvar, tele bárokkal · 5 perc</div></div>
         <div class="place-item"><div class="place-name">Mazel Tov</div><div class="place-note">Kertbár, közel-keleti · 4 perc</div></div>
@@ -641,7 +614,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
         <div class="place-item"><div class="place-name">Spíler</div><div class="place-note">A Gozsdu udvar sarkán · 5 perc</div></div>
       </div>
       <div class="place-cat">
-        <h2 class="hg"><span class="hg-t">Kultúra és <em class="u">látnivalók</em></span></h2>
+        <h2 class="hg"><span class="hg-t">Kultúra és látnivalók</span></h2>
         <div class="place-item"><div class="place-name">Operaház</div><div class="place-note">Andrássy út, 2022-ben felújítva · 6 perc</div></div>
         <div class="place-item"><div class="place-name">Rumbach utcai zsinagóga</div><div class="place-note">Zsidónegyed, 1872 · 3 perc</div></div>
         <div class="place-item"><div class="place-name">Dohány utcai zsinagóga</div><div class="place-note">Európa legnagyobbika · 8 perc</div></div>
@@ -1064,21 +1037,6 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
     if (e.matches) setOpen(false);
   });
   window.addEventListener('pageshow', function (e) { if (e.persisted) setOpen(false); });
-})();
-</script>
-<script>
-/* Draw each emphasis underline once its word is in view (see em.u). */
-(function () {
-  var words = document.querySelectorAll('em.u');
-  if (!words.length || !('IntersectionObserver' in window)) return;
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      if (!e.isIntersecting) return;
-      e.target.classList.add('is-drawn');
-      io.unobserve(e.target);
-    });
-  }, { rootMargin: '0px 0px -12% 0px', threshold: 0.6 });
-  Array.prototype.forEach.call(words, function (w) { io.observe(w); });
 })();
 </script>
 </body>

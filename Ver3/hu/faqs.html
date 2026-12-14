@@ -68,7 +68,6 @@ nav.top { position: sticky; top: 0; left: 0; right: 0; z-index: 80; padding: 22p
 .page-header { padding: clamp(64px, 8vw, 96px) clamp(40px, 6vw, 96px) clamp(40px, 5vw, 64px); max-width: 1200px; margin: 0 auto; }
 .page-over { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--text-3); margin-bottom: 16px; }
 .page-header h1 { font-family: 'Libre Caslon Text', serif; font-weight: 400; font-size: clamp(40px, 5vw, 72px); line-height: 1.05; color: var(--ink); letter-spacing: -0.015em; margin-bottom: 16px; }
-.page-header h1 em { font-style: italic; color: var(--primary); }
 .page-header p { font-size: 17px; line-height: 1.55; color: var(--text-2); max-width: 560px; font-weight: 300; }
 
 /* FAQ */
@@ -82,7 +81,6 @@ nav.top { position: sticky; top: 0; left: 0; right: 0; z-index: 80; padding: 22p
 .faq-nav-item.active { color: var(--ink); font-weight: 500; }
 .faq-group { margin-bottom: 56px; }
 .faq-group-title { font-family: 'Libre Caslon Text', serif; font-weight: 400; font-size: clamp(20px, 2.2vw, 28px); color: var(--ink); margin-bottom: 24px; letter-spacing: -0.005em; }
-.faq-group-title em { font-style: italic; color: var(--primary); }
 
 .faq-item { border-top: 1px solid var(--rule); }
 .faq-item:last-child { border-bottom: 1px solid var(--rule); }
@@ -103,7 +101,6 @@ nav.top { position: sticky; top: 0; left: 0; right: 0; z-index: 80; padding: 22p
 .faq-cta { background: var(--ink-2); padding: clamp(48px, 6vw, 80px) clamp(40px, 6vw, 96px); text-align: center; }
 .faq-cta-inner { max-width: 640px; margin: 0 auto; }
 .faq-cta h2 { font-family: 'Libre Caslon Text', serif; font-weight: 400; font-size: clamp(28px, 3.2vw, 44px); color: #fff; margin-bottom: 12px; letter-spacing: -0.01em; }
-.faq-cta h2 em { font-style: italic; color: var(--accent); }
 .faq-cta p { font-size: 16px; color: rgba(255,255,255,0.65); font-weight: 300; margin-bottom: 28px; }
 .faq-cta a { display: inline-flex; align-items: center; gap: 10px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink); background: var(--accent); padding: 14px 28px; transition: background 0.3s var(--ease); }
 .faq-cta a:hover { background: #fff; }
@@ -406,26 +403,6 @@ body.menu-open nav.top { transform: none !important; }
 .foot-legal a[aria-current="true"] { color: rgba(255,255,255,0.82); }
 .foot-legal .sep { opacity: 0.4; }
 
-/* ── Emphasis: the underline ───────────────────────────────────────────────
-   A word marked <em class="u"> gets the house underline: 2px at display
-   sizes, fading to nothing at its right end, drawn left to right once the
-   word scrolls into view — the same line as the intro's "stories"
-   (.intro-strip .em-word). The word keeps the flat accent gold its own
-   rules give it; the line's colour is set with the headings below. Without JavaScript, or with reduced
-   motion, the line is simply there. */
-em.u { display: inline-block; }
-em.u::after {
-  content: ""; display: block;
-  height: max(1px, 0.017em); margin-top: -0.08em;
-  background: linear-gradient(90deg, rgba(255,255,255,0.92), rgba(255,255,255,0));
-  transform-origin: left center; transform: scaleX(1);
-  transition: transform 0.9s var(--ease) 0.15s;
-}
-html.u-armed em.u:not(.is-drawn)::after { transform: scaleX(0); }
-@media (prefers-reduced-motion: reduce) {
-  em.u::after, html.u-armed em.u:not(.is-drawn)::after { transform: scaleX(1); transition: none; }
-}
-
 /* ── Mobile bar (client, 2026-11-17) ─────────────────────────────────────
    Wherever the menu button shows (≤1024px): the wordmark on the left,
    Reserve in the middle, the button in the right corner. The side columns
@@ -441,17 +418,12 @@ html.u-armed em.u:not(.is-drawn)::after { transform: scaleX(0); }
 }
 
 /* ── Headings on dark surfaces (client, 2026-11-17) ───────────────────────
-   A heading on a dark surface (.hg, with the hero's fill and room service's
-   "Choose 4" card) is a softened white, #F0EAD6 at 92% — an alpha on the
-   colour, not opacity, so its one emphasised word (<em class="u">) keeps the
-   flat accent gold its own rules give it, at full strength, on an underline
-   of the same gold. No metal, no glint. The <span class="hg-t"> wrappers left
-   from the metal version are inert. */
+   A heading on a dark surface (.hg, with room service's "Choose 4" card) is a
+   softened white, #F0EAD6 at 92%. Headings are one colour throughout; the gold
+   italic word is kept for the first and last headings of the homepage only
+   (client, 2026-12-14). The <span class="hg-t"> wrappers are inert. */
 .hg, .sp-fill, .dish.combo .dish-name { color: rgba(240,234,214,0.92) !important; }
-em.u::after, .intro-strip h2 .w.em-word::after { background: linear-gradient(90deg, rgba(185,144,78,0.95), rgba(185,144,78,0)); }
 </style>
-<script>/* emphasis underline: hide until drawn, only where it can be drawn */
-if ('IntersectionObserver' in window) document.documentElement.classList.add('u-armed');</script>
 </head>
 <body>
 <a href="#main" class="skip-link">Ugrás a tartalomra</a>
@@ -529,7 +501,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
 
 <div class="page-header">
   <div class="page-over">GYIK · Gyakori kérdések</div>
-  <h1>Kérdések, <em>megválaszolva.</em></h1>
+  <h1>Kérdések, megválaszolva.</h1>
   <p>Minden, amit a vendégek érkezés előtt tudni szoktak akarni. Ha az Ön kérdése nincs köztük, írjon nekünk — gyorsak vagyunk.</p>
 </div>
 
@@ -545,7 +517,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
 
     <div class="faq-content">
       <div class="faq-group" id="arrival">
-        <h2 class="faq-group-title">Érkezés és <em>tartózkodás</em></h2>
+        <h2 class="faq-group-title">Érkezés és tartózkodás</h2>
         <div class="faq-item open">
           <button type="button" class="faq-q" aria-expanded="true" aria-controls="faq-a-1"><span class="faq-q-text">Mikor van a be- és kijelentkezés?</span><span class="faq-icon" aria-hidden="true">+</span></button>
           <div class="faq-a" id="faq-a-1"><p>A bejelentkezés 15:00-tól lehetséges, a kijelentkezés 11:00-ig. Ha korábban érkezne, vagy későbbi kijelentkezésre lenne szüksége, jelezze foglaláskor — megtesszük, amit tudunk, a szabad kapacitás függvényében.</p></div>
@@ -565,7 +537,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
       </div>
 
       <div class="faq-group" id="rooms">
-        <h2 class="faq-group-title">A <em>szobák</em></h2>
+        <h2 class="faq-group-title">A szobák</h2>
         <div class="faq-item">
           <button type="button" class="faq-q" aria-expanded="false" aria-controls="faq-a-5"><span class="faq-q-text">Hány szoba van a szállodában?</span><span class="faq-icon" aria-hidden="true">+</span></button>
           <div class="faq-a" id="faq-a-5"><p>Hat karakter — a Presidential Suite-tól (165–180 m², három szint) a Superior szobáig (17 m², szándékosan meghitt) —, összesen 44 szobában. Részletek a <a href="rooms.html">Szobák oldalon</a> .</p></div>
@@ -585,7 +557,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
       </div>
 
       <div class="faq-group" id="food">
-        <h2 class="faq-group-title">Étel és <em>ital</em></h2>
+        <h2 class="faq-group-title">Étel és ital</h2>
         <div class="faq-item">
           <button type="button" class="faq-q" aria-expanded="false" aria-controls="faq-a-9"><span class="faq-q-text">Mikor van reggeli?</span><span class="faq-icon" aria-hidden="true">+</span></button>
           <div class="faq-a" id="faq-a-9"><p>07:30-tól 11:00-ig, hétfőtől vasárnapig, a földszinti Twenty Six étteremben. Ha korai járata van, vagy 07:30 előtt szüksége lenne valamire, szóljon előző este.</p></div>
@@ -605,7 +577,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
       </div>
 
       <div class="faq-group" id="access">
-        <h2 class="faq-group-title">Megközelítés és <em>elhelyezkedés</em></h2>
+        <h2 class="faq-group-title">Megközelítés és elhelyezkedés</h2>
         <div class="faq-item">
           <button type="button" class="faq-q" aria-expanded="false" aria-controls="faq-a-13"><span class="faq-q-text">Hogyan jutok el a repülőtérről a szállodába?</span><span class="faq-icon" aria-hidden="true">+</span></button>
           <div class="faq-a" id="faq-a-13"><p>A Budapest Liszt Ferenc repülőtér taxival nagyjából 35 perc, jellemzően 30–35 €. A 100E reptéri gyorsjárat a Deák Ferenc térre megy, onnan rövid séta. Transzferpartnerünkkel autót is tudunk foglalni Önnek — csak jelezze.</p></div>
@@ -621,7 +593,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
       </div>
 
       <div class="faq-group" id="booking">
-        <h2 class="faq-group-title">Foglalás és <em>feltételek</em></h2>
+        <h2 class="faq-group-title">Foglalás és feltételek</h2>
         <div class="faq-item">
           <button type="button" class="faq-q" aria-expanded="false" aria-controls="faq-a-16"><span class="faq-q-text">Mi a lemondási feltétel?</span><span class="faq-icon" aria-hidden="true">+</span></button>
           <div class="faq-a" id="faq-a-16"><p>Ingyenes lemondás a bejelentkezés előtt 5 nappal. Az 5 napon belüli lemondás és a meg nem jelenés esetén a teljes tartózkodás díja fizetendő.</p></div>
@@ -645,7 +617,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
 
 <div class="faq-cta">
   <div class="faq-cta-inner">
-    <h2 class="hg"><span class="hg-t">Maradt még <em class="u">kérdése?</em></span></h2>
+    <h2 class="hg"><span class="hg-t">Maradt még kérdése?</span></h2>
     <p>Írjon vagy hívjon minket. Kis csapat vagyunk, és mindent elolvasunk — általában néhány órán belül.</p>
     <a href="contact.html">Kapcsolatfelvétel →</a>
   </div>
@@ -954,21 +926,6 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
     if (e.matches) setOpen(false);
   });
   window.addEventListener('pageshow', function (e) { if (e.persisted) setOpen(false); });
-})();
-</script>
-<script>
-/* Draw each emphasis underline once its word is in view (see em.u). */
-(function () {
-  var words = document.querySelectorAll('em.u');
-  if (!words.length || !('IntersectionObserver' in window)) return;
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      if (!e.isIntersecting) return;
-      e.target.classList.add('is-drawn');
-      io.unobserve(e.target);
-    });
-  }, { rootMargin: '0px 0px -12% 0px', threshold: 0.6 });
-  Array.prototype.forEach.call(words, function (w) { io.observe(w); });
 })();
 </script>
 </body>

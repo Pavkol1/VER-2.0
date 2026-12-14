@@ -78,14 +78,12 @@ nav.top.scrolled { background: rgba(13, 11, 8, 0.85); backdrop-filter: blur(14px
 .plate-id .n { color: var(--accent); }
 .plate-title-block { align-self: end; max-width: 1080px; }
 .plate-title-block h1 { font-family: 'Libre Caslon Text', serif; font-weight: 400; font-size: clamp(44px, 6.4vw, 96px); line-height: 0.98; letter-spacing: -0.018em; color: #fff; margin-bottom: 20px; text-wrap: balance; }
-.plate-title-block em { font-style: italic; color: var(--accent); font-weight: 400; }
 .plate-deck { font-size: 17px; line-height: 1.55; color: rgba(255,255,255,0.78); max-width: 540px; font-weight: 300; }
 
 /* CONTACT LAYOUT */
 .contact-body { background: var(--paper); padding: clamp(80px, 10vw, 140px) clamp(40px, 6vw, 96px); }
 .contact-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1.4fr; gap: clamp(48px, 6vw, 96px); }
 .contact-info h2 { font-family: 'Libre Caslon Text', serif; font-weight: 400; font-size: clamp(28px, 3.2vw, 44px); line-height: 1.1; color: var(--ink); margin-bottom: 24px; letter-spacing: -0.01em; }
-.contact-info h2 em { font-style: italic; color: var(--primary); }
 .contact-info p { font-size: 16px; line-height: 1.7; color: var(--text-2); font-weight: 300; margin-bottom: 32px; }
 .contact-details { margin-bottom: 32px; }
 .detail-row { display: flex; flex-direction: column; padding: 16px 0; border-top: 1px solid var(--rule); }
@@ -106,7 +104,6 @@ nav.top.scrolled { background: rgba(13, 11, 8, 0.85); backdrop-filter: blur(14px
 /* CONTACT FORM */
 .contact-form-wrap { padding-top: 8px; }
 .contact-form-wrap h2 { font-family: 'Libre Caslon Text', serif; font-weight: 400; font-size: clamp(24px, 2.8vw, 36px); line-height: 1.1; color: var(--ink); margin-bottom: 8px; letter-spacing: -0.01em; }
-.contact-form-wrap h2 em { font-style: italic; color: var(--primary); }
 .contact-form-wrap .sub { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-3); margin-bottom: 32px; }
 .cform { display: flex; flex-direction: column; gap: 0; }
 .cform-field { display: flex; flex-direction: column; border-bottom: 1px solid var(--rule); padding: 16px 0; }
@@ -402,26 +399,6 @@ body.menu-open nav.top { transform: none !important; }
 .foot-legal a[aria-current="true"] { color: rgba(255,255,255,0.82); }
 .foot-legal .sep { opacity: 0.4; }
 
-/* ── Emphasis: the underline ───────────────────────────────────────────────
-   A word marked <em class="u"> gets the house underline: 2px at display
-   sizes, fading to nothing at its right end, drawn left to right once the
-   word scrolls into view — the same line as the intro's "stories"
-   (.intro-strip .em-word). The word keeps the flat accent gold its own
-   rules give it; the line's colour is set with the headings below. Without JavaScript, or with reduced
-   motion, the line is simply there. */
-em.u { display: inline-block; }
-em.u::after {
-  content: ""; display: block;
-  height: max(1px, 0.017em); margin-top: -0.08em;
-  background: linear-gradient(90deg, rgba(255,255,255,0.92), rgba(255,255,255,0));
-  transform-origin: left center; transform: scaleX(1);
-  transition: transform 0.9s var(--ease) 0.15s;
-}
-html.u-armed em.u:not(.is-drawn)::after { transform: scaleX(0); }
-@media (prefers-reduced-motion: reduce) {
-  em.u::after, html.u-armed em.u:not(.is-drawn)::after { transform: scaleX(1); transition: none; }
-}
-
 /* ── Mobile bar (client, 2026-11-17) ─────────────────────────────────────
    Wherever the menu button shows (≤1024px): the wordmark on the left,
    Reserve in the middle, the button in the right corner. The side columns
@@ -437,17 +414,12 @@ html.u-armed em.u:not(.is-drawn)::after { transform: scaleX(0); }
 }
 
 /* ── Headings on dark surfaces (client, 2026-11-17) ───────────────────────
-   A heading on a dark surface (.hg, with the hero's fill and room service's
-   "Choose 4" card) is a softened white, #F0EAD6 at 92% — an alpha on the
-   colour, not opacity, so its one emphasised word (<em class="u">) keeps the
-   flat accent gold its own rules give it, at full strength, on an underline
-   of the same gold. No metal, no glint. The <span class="hg-t"> wrappers left
-   from the metal version are inert. */
+   A heading on a dark surface (.hg, with room service's "Choose 4" card) is a
+   softened white, #F0EAD6 at 92%. Headings are one colour throughout; the gold
+   italic word is kept for the first and last headings of the homepage only
+   (client, 2026-12-14). The <span class="hg-t"> wrappers are inert. */
 .hg, .sp-fill, .dish.combo .dish-name { color: rgba(240,234,214,0.92) !important; }
-em.u::after, .intro-strip h2 .w.em-word::after { background: linear-gradient(90deg, rgba(185,144,78,0.95), rgba(185,144,78,0)); }
 </style>
-<script>/* emphasis underline: hide until drawn, only where it can be drawn */
-if ('IntersectionObserver' in window) document.documentElement.classList.add('u-armed');</script>
 </head>
 <body>
 <a href="#main" class="skip-link">Skip to content</a>
@@ -529,7 +501,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
   <div class="plate-content">
     <div class="plate-id"><span class="n">VI</span><span>·</span><span>Find us · Király utca 26</span></div>
     <div class="plate-title-block">
-      <h1 class="hg"><span class="hg-t">Say <em class="u">hello.</em></span></h1>
+      <h1 class="hg"><span class="hg-t">Say hello.</span></h1>
       <p class="plate-deck">A small team, and one that reads every message. Whether you're asking about a stay, a press inquiry, or a question only we can answer — we'll be back to you the same day.</p>
     </div>
   </div>
@@ -538,7 +510,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
 <section class="contact-body">
   <div class="contact-inner">
     <div class="contact-info">
-      <h2>The house, in <em>detail.</em></h2>
+      <h2>The house, in detail.</h2>
       <p>Stories Hotel Budapest is housed in the Twenty Six building on Király utca, in the Jewish Quarter — a ten-minute walk from Vörösmarty tér. We'll send directions when you book.</p>
       <div class="contact-details">
         <div class="detail-row">
@@ -582,7 +554,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
     </div>
 
     <div class="contact-form-wrap">
-      <h2>Send us a <em>note.</em></h2>
+      <h2>Send us a note.</h2>
       <div class="sub">Reservations · Press · General enquiries</div>
       <form class="cform" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field">
         <input type="hidden" name="form-name" value="contact">
@@ -952,21 +924,6 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
     });
   });
 }());
-</script>
-<script>
-/* Draw each emphasis underline once its word is in view (see em.u). */
-(function () {
-  var words = document.querySelectorAll('em.u');
-  if (!words.length || !('IntersectionObserver' in window)) return;
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      if (!e.isIntersecting) return;
-      e.target.classList.add('is-drawn');
-      io.unobserve(e.target);
-    });
-  }, { rootMargin: '0px 0px -12% 0px', threshold: 0.6 });
-  Array.prototype.forEach.call(words, function (w) { io.observe(w); });
-})();
 </script>
 </body>
 </html>

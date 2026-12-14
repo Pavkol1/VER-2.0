@@ -580,7 +580,6 @@ body:not(.page-home) { --logo-init-p: 1; }
   font-size: 17px;
   color: var(--paper);
 }
-.intro-meta .v em { font-style: italic; color: var(--accent); }
 .intro-strip .overline {
   font-family: 'JetBrains Mono', monospace;
   font-size: 11px;
@@ -713,7 +712,6 @@ body:not(.page-home) { --logo-init-p: 1; }
   margin-bottom: 24px;
   text-wrap: balance;
 }
-.plate-title-block em { font-style: italic; color: var(--accent); font-weight: 400; }
 .plate-deck {
   font-size: 17px;
   line-height: 1.55;
@@ -787,7 +785,6 @@ body:not(.page-home) { --logo-init-p: 1; }
   color: var(--ink);
   letter-spacing: -0.01em;
 }
-.rooms-head h3 em { font-style: italic; color: var(--primary); }
 .rooms-head p { color: var(--text-2); max-width: 500px; font-weight: 300; font-size: 16px; line-height: 1.65; }
 .rooms-head .overline {
   font-family: 'JetBrains Mono', monospace;
@@ -850,7 +847,6 @@ body:not(.page-home) { --logo-init-p: 1; }
   line-height: 1.1;
   margin-bottom: 6px;
 }
-.room-card h4 em { font-style: italic; color: var(--accent); font-weight: 400; }
 .room-card .rc-meta { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.12em; color: rgba(255,255,255,0.75); }
 .room-card.soon {
   display: flex;
@@ -1477,7 +1473,6 @@ body:not(.page-home) { --logo-init-p: 1; }
 .pcard .inner { position: absolute; z-index: 2; left: clamp(20px, 2vw, 32px); right: clamp(20px, 2vw, 32px); bottom: clamp(20px, 2vw, 32px); color: #fff; }
 .pcard .tag { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
 .pcard h3 { font-family: 'Libre Caslon Text', serif; font-weight: 400; font-size: clamp(26px, 3vw, 42px); line-height: 1.05; letter-spacing: -0.01em; margin-bottom: 10px; }
-.pcard h3 em { font-style: italic; color: var(--accent); }
 .pcard p { font-size: 14px; color: rgba(255,255,255,0.75); max-width: 440px; font-weight: 300; line-height: 1.55; }
 .pcard .more {
   display: inline-flex;
@@ -1709,7 +1704,6 @@ body.bk-static .dn-detail .neigh-map { height: min(70vh, 460px); }
   letter-spacing: -0.03em;
   max-width: 820px;
 }
-.bk-hero-copy h2 em { font-style: italic; color: var(--accent); }
 .bk-hero-copy p {
   margin-top: 24px;
   max-width: 520px;
@@ -1725,14 +1719,12 @@ body.bk-static .dn-detail .neigh-map { height: min(70vh, 460px); }
 }
 .bk-grid { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: clamp(40px, 6vw, 96px); align-items: end; max-width: 1180px; }
 .bk-grid h3 { font-family: 'Libre Caslon Text', serif; font-weight: 400; font-size: clamp(30px, 4.2vw, 60px); line-height: 1.05; color: #fff; margin-bottom: 22px; letter-spacing: -0.014em; }
-.bk-grid h3 em { font-style: italic; color: var(--accent); }
 .bk-grid p { font-size: 16px; line-height: 1.7; color: rgba(237,231,218,0.78); margin-bottom: 14px; font-weight: 300; max-width: 48ch; }
 .bk-right { padding-top: 4px; }
 .bk-fact { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding: 16px 0; border-top: 1px solid rgba(237,231,218,0.16); }
 .bk-fact:last-child { border-bottom: 1px solid rgba(237,231,218,0.16); }
 .bk-fact .l { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(237,231,218,0.5); }
 .bk-fact .v { font-family: 'Libre Caslon Text', serif; font-size: 18px; color: #fff; font-weight: 500; }
-.bk-fact .v em { font-style: italic; color: var(--accent); font-weight: 400; }
 .bk-cta {
   display: inline-flex;
   align-items: center;
@@ -1855,7 +1847,6 @@ body.bk-static .dn-detail .neigh-map { height: min(70vh, 460px); }
   color: var(--ink);
   text-wrap: balance;
 }
-.trust-head h2 em { font-style: italic; color: var(--primary); }
 .trust-head p {
   font-size: 16px;
   line-height: 1.6;
@@ -1894,7 +1885,6 @@ body.bk-static .dn-detail .neigh-map { height: min(70vh, 460px); }
   color: var(--ink);
   letter-spacing: -0.005em;
 }
-.trust-card h3 em { font-style: italic; color: var(--primary); font-weight: 400; }
 .trust-card p {
   font-size: 14px;
   line-height: 1.55;
@@ -2243,6 +2233,8 @@ body.menu-open nav.top { transform: none !important; }
 .foot-legal .sep { opacity: 0.4; }
 
 /* ── Emphasis: the underline ───────────────────────────────────────────────
+   Only the Reserve heading uses it (client, 2026-12-14): the gold word opens
+   the page in the intro and closes it there; every other heading is plain.
    A word marked <em class="u"> gets the house underline: 2px at display
    sizes, fading to nothing at its right end, drawn left to right once the
    word scrolls into view — the same line as the intro's "stories"
@@ -2296,12 +2288,10 @@ html.u-armed em.u:not(.is-drawn)::after { transform: scaleX(0); }
 }
 
 /* ── Headings on dark surfaces (client, 2026-11-17) ───────────────────────
-   A heading on a dark surface (.hg, with the hero's fill and room service's
-   "Choose 4" card) is a softened white, #F0EAD6 at 92% — an alpha on the
-   colour, not opacity, so its one emphasised word (<em class="u">) keeps the
-   flat accent gold its own rules give it, at full strength, on an underline
-   of the same gold. No metal, no glint. The <span class="hg-t"> wrappers left
-   from the metal version are inert. */
+   A heading on a dark surface (.hg, with room service's "Choose 4" card) is a
+   softened white, #F0EAD6 at 92%. Headings are one colour throughout; the gold
+   italic word is kept for the first and last headings of the homepage only
+   (client, 2026-12-14). The <span class="hg-t"> wrappers are inert. */
 .hg, .sp-fill, .dish.combo .dish-name { color: rgba(240,234,214,0.92) !important; }
 em.u::after, .intro-strip h2 .w.em-word::after { background: linear-gradient(90deg, rgba(185,144,78,0.95), rgba(185,144,78,0)); }
 .intro-strip h2 .w.em-word { color: var(--accent); font-style: italic; }
@@ -2309,12 +2299,11 @@ em.u::after, .intro-strip h2 .w.em-word::after { background: linear-gradient(90d
 /* ── Why book direct in a soft blue (client, 2026-12-11: "a pleasant blue, easy
    on the eyes") ── a muted powder blue from the carousel's slate family; every
    text colour is drawn from the same hue (navy ink 10.4:1, secondary 5.9:1, the
-   emphasised word and labels 7.3:1), the card rules a darker step of it, the
+   card labels 7.3:1), the card rules a darker step of it, the
    overline's gold dash kept. */
 .trust-grid { --tg-bg: #BDCFDD; --tg-hover: #C9D8E4; --tg-ink: #13202B; --tg-text: #34485A; --tg-em: #1E3A58; --tg-rule: #A3B7C7; background: var(--tg-bg); }
 .trust-head .overline { color: var(--tg-text); }
 .trust-head h2 { color: var(--tg-ink); }
-.trust-head h2 em, .trust-card h3 em { color: var(--tg-em); }
 .trust-head p, .trust-card p { color: var(--tg-text); }
 .trust-cards { background: var(--tg-rule); border-color: var(--tg-rule); }
 .trust-card { background: var(--tg-bg); }
@@ -2496,7 +2485,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
     </div>
   </div>
   <div class="intro-meta">
-    <div><span class="l"><span class="rw">Forma</span></span><span class="v"><span class="rw">Butik</span> <span class="rw">&middot;</span> <span class="rw"><em class="u">44</em></span> <span class="rw">szoba</span></span></div>
+    <div><span class="l"><span class="rw">Forma</span></span><span class="v"><span class="rw">Butik</span> <span class="rw">&middot;</span> <span class="rw">44</span> <span class="rw">szoba</span></span></div>
     <div><span class="l"><span class="rw">Cím</span></span><span class="v"><span class="rw">Király</span> <span class="rw">utca</span> <span class="rw">26</span></span></div>
     <div><span class="l"><span class="rw">Nyitás</span></span><span class="v"><span class="rw">MMXIX</span></span></div>
     <div><span class="l"><span class="rw">Foglalás</span></span><span class="v"><span class="rw">+36</span> <span class="rw">1</span> <span class="rw">808</span> <span class="rw">0980</span></span></div>
@@ -2620,7 +2609,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
   <div class="plate-content">
     <div class="plate-id"><span class="n">III</span><span>·</span><span>A ház rituáléi</span></div>
     <div class="plate-title-block">
-      <h2 class="hg"><span class="hg-t">Apró <em class="u">luxusok.</em></span></h2>
+      <h2 class="hg"><span class="hg-t">Apró luxusok.</span></h2>
       <p class="plate-deck">Az apró dolgok, amelyektől egy ittlét különleges lesz. Egy bár a földszinten, egy edzőterem és egy íróasztal néhány percre — mindegyiknek megvan a maga ritmusa.</p>
     </div>
   </div>
@@ -2634,7 +2623,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
         <picture><source type="image/webp" sizes="(max-width: 880px) 100vw, 55vw" srcset="../assets/photos/restaurant/restaurant-01-800.webp 800w, ../assets/photos/restaurant/restaurant-01-1200.webp 1200w, ../assets/photos/restaurant/restaurant-01.webp 1600w"><img decoding="async" loading="lazy" src="../assets/photos/restaurant/restaurant-01.jpg" alt="Bár és lounge"></picture>
         <div class="inner">
           <div class="tag">III · 01 — Társasági</div>
-          <h3 class="hg"><span class="hg-t">Bár és <em class="u">lounge</em></span></h3>
+          <h3 class="hg"><span class="hg-t">Bár és lounge</span></h3>
           <p>Magyar vermutok, tokaji natúrborok, ráérősen kevert klasszikusok. Egy tér, amely öt óra után minden este kicsordul a Twenty Six udvarára.</p>
           <a href="pleasures.html#bar" class="more">A bár fejezete →</a>
         </div>
@@ -2643,7 +2632,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
         <picture><source type="image/webp" sizes="(max-width: 880px) 100vw, 55vw" srcset="../assets/photos/GYM/GoActive-5-19-800.webp 800w, ../assets/photos/GYM/GoActive-5-19-1200.webp 1200w, ../assets/photos/GYM/GoActive-5-19.webp 1600w"><img decoding="async" loading="lazy" src="../assets/photos/GYM/GoActive-5-19.jpg" alt="Edzőterem"></picture>
         <div class="inner">
           <div class="tag">III · 02 — Test</div>
-          <h3 class="hg"><span class="hg-t">Edzőterem, <em class="u">GoActive</em></span></h3>
+          <h3 class="hg"><span class="hg-t">Edzőterem, GoActive</span></h3>
           <p>A GoActive öt percre van — Technogym gépek és szauna. A recepció megszervezi a belépést.</p>
           <a href="pleasures.html#gym" class="more">Órarend →</a>
         </div>
@@ -2652,7 +2641,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
         <picture><source type="image/webp" sizes="(max-width: 880px) 100vw, 55vw" srcset="../assets/photos/Coworking/coworking26-800.webp 800w, ../assets/photos/Coworking/coworking26-1200.webp 1200w, ../assets/photos/Coworking/coworking26.webp 1600w"><img decoding="async" loading="lazy" src="../assets/photos/Coworking/coworking26.jpg" alt="Create 26"></picture>
         <div class="inner">
           <div class="tag">III · 03 — Munka</div>
-          <h3 class="hg"><span class="hg-t">Create 26 <em class="u">coworking</em></span></h3>
+          <h3 class="hg"><span class="hg-t">Create 26 coworking</span></h3>
           <p>Csendes szint saját íróasztalokkal és tárgyalókkal a Twenty Six épületben. Szóljon a recepción, és intézünk egy asztalt.</p>
           <a href="pleasures.html#coworking" class="more">Asztalt kérek →</a>
         </div>
@@ -2683,14 +2672,14 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
 
     <div class="bk-hero-copy">
       <div class="plate-id"><span class="n">IV</span><span>·</span><span>Reggeli a Twenty Six-ben</span></div>
-      <h2 class="hg"><span class="hg-t">Egy asztal,<br><em class="u">szándékkal</em> megterítve.</span></h2>
+      <h2 class="hg"><span class="hg-t">Egy asztal,<br>szándékkal megterítve.</span></h2>
       <p>Nem büfé. Ön rendel, leül, beszélget — szelíd rituálé minden nap kezdetére.</p>
     </div>
 
     <div class="bk-coffee-content">
       <div class="bk-grid">
         <div>
-          <h3 class="hg"><span class="hg-t">A <em class="u">Twenty Six</em> épület földszintjén.</span></h3>
+          <h3 class="hg"><span class="hg-t">A Twenty Six épület földszintjén.</span></h3>
           <p>A reggelit a földszinti Twenty Six étteremben szolgáljuk fel — egy teremben, amely a VI. kerület nappalijaként működik. Rövid étlap, frissen elkészítve, amely az évszakokkal együtt változik.</p>
           <p>Nálunk nincs büfé. Ön rendel, leül, beszélget. A tojást olyasvalaki készíti, akinek fontos.</p>
           <a href="breakfast.html" class="bk-cta">A teljes étlap →</a>
@@ -2698,7 +2687,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
         <div class="bk-right">
           <div class="bk-fact"><span class="l">Nyitvatartás</span><span class="v">07:30 — 11:00</span></div>
           <div class="bk-fact"><span class="l">Helyszín</span><span class="v">Twenty Six, földszint</span></div>
-          <div class="bk-fact"><span class="l">Stílus</span><span class="v"><em class="u">À la carte</em></span></div>
+          <div class="bk-fact"><span class="l">Stílus</span><span class="v">À la carte</span></div>
           <div class="bk-fact"><span class="l">Ár</span><span class="v">Kérdezze a recepciót</span></div>
           <div class="bk-fact"><span class="l">Felszolgálás</span><span class="v">Az asztalnál rendelve</span></div>
         </div>
@@ -2726,7 +2715,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
     <div class="dn-content" id="neigh">
       <div class="plate-id"><span class="n">V</span><span>·</span><span>VI. kerület, gyalogosan</span></div>
       <div class="plate-title-block">
-        <h2 class="hg"><span class="hg-t">Egy negyed, amiért<br>érdemes <em class="u">sétálni.</em></span></h2>
+        <h2 class="hg"><span class="hg-t">Egy negyed, amiért<br>érdemes sétálni.</span></h2>
         <p class="plate-deck">A Király utca Budapest egyik leginkább bejárható negyedén fut végig. Hét rövid séta a kaputól — azok a helyek, ahová a vendégeinket küldjük.</p>
       </div>
     </div>
@@ -2738,7 +2727,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
     <div class="trust-head">
       <div>
         <div class="overline"><span>VI</span><span>&middot;</span><span>Miért közvetlenül</span></div>
-        <h2>A <em>csendes</em><br>előnyök.</h2>
+        <h2>A csendes<br>előnyök.</h2>
       </div>
       <p>Hat apró megnyugvás a foglalás előtt. A közvetlen foglalás a legjobb árat, a legnagyobb rugalmasságot és egy valódi embert jelent a vonal másik végén.</p>
     </div>
@@ -2746,40 +2735,40 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
     <div class="trust-cards">
       <article class="trust-card">
         <span class="tc-label">Legjobb ár</span>
-        <h3>Közvetlen foglalás, <em>közvetlen megtakarítás.</em></h3>
+        <h3>Közvetlen foglalás, közvetlen megtakarítás.</h3>
         <p>A legjobb árunk ezen az oldalon él. A közvetlen foglalás a legolcsóbb módja annak, hogy nálunk szálljon meg, és egyenesen azokhoz köti Önt, akik a házat viszik.</p>
         <span class="tc-note">A legjobb árunk itt van</span>
       </article>
 
       <article class="trust-card">
         <span class="tc-label">Lemondás</span>
-        <h3>Ingyenes lemondás a bejelentkezés előtt <em>5 nappal.</em></h3>
+        <h3>Ingyenes lemondás a bejelentkezés előtt 5 nappal.</h3>
       </article>
 
       <article class="trust-card">
         <span class="tc-label">Transzfer</span>
-        <h3>Reptéri transzfer <em>kérésre.</em></h3>
+        <h3>Reptéri transzfer kérésre.</h3>
         <p>Magánautó a Liszt Ferenc repülőtértől a Twenty Six kapujáig, transzferpartnerünkön keresztül. Foglaláskor egyeztetve, a szobaártól külön számolva.</p>
         <a class="tc-note" href="https://new.transfersforhotels.com/h/budapest/stories-boutique-hotel" target="_blank" rel="noopener">Transzfer foglalása &#8599;</a>
       </article>
 
       <article class="trust-card">
         <span class="tc-label">Időzítés</span>
-        <h3>Bejelentkezés 15:00 &middot; <em>kijelentkezés 11:00.</em></h3>
+        <h3>Bejelentkezés 15:00 &middot; kijelentkezés 11:00.</h3>
         <p>Korai érkezés vagy késői távozás általában megoldható, ha a szoba szabad &mdash; kérdezze a recepciót aznap.</p>
         <span class="tc-note">Kérésre rugalmasan</span>
       </article>
 
       <article class="trust-card">
         <span class="tc-label">Közvetlen vonal</span>
-        <h3>Embert ér el, <em>nem chatbotot.</em></h3>
+        <h3>Embert ér el, nem chatbotot.</h3>
         <p>WhatsApp, e-mail vagy telefon &mdash; ugyanaz a kis csapat válaszol, még aznap. Nincs call center, nincs ügyintézői lánc. WhatsApp: +36 20 318 0027.</p>
         <span class="tc-note">+36 1 808 0980</span>
       </article>
 
       <article class="trust-card">
         <span class="tc-label">Az épület</span>
-        <h3>Edzőterem és íróasztal, <em>megszervezzük.</em></h3>
+        <h3>Edzőterem és íróasztal, megszervezzük.</h3>
         <p>A GoActive edzőterem öt percre van, a Create 26 pedig csendes irodaszintet tart fenn a Twenty Six épületben. Mindkettőt szomszédaink üzemeltetik — a belépést a recepció intézi.</p>
         <span class="tc-note">Kérdezze a recepciót</span>
       </article>
