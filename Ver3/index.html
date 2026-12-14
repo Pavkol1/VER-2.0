@@ -199,66 +199,89 @@ body.in-cinema .cr-fill { background: var(--room-ink); }
 body.in-cinema .cr-label, body.in-cinema .cr-hint { color: var(--room-ink); }
 
 
-/* PHOTO HERO (client, 2026-11-18: the owners found the site too dark). The
-   photograph runs in its own full colour — no spotlight, no dimming, no
-   gradient over it. The copy stays readable by where it sits, not by darkening
-   the picture: on wide screens in the naturally dark teal wall at the left, and
-   on phones and tablets on a solid green panel under the photo. */
+/* THE WORDMARK (client, 2026-12-07) — the logo of the hotel's current site
+   (a 702×150 image), redrawn as vectors. STORIES is a bevelled geometric
+   capital: each stroke split along its length, the faces towards the light
+   (top-left) gold, the others black. Its two layers were traced from the
+   image with sub-pixel contours (#wmBody, the whole letter, drawn black;
+   #wmLight, the gold faces on top); "hotel" is Snell Roundhand, outlined from
+   the font and fitted to the image. Defined once after <body>, drawn with <use>. */
+/* champagne gold (client, 2026-12-08): pale at the top, deeper at the foot */
+.logo-svg .wm-body   { fill: var(--wm-dark, #2a1f0e); }
+.logo-svg .wm-light  { fill: var(--wm-gold, url(#gChampagne)); }
+.logo-svg .wm-script { fill: var(--wm-gold, url(#gChampagne)); stroke: rgba(5,5,5,0.5); stroke-width: 0.6; paint-order: stroke; }
+/* On the dark bar black faces would vanish into it and break the letters up,
+   so there the shadowed faces are a dark bronze; over the pastel rooms, black again.
+   The flying hero wordmark shades from black to this bronze as it lands. */
+nav.top .logo-svg { --wm-dark: #5a4a30; }
+body.in-cinema nav.top .logo-svg { --wm-dark: #2a1f0e; }
+
+/* HERO LIFE (client, 2026-12-08, chosen in design-preview/hero-fx.html): the
+   wordmark in champagne gold, a tiny glint now and then on the top edge of a
+   letter, dust drifting in the sunbeams of the photo, and the photo breathing
+   — a 24s zoom in and out. Photo and light share .hero-scene, so the zoom moves
+   the light with the photo. The HERO DUST script maps the beams from the photo's
+   own pixels to the screen the way background-size: cover places it; motes are
+   lit only inside a beam. All of it stops under reduced motion. */
+.hero-scene { position: absolute; inset: 0; transform-origin: 58% 40%; animation: heroBreathe 24s ease-in-out infinite alternate; }
+@keyframes heroBreathe { from { transform: scale(1); } to { transform: scale(1.07); } }
+#heroHaze, #heroDust { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#heroHaze { mix-blend-mode: screen; filter: blur(18px); animation: hazeBreath 9s ease-in-out infinite alternate; }
+@keyframes hazeBreath { from { opacity: 0.78; } to { opacity: 1; } }
+.hl-sparks { filter: drop-shadow(0 0 1.2px rgba(255,250,232,0.9)) drop-shadow(0 0 3px rgba(255,236,190,0.35)); }
+.hl-spark { opacity: 0; transform-origin: 0 0; animation: hlTwinkle 6.5s ease-in-out infinite; }
+@keyframes hlTwinkle { 0%, 80%, 100% { opacity: 0; transform: scale(0.2) rotate(0deg); } 85% { opacity: 0.85; transform: scale(1) rotate(25deg); } 90% { opacity: 0; transform: scale(0.35) rotate(50deg); } }
+@media (prefers-reduced-motion: reduce) { .hero-scene, #heroHaze, .hl-spark { animation: none !important; } .hl-spark { opacity: 0; } }
+
+/* HOME HERO (client, 2026-12-07): as quiet as it can be — the photograph in
+   full colour, and the wordmark, large, in the middle of it. No headline on
+   show (the <h1> is there for search engines and screen readers), no buttons,
+   no marquee; the bar keeps Reserve. The wordmark (.hero-logo) sits outside
+   .page-view so a fixed position stays fixed: as the first screen scrolls
+   away the HERO script shrinks it into the bar's own wordmark, one transform
+   per frame, and hands over to it once it lands. Without JavaScript, or with
+   reduced motion, it simply stays in the middle of the photo. The foot of the
+   photo melts into the green of the section below. */
 .photo-hero {
   position: relative;
   width: 100%;
   height: 100svh;
-  min-height: 660px;
+  min-height: 520px;
   overflow: hidden;
   background: var(--primary);
 }
 .sp-img { position: absolute; inset: 0; background: url('assets/brand/hero.webp') center 38% / cover; filter: brightness(1.1) saturate(1.12); }
+.photo-hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 18%; pointer-events: none;
+  background: linear-gradient(180deg, rgba(18,53,36,0) 0%, rgba(18,53,36,0.35) 45%, rgba(18,53,36,0.8) 78%, #123524 100%); }
+/* The bar's links sit on the photo until the page scrolls, and the skylight
+   behind them is nearly white. A short warm shade under the bar only (the
+   rest of the photo stays bright), plus a soft halo on each link. */
+.photo-hero::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 190px; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(14,11,8,0.55) 0%, rgba(14,11,8,0.36) 38%, rgba(14,11,8,0.12) 70%, rgba(14,11,8,0) 100%); }
+.page-home nav.top:not(.scrolled) .nav-links a { color: rgba(255,255,255,0.92); text-shadow: 0 0 2px rgba(10,8,6,0.9), 0 1px 3px rgba(10,8,6,0.8), 0 0 10px rgba(10,8,6,0.6), 0 0 22px rgba(10,8,6,0.45); }
+.page-home nav.top:not(.scrolled) .nav-links a:hover { color: var(--accent); }
+/* tall screens: the crop moves onto the blue wall under the window, a calm
+   ground for the wordmark that keeps the window and the red lamp in view */
+@media (max-aspect-ratio: 4/5) { .sp-img { background-position: 30% 38%; } }
+.hero-h1 { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
 
-.sp-body { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; text-align: left; padding: clamp(116px, 17vh, 170px) 24px 0 clamp(40px, 5vw, 96px); pointer-events: none; }
-.sp-kicker { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.3em; text-transform: uppercase; color: rgba(237,231,218,0.82); display: inline-flex; align-items: center; gap: 14px; margin-bottom: 30px; transition: opacity 1.1s var(--ease) 0.2s, transform 1.1s var(--ease) 0.2s; }
-.sp-kicker .rule { width: 40px; height: 1px; background: var(--accent); }
-.sp-kicker .rule:last-child { display: none; }
-.sp-kicker, .sp-fill, .sp-sub { text-shadow: 0 1px 14px rgba(4,16,18,0.45); }
-.sp-ttl { position: relative; font-family: 'Libre Caslon Text', serif; font-weight: 400; font-size: clamp(60px, 5.9vw, 108px); max-width: 5.6em; line-height: 0.92; letter-spacing: -0.024em; }
-.sp-ttl em { font-style: italic; color: var(--accent); }
-.sp-out { color: transparent; -webkit-text-stroke: 1px rgba(237,231,218,0.42); }
-/* Negative insets keep q/y descenders inside the clip — line-height 0.92 lets
-   them overflow the box and Libre Caslon's descenders are longer than Lora's. */
-.sp-fill { position: absolute; inset: 0; color: var(--paper); clip-path: inset(-0.3em -0.3em -0.35em -0.3em); transition: clip-path 1.6s var(--ease) 0.4s; }
-.sp-fill em { color: var(--accent); }
-.sp-sub { margin-top: 26px; font-size: 17px; font-weight: 400; color: rgba(240,234,214,0.92); max-width: 44ch; transition: opacity 1.1s var(--ease) 1.1s, transform 1.1s var(--ease) 1.1s; }
-.sp-acts { margin-top: 38px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: flex-start; pointer-events: auto; transition: opacity 1.1s var(--ease) 1.4s, transform 1.1s var(--ease) 1.4s; }
-.sp-btn-solid, .sp-btn-ghost { display: inline-flex; align-items: center; gap: 14px; min-height: 44px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; padding: 16px 30px; transition: 0.3s var(--ease); }
-.sp-btn-solid { background: var(--accent); color: #0B1410; }
-.sp-btn-solid:hover { background: #fff; gap: 20px; }
-.sp-btn-ghost { border: 1px solid rgba(237,231,218,0.55); color: #fff; background: var(--primary); }
-.sp-btn-ghost:hover { border-color: var(--accent); color: var(--accent); gap: 20px; }
-.sp-marq { position: absolute; left: 0; right: 0; bottom: 0; z-index: 11; border-top: 1px solid rgba(237,231,218,0.16); background: var(--primary); overflow: hidden; transition: opacity 1.1s var(--ease) 1.6s, transform 1.1s var(--ease) 1.6s; }
-.sp-track { display: flex; width: max-content; animation: spScroll 38s linear infinite; }
-.sp-track span { font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(237,231,218,0.72); padding: 16px clamp(20px, 3vw, 42px); display: inline-flex; align-items: center; gap: clamp(20px, 3vw, 42px); white-space: nowrap; }
-.sp-track span::after { content: '◆'; color: var(--accent); font-size: 8px; }
-@keyframes spScroll { to { transform: translateX(-50%); } }
-/* Marquee runs continuously — no hover-pause. */
-/* Entrance: visible by default; hidden only during prep:not(.go) so a paused tab never freezes invisible. */
-.photo-hero.prep:not(.go) .sp-kicker { opacity: 0; transform: translateY(16px); transition: none; }
-.photo-hero.prep:not(.go) .sp-fill { clip-path: inset(-0.3em 100% -0.35em -0.3em); transition: none; }
-.photo-hero.prep:not(.go) .sp-sub { opacity: 0; transform: translateY(14px); transition: none; }
-.photo-hero.prep:not(.go) .sp-acts { opacity: 0; transform: translateY(14px); transition: none; }
-.photo-hero.prep:not(.go) .sp-marq { opacity: 0; transform: translateY(16px); transition: none; }
-/* Phones, tablets and squarish windows: there is no calm wall to write on, so
-   the photo goes on top and the copy on the green panel below it. */
-@media (max-width: 1024px), (max-aspect-ratio: 5/4) {
-  .photo-hero { height: auto; min-height: 100svh; display: flex; flex-direction: column; }
-  .sp-img { position: relative; inset: auto; flex: 0 0 auto; height: clamp(280px, 46svh, 560px); background-position: 58% 30%; }
-  .sp-body { position: relative; inset: auto; flex: 1 1 auto; align-items: center; justify-content: center; text-align: center; padding: 34px 24px 38px; background: var(--primary); }
-  .sp-kicker { margin-bottom: 20px; }
-  .sp-kicker .rule:last-child { display: block; }
-  .sp-kicker, .sp-fill, .sp-sub { text-shadow: none; }
-  .sp-ttl { font-size: clamp(42px, 7.4vw, 72px); max-width: none; }
-  .sp-sub { margin-top: 18px; }
-  .sp-acts { margin-top: 24px; justify-content: center; }
-  .sp-marq { position: relative; left: auto; right: auto; bottom: auto; flex: 0 0 auto; }
+.hero-logo {
+  --hl-w: clamp(280px, 52vw, 820px);
+  position: absolute; left: 50%; top: 50svh; z-index: 85;
+  width: var(--hl-w);
+  transform: translate(-50%, -50%);
+  color: var(--paper);
+  pointer-events: none;
 }
+.hero-logo svg { display: block; width: 100%; height: auto; overflow: visible;
+  filter: drop-shadow(0 1px 1px rgba(4,16,18,0.55)) drop-shadow(0 0 28px rgba(4,16,18,0.55));
+  animation: hlIn 1.8s var(--ease) 0.25s both; }
+@keyframes hlIn { from { opacity: 0; transform: scale(0.985); } to { opacity: 1; transform: none; } }
+html.hl-fly .hero-logo { position: fixed; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+html.hl-fly.hl-docked .hero-logo { visibility: hidden; }
+html.hl-fly:not(.hl-docked) nav.top .nav-brand { visibility: hidden; }
+body.menu-open .hero-logo { visibility: hidden; }
+@media (max-width: 720px) { .hero-logo { --hl-w: 80vw; } }
 
 /* NAV — language toggle pill (homepage hero) */
 .nav-right { justify-self: end; display: inline-flex; align-items: center; gap: 16px; }
@@ -276,12 +299,14 @@ body.in-cinema .cr-label, body.in-cinema .cr-hint { color: var(--room-ink); }
   text-decoration: none;
   padding: 4px 0;
 }
-.nav-brand .logo-svg { width: 110px; height: auto; display: block; }
+.nav-brand { min-height: 47px; color: var(--paper); }
+.nav-brand .logo-svg { width: 87px; height: auto; display: block; }
+body.in-cinema .nav-brand { color: var(--room-ink); }
 /* Force cream letters on the dark navbar regardless of body.logo-on-light;
    the navbar always has a dark blurred background when scrolled. */
 body .nav-brand .logo-svg .layer-mid,
 body .nav-brand .logo-svg .logo-hotel { fill: var(--paper); }
-@media (max-width: 720px) { .nav-brand .logo-svg { width: 92px; } }
+@media (max-width: 720px) { .nav-brand { min-height: 39px; } .nav-brand .logo-svg { width: 73px; } }
 
 /* Hide the global fixed nav while the stage hero is on screen. The nav
    already animates background/border on .scrolled — now also opacity. */
@@ -2234,10 +2259,6 @@ html.u-armed em.u:not(.is-drawn)::after { transform: scaleX(0); }
 @media (prefers-reduced-motion: reduce) {
   em.u::after, html.u-armed em.u:not(.is-drawn)::after { transform: scaleX(1); transition: none; }
 }
-/* The hero title is two stacked copies: the outline (.sp-out) and the fill
-   (.sp-fill) that wipes in. Only the fill draws the line, after its wipe. */
-.sp-out em.u::after { visibility: hidden; }
-.sp-fill em.u::after { transition-delay: 1.9s; }
 
 /* ── Mobile bar (client, 2026-11-17) ─────────────────────────────────────
    Wherever the menu button shows (≤1024px): the wordmark on the left,
@@ -2282,11 +2303,54 @@ html.u-armed em.u:not(.is-drawn)::after { transform: scaleX(0); }
 .hg, .sp-fill, .dish.combo .dish-name { color: rgba(240,234,214,0.92) !important; }
 em.u::after, .intro-strip h2 .w.em-word::after { background: linear-gradient(90deg, rgba(185,144,78,0.95), rgba(185,144,78,0)); }
 .intro-strip h2 .w.em-word { color: var(--accent); font-style: italic; }
-/* Phones and touch screens (client, 2026-11-17): the hero title is filled with
-   the accent gold, at full strength. */
-@media (max-width: 880px), (hover: none) {
-  .sp-fill { color: var(--accent) !important; }
+
+/* ── TRIAL: sections as cards (client, 2026-12-08, direction C) ────────────────
+   Each section scrolls to its own foot and stays there, and the next slides up
+   over it: a card laid on top, with a rounded top edge and a soft shadow.
+   position: sticky with top = 100vh − the card's height (--sh, set by the
+   SHEETS script) holds a tall card by its foot and a short one at the top.
+   overflow: clip rounds the corners without making a scroll container, so the
+   sticky parts inside (the rooms panel, the coffee stage) keep working. The
+   colour fades that used to bridge the sections are switched off here: the
+   card edges do that job. Remove this block, the SHEETS script and the
+   "sheet" classes to undo. */
+html.sheets main > .sheet { position: sticky; top: min(0px, calc(100vh - var(--sh, 100vh))); overflow: clip; }
+html.sheets main > .sheet ~ .sheet { border-radius: 28px 28px 0 0; box-shadow: 0 -24px 56px rgba(0,0,0,0.42); }
+html.sheets .photo-hero::after { display: none; }
+html.sheets .rooms-cinema { padding-bottom: 0; }
+html.sheets .rooms-cinema::after { display: none; }
+html.sheets .bk-coffee-scene::before { display: none; }
+/* the lamp scene arrives as a card, so its photo is there from the start
+   rather than brightening out of black as it used to */
+html.sheets .spotlight-photo { opacity: 1 !important; filter: brightness(0.82) saturate(0.92) contrast(1.02) !important; }
+html.sheets .pleasures-body::after {
+  background:
+    linear-gradient(180deg, transparent 40%, rgba(79,0,20,0.4) 72%, rgba(79,0,20,0.9) 92%, #4F0014 100%),
+    linear-gradient(180deg, rgba(5,6,5,0.52) 0%, rgba(5,6,5,0.36) 30%, rgba(5,6,5,0.4) 62%, rgba(5,6,5,0.55) 92%, rgba(5,6,5,0) 100%),
+    radial-gradient(ellipse at 50% 0%, rgba(185,144,78,0.16), transparent 42%);
 }
+@media (max-width: 880px) {
+  html.sheets main > .sheet ~ .sheet { border-radius: 20px 20px 0 0; }
+  html.sheets .pleasures-body::after { background: linear-gradient(180deg, #0d0508 0%, #1c0610 28%, #300511 56%, #420213 80%, #4F0014 100%); }
+}
+
+/* ── Why book direct in a soft blue (client, 2026-12-11: "a pleasant blue, easy
+   on the eyes") ── a muted powder blue from the carousel's slate family; every
+   text colour is drawn from the same hue (navy ink 10.4:1, secondary 5.9:1, the
+   emphasised word and labels 7.3:1), the card rules a darker step of it, the
+   overline's gold dash kept. */
+.trust-grid { --tg-bg: #BDCFDD; --tg-hover: #C9D8E4; --tg-ink: #13202B; --tg-text: #34485A; --tg-em: #1E3A58; --tg-rule: #A3B7C7; background: var(--tg-bg); }
+.trust-head .overline { color: var(--tg-text); }
+.trust-head h2 { color: var(--tg-ink); }
+.trust-head h2 em, .trust-card h3 em { color: var(--tg-em); }
+.trust-head p, .trust-card p { color: var(--tg-text); }
+.trust-cards { background: var(--tg-rule); border-color: var(--tg-rule); }
+.trust-card { background: var(--tg-bg); }
+.trust-card:hover { background: var(--tg-hover); }
+.trust-card .tc-label { color: var(--tg-em); }
+.trust-card h3 { color: var(--tg-ink); }
+.trust-card .tc-note { color: var(--tg-text); }
+a.tc-note:hover { color: var(--tg-ink); }
 </style>
 <script type="application/ld+json">
 {
@@ -2344,6 +2408,7 @@ em.u::after, .intro-strip h2 .w.em-word::after { background: linear-gradient(90d
 if ('IntersectionObserver' in window) document.documentElement.classList.add('u-armed');</script>
 </head>
 <body class="page-home">
+<svg class="wm-defs" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><path id="wmBody" fill-rule="evenodd" d="M235.92 3.56L232.56 2.95L231.19 2.59L228.69 2.23L227.31 2.16L223.94 2.15L221.31 2.23L219.94 2.38L217.69 2.94L214.94 3.38L209.48 5.19L208.31 5.86L206.81 6.44L204.31 7.83L203.44 8.61L202.20 9.31L200.95 10.31L198.55 12.31L197.44 13.43L195.72 15.56L194.19 17.31L193.56 18.55L191.44 21.85L190.81 23.62L190.11 24.94L189.56 26.94L188.81 29.06L188.34 31.31L187.68 36.31L187.63 39.81L187.85 42.56L188.48 47.31L188.72 48.56L188.93 49.31L189.56 50.89L190.12 52.56L190.87 54.06L191.35 55.69L192.01 56.81L193.64 59.19L194.38 60.56L197.19 63.95L199.06 65.86L201.81 67.97L202.73 68.81L204.56 70.02L205.47 70.56L206.81 71.19L207.84 71.81L209.20 72.31L210.55 72.94L212.56 73.48L214.56 74.27L216.19 74.69L223.44 75.43L225.56 75.51L229.44 75.18L233.44 74.64L238.81 72.98L240.31 72.31L241.81 71.84L243.19 70.98L245.44 69.79L246.74 68.94L247.55 68.19L248.69 67.51L249.69 66.68L252.83 63.69L253.72 62.69L254.81 61.25L256.69 58.50L257.34 57.06L259.69 52.45L260.24 50.31L260.81 48.70L261.11 47.56L262.02 42.19L262.17 40.69L262.19 39.44L262.07 35.69L261.46 32.31L261.17 30.19L260.81 28.74L260.06 26.81L259.72 24.81L259.56 24.31L258.73 22.81L258.04 21.31L257.31 20.15L256.83 19.19L255.44 17.27L254.69 16.08L253.91 15.06L249.56 10.57L247.81 9.23L243.24 6.31L241.63 5.69L240.45 5.06L238.55 4.56L236.69 3.78ZM349.19 8.73L346.38 6.44L344.81 5.73L343.69 5.03L339.69 3.75L337.69 3.40L335.81 3.23L332.31 3.17L312.69 3.19L308.94 3.13L308.56 3.16L308.19 3.29L307.94 3.45L307.69 3.77L307.49 4.19L307.39 4.69L307.34 8.56L307.33 72.19L307.39 73.06L307.50 73.56L307.79 74.06L308.19 74.41L308.56 74.56L309.19 74.60L311.31 74.53L312.94 74.34L319.31 74.33L320.06 74.24L320.44 74.11L320.69 73.93L320.95 73.56L321.13 72.94L321.22 71.94L321.26 44.56L321.38 43.94L321.54 43.56L321.74 43.31L322.06 43.07L322.69 42.87L324.19 42.82L325.06 42.88L325.69 43.03L326.26 43.31L326.68 43.69L327.32 44.69L327.94 45.31L329.67 47.31L333.16 51.81L333.69 52.40L336.30 55.69L336.81 56.20L340.19 60.57L340.81 61.22L341.31 61.98L342.60 63.56L343.56 64.55L344.31 65.74L346.56 68.37L347.13 69.19L349.19 71.74L351.44 74.28L351.94 74.48L352.81 74.56L365.44 74.57L366.31 74.53L366.86 74.44L367.19 74.30L367.41 74.06L367.52 73.56L367.39 73.06L367.01 72.44L365.94 71.02L364.60 69.44L362.31 66.91L358.87 62.44L358.25 61.81L357.72 61.06L357.19 60.54L355.98 58.94L355.06 57.88L353.56 55.83L352.44 54.67L351.81 53.79L349.26 50.81L346.56 47.32L344.31 44.86L343.69 43.79L342.96 42.94L342.75 42.56L342.70 41.94L342.94 41.43L343.19 41.25L344.19 40.81L345.14 40.19L346.73 39.56L348.81 37.71L350.78 35.69L352.01 34.06L352.84 32.44L353.56 31.32L354.19 29.10L354.81 27.31L355.11 24.81L355.17 23.19L355.04 20.06L354.77 18.44L354.19 16.96L353.77 15.19L353.42 14.44L352.35 12.81L351.69 11.56L350.71 10.19L349.90 9.31ZM97.72 12.19L97.72 4.56L97.94 3.96L98.25 3.56L98.69 3.32L99.19 3.21L103.94 3.15L147.19 3.15L148.44 3.25L148.75 3.44L148.94 3.69L149.13 4.19L149.22 4.81L149.19 13.31L149.14 14.19L149.02 14.81L148.81 15.27L148.56 15.52L148.19 15.64L147.19 15.68L132.56 15.64L131.81 15.72L131.31 15.87L130.91 16.19L130.71 16.56L130.62 17.81L130.63 72.19L130.56 73.02L130.42 73.56L130.19 73.94L129.71 74.31L129.19 74.48L128.31 74.56L118.56 74.59L117.81 74.49L117.44 74.32L117.10 73.94L116.86 73.31L116.76 72.06L116.77 17.81L116.74 16.81L116.65 16.44L116.44 16.15L116.06 15.89L115.69 15.74L115.19 15.65L102.19 15.69L99.69 15.65L98.97 15.56L98.31 15.28L98.06 15.01L97.89 14.69L97.75 14.06ZM56.10 65.94L57.69 63.43L58.31 61.81L58.95 60.56L59.22 59.44L59.74 55.94L59.84 52.81L59.74 51.06L59.01 47.19L58.72 46.44L57.69 44.31L57.13 43.69L56.16 42.06L54.61 40.06L52.56 38.38L51.29 37.44L50.06 36.75L47.74 35.19L46.31 34.46L44.58 33.81L43.33 33.06L41.44 32.46L39.56 31.60L38.06 31.10L36.44 30.21L34.44 29.57L31.81 28.17L31.31 27.84L30.72 27.31L29.61 26.69L28.79 25.81L27.44 23.72L27.25 23.06L27.17 22.06L27.27 20.94L27.48 20.19L28.44 18.44L29.27 17.44L31.31 16.04L33.81 15.01L35.44 14.61L36.81 14.52L39.94 14.58L40.81 14.66L42.19 14.94L45.68 16.19L46.70 16.81L48.04 17.44L49.44 18.53L50.06 18.76L50.56 18.72L50.81 18.52L51.44 17.59L52.11 16.81L52.92 15.69L54.31 13.53L56.51 10.56L56.82 9.94L56.93 9.56L56.87 9.06L56.65 8.44L56.26 7.94L55.64 7.44L53.80 6.31L52.44 5.74L51.58 5.19L50.94 4.90L46.69 3.40L43.81 2.87L41.69 2.33L40.56 2.14L35.81 2.03L34.31 2.15L32.56 2.39L28.21 3.44L24.12 5.06L23.06 5.79L22.05 6.31L20.51 7.44L18.06 9.70L17.46 10.44L16.74 11.56L16.18 12.19L15.69 13.44L15.05 14.44L14.72 15.19L13.61 18.31L13.47 18.94L13.39 20.06L13.36 24.19L13.44 25.29L13.59 26.06L14.94 29.81L16.44 32.44L19.31 35.43L20.69 36.69L21.80 37.31L24.44 39.09L25.31 39.61L26.93 40.19L28.19 40.89L29.92 41.44L31.44 42.27L33.81 43.05L35.19 43.73L36.78 44.31L37.81 44.87L39.44 45.39L42.35 47.31L43.66 48.44L44.81 49.75L45.16 50.31L45.90 52.31L46.14 53.19L46.20 54.06L46.05 55.19L45.39 57.31L45.11 57.94L44.70 58.56L44.19 59.15L43.60 60.06L42.97 60.69L41.56 61.72L40.69 62.11L38.19 62.78L37.31 62.90L36.31 62.94L34.44 62.81L30.81 61.81L29.78 61.19L28.30 60.56L26.56 59.47L25.31 58.82L24.44 58.21L22.95 57.56L20.06 55.56L19.69 55.41L19.33 55.44L18.43 56.06L17.19 57.21L16.31 58.07L15.57 59.06L13.31 61.22L12.80 61.81L11.26 63.31L10.56 64.31L10.52 64.56L10.63 64.94L11.04 65.56L11.31 65.85L12.69 66.78L13.68 67.69L14.69 68.30L16.85 69.81L20.19 71.72L21.69 72.31L22.73 72.81L23.56 73.12L25.69 73.71L27.85 74.56L28.44 74.73L35.44 75.51L39.44 75.18L42.76 74.69L43.44 74.48L47.44 72.85L49.64 71.69L51.56 70.37L52.43 69.69L53.56 68.71L54.69 67.59ZM581.56 74.00L580.19 74.58L578.94 74.87L577.19 75.03L575.31 75.33L573.06 75.47L571.44 75.41L569.31 75.09L567.31 74.95L565.19 74.58L563.19 73.85L560.19 72.94L558.88 72.31L557.31 71.73L556.31 71.10L554.31 70.15L552.44 68.79L551.76 68.19L550.44 67.40L548.40 65.56L547.91 64.94L547.75 64.56L547.83 64.06L548.20 63.44L549.19 62.36L549.79 61.81L550.28 61.19L551.70 59.94L553.19 58.31L553.94 57.70L555.19 56.38L556.06 55.73L556.44 55.55L556.94 55.57L557.69 55.88L559.56 56.95L560.44 57.69L561.67 58.31L562.31 58.77L564.19 59.85L565.46 60.56L566.81 61.11L567.94 61.74L571.19 62.72L572.56 62.95L573.94 62.95L575.56 62.82L576.56 62.56L578.31 61.86L579.31 61.19L580.20 60.69L580.69 60.28L581.97 58.69L582.64 57.44L582.96 56.06L583.16 54.69L583.23 53.56L583.12 52.56L582.76 51.44L582.16 50.19L581.69 49.47L580.69 48.27L579.39 47.19L577.81 46.16L576.56 45.45L575.31 44.94L574.23 44.31L572.19 43.75L570.56 42.83L568.44 42.08L567.03 41.44L565.04 40.81L563.94 40.16L562.31 39.46L560.06 38.08L558.97 37.31L557.55 36.56L555.42 34.56L554.44 33.46L553.10 31.69L552.56 30.62L551.98 29.69L551.61 28.81L550.67 25.06L550.43 23.31L550.42 20.69L550.57 19.81L551.08 17.94L551.35 16.56L552.56 14.01L553.20 12.44L554.94 10.10L555.56 9.44L556.56 8.59L557.19 7.89L557.85 7.31L559.10 6.44L560.06 5.91L561.24 5.06L565.19 3.48L567.06 3.04L568.81 2.51L569.94 2.29L571.44 2.10L573.06 2.03L575.44 2.02L578.19 2.19L579.44 2.37L581.44 2.99L583.81 3.38L586.19 4.37L587.94 4.90L588.56 5.21L589.44 5.80L591.20 6.44L592.69 7.41L593.56 8.18L593.84 8.56L594.04 9.19L594.00 9.69L593.56 10.60L592.94 11.56L592.28 12.31L591.77 13.31L591.06 14.26L590.49 15.31L589.46 16.44L588.62 17.69L587.56 18.54L587.06 18.61L586.44 18.45L585.06 17.39L583.33 16.44L581.31 15.73L579.44 14.91L577.19 14.55L573.81 14.53L572.69 14.59L571.19 14.91L569.57 15.69L568.31 16.12L566.54 17.31L566.06 17.79L565.62 18.44L564.61 20.44L564.46 20.94L564.39 21.56L564.41 22.19L564.52 22.81L564.72 23.44L565.85 25.69L566.22 26.19L566.73 26.69L567.94 27.41L569.59 28.56L571.34 29.56L571.81 29.75L573.56 30.23L574.44 30.81L575.44 31.32L577.31 31.87L578.98 32.56L580.69 33.10L581.94 33.85L583.56 34.47L584.44 35.08L585.81 35.78L587.19 36.72L588.53 37.44L589.94 38.44L590.66 39.06L591.21 39.69L591.96 40.31L592.86 41.44L593.59 42.56L594.69 44.02L595.29 45.44L595.76 46.19L595.97 46.69L596.87 50.56L597.21 53.44L597.20 54.69L596.99 56.69L596.08 60.56L595.76 61.44L595.19 62.46L594.64 63.94L592.68 66.56L591.69 67.59L591.06 68.13L590.56 68.72L589.06 70.08L586.56 71.85L584.06 73.02L582.44 73.60ZM412.69 3.15L410.94 3.17L410.44 3.30L410.19 3.55L410.05 3.81L409.88 4.69L409.87 72.31L409.93 73.31L410.06 73.81L410.31 74.24L410.57 74.44L411.06 74.55L414.19 74.60L421.31 74.58L422.19 74.52L422.98 74.31L423.45 73.94L423.69 73.33L423.77 72.31L423.76 4.56L423.60 3.94L423.33 3.56L422.94 3.33L422.44 3.21ZM208.06 55.10L207.07 53.94L206.09 52.44L205.39 51.56L204.11 49.19L203.69 47.94L202.77 45.69L202.42 44.56L201.75 39.56L201.69 38.44L202.48 32.56L202.78 31.69L203.61 29.94L204.19 28.10L205.31 25.99L206.31 24.44L208.10 22.19L209.50 20.69L210.06 20.21L211.06 19.66L213.19 17.99L213.94 17.50L214.44 17.25L215.62 16.81L216.89 16.19L218.85 15.69L220.56 15.15L221.81 14.88L223.81 14.70L226.19 14.69L227.56 14.75L228.81 14.93L231.07 15.56L232.69 15.89L233.69 16.24L234.73 16.81L236.31 17.49L238.80 19.06L240.01 20.06L241.36 21.31L242.81 22.87L244.00 24.44L244.61 25.56L245.63 27.19L246.19 28.73L246.94 30.02L247.11 30.56L247.44 32.23L248.09 34.81L248.53 37.81L248.48 40.19L248.39 41.06L248.08 42.81L247.05 47.56L246.25 48.94L245.56 50.65L244.81 51.83L243.44 53.67L242.69 54.84L240.44 56.98L239.81 57.72L238.72 58.31L237.69 59.09L235.04 60.56L233.31 61.07L232.19 61.70L231.44 61.98L228.69 62.31L226.81 62.61L225.94 62.66L224.19 62.60L219.81 62.06L218.91 61.81L217.56 61.17L215.81 60.62L214.31 59.83L211.31 57.78L210.69 57.24L208.60 55.69ZM474.19 6.19L474.17 4.69L474.38 3.94L474.56 3.69L474.94 3.41L475.81 3.20L513.81 3.14L515.19 3.17L515.69 3.25L516.19 3.48L516.62 3.94L516.80 4.31L516.88 4.81L516.89 13.31L516.79 14.06L516.59 14.69L516.23 15.19L515.81 15.48L515.31 15.62L514.31 15.65L490.06 15.65L489.56 15.70L489.06 15.85L488.56 16.15L488.34 16.44L488.23 16.94L488.18 17.94L488.18 28.31L488.28 29.31L488.39 29.56L488.56 29.74L489.06 29.97L489.69 30.07L508.31 30.07L509.06 30.23L509.56 30.52L509.80 30.94L509.91 31.69L509.83 41.19L509.73 41.56L509.57 41.81L508.94 42.28L508.56 42.42L508.19 42.46L505.56 42.39L503.06 42.46L489.81 42.43L489.06 42.60L488.69 42.79L488.39 43.06L488.21 43.44L488.15 43.94L488.22 60.06L488.31 60.94L488.53 61.44L488.94 61.76L489.56 61.93L516.19 61.88L516.69 61.93L517.19 62.08L517.55 62.31L517.73 62.56L517.90 63.06L517.98 63.69L517.89 72.94L517.83 73.44L517.70 73.81L517.31 74.25L516.94 74.43L516.44 74.55L514.69 74.59L513.44 74.53L511.19 74.60L475.94 74.59L475.44 74.54L475.06 74.40L474.69 74.13L474.44 73.82L474.24 73.19L474.17 72.06ZM331.44 30.34L322.69 30.41L322.06 30.20L321.48 29.69L321.30 29.19L321.21 28.19L321.22 17.69L321.31 16.56L321.44 16.31L321.81 15.99L322.44 15.71L323.19 15.64L332.81 15.65L335.44 15.81L336.69 16.07L337.56 16.39L338.81 17.23L339.56 18.06L340.77 19.94L340.98 20.56L341.14 21.44L341.24 23.06L341.21 23.94L340.94 25.69L340.59 26.56L339.69 27.83L338.94 28.65L337.92 29.56L337.56 29.77L335.56 30.16L334.06 30.34Z"/><path id="wmLight" fill-rule="evenodd" d="M235.92 3.56L232.56 2.95L231.19 2.59L228.81 2.24L227.19 2.16L222.06 2.19L220.06 2.35L217.69 2.94L215.23 3.31L211.69 4.41L209.76 5.06L208.31 5.86L206.81 6.44L204.44 7.75L203.33 8.69L202.06 9.41L198.41 12.44L197.31 13.57L195.72 15.56L194.19 17.31L193.56 18.55L192.31 20.44L191.31 22.11L190.81 23.62L190.31 24.48L190.06 25.06L189.56 26.94L188.77 29.19L188.31 31.49L187.68 36.31L187.61 39.44L187.72 41.31L188.46 47.19L188.78 48.81L190.12 52.56L190.87 54.06L191.41 55.81L192.01 56.81L193.56 59.07L194.38 60.56L197.19 63.96L198.06 64.73L198.44 64.87L198.81 64.85L199.19 64.70L199.56 64.42L201.30 62.44L202.07 61.69L202.51 60.81L202.59 60.44L202.52 60.19L201.90 59.06L200.19 57.03L198.35 54.19L197.81 52.97L197.08 51.69L196.52 49.69L195.63 47.56L194.60 42.06L194.40 39.56L194.41 36.69L194.54 35.44L194.95 33.44L195.30 31.06L195.52 30.19L196.56 27.57L197.19 25.39L197.81 24.35L198.31 23.26L199.86 20.69L200.19 20.24L200.81 19.65L202.19 17.77L203.25 16.69L204.44 15.28L206.46 13.81L208.44 12.16L209.69 11.63L211.81 10.43L213.31 9.83L214.56 9.20L217.56 8.59L220.06 7.97L221.31 7.76L223.81 7.61L226.31 7.62L227.56 7.70L228.81 7.90L231.86 8.69L234.41 9.19L236.06 9.92L237.47 10.44L239.34 11.56L240.56 12.15L242.21 13.31L243.31 14.21L244.06 14.66L244.44 14.81L244.81 14.85L245.19 14.83L245.56 14.70L248.68 11.56L248.85 11.19L248.91 10.69L248.83 10.31L248.57 9.94L247.81 9.23L243.24 6.31L241.63 5.69L240.45 5.06L238.55 4.56L236.69 3.78ZM97.72 12.19L97.72 4.56L97.94 3.96L98.26 3.56L98.69 3.32L99.19 3.21L103.94 3.15L146.19 3.15L147.47 3.31L147.81 3.55L147.92 3.81L147.89 4.31L147.63 4.81L145.31 7.21L144.10 8.69L143.69 8.99L143.31 9.11L124.94 9.14L124.19 9.24L123.31 9.62L121.56 9.20L119.56 9.13L104.56 9.18L103.69 9.30L103.31 9.49L102.34 10.44L101.37 11.56L99.69 13.31L98.81 13.89L98.56 13.96L98.31 13.94L98.10 13.81L97.94 13.61L97.77 13.06ZM208.14 56.19L208.69 56.09L209.54 56.44L210.69 57.24L211.31 57.78L214.29 59.81L215.96 60.69L217.56 61.17L218.81 61.77L219.56 62.00L220.81 62.21L224.81 62.65L226.69 62.63L228.69 62.31L231.06 62.05L231.69 61.91L233.19 61.13L234.69 60.70L235.19 60.48L237.73 59.06L238.72 58.31L239.68 57.81L239.94 57.60L240.44 56.98L242.81 54.70L243.31 53.86L244.81 51.83L245.61 50.56L246.19 49.06L246.88 47.94L247.09 47.44L248.26 41.81L248.48 40.19L248.54 38.44L248.50 37.31L248.06 34.69L247.46 32.31L247.05 30.31L246.78 29.69L246.19 28.73L245.56 27.06L244.68 25.69L243.92 24.31L242.81 22.87L241.65 21.56L241.41 21.06L241.32 20.69L241.46 20.19L242.08 19.31L242.68 18.69L243.31 17.86L244.19 17.19L244.81 16.99L245.44 16.99L245.85 17.19L246.56 17.85L249.77 22.19L250.31 23.55L251.01 24.56L251.90 26.69L252.63 28.19L253.13 30.56L253.60 31.94L254.04 34.44L254.16 35.94L254.18 40.31L253.98 43.06L253.72 44.69L253.21 46.31L252.69 48.54L251.53 51.56L250.98 52.69L250.19 53.80L249.69 54.96L249.31 55.56L247.44 57.88L246.86 58.81L246.20 59.44L245.56 60.17L244.31 61.15L243.60 61.81L241.69 63.21L240.19 64.01L239.44 64.70L238.19 65.24L236.81 66.01L232.94 67.57L232.19 67.75L229.81 67.98L227.69 68.33L224.56 68.64L223.44 68.67L221.81 68.53L220.19 68.18L218.44 68.02L216.10 67.69L215.56 67.50L214.44 66.92L212.06 66.13L211.38 65.81L210.62 65.31L209.22 64.69L208.56 64.20L207.44 63.53L205.83 62.31L205.06 61.89L204.64 61.56L204.15 61.06L203.86 60.56L203.87 60.19L204.10 59.69L204.31 59.40L204.94 58.88L206.94 56.93L207.44 56.56ZM488.69 62.01L488.06 62.15L487.43 62.44L485.13 64.69L484.31 65.30L483.17 66.31L482.91 66.94L482.99 67.44L483.19 67.64L483.44 67.75L484.19 67.83L511.44 67.81L512.18 67.56L513.01 66.94L516.14 63.81L516.56 63.17L516.74 62.69L516.69 62.39L516.44 62.15L515.94 61.98L515.19 61.90L490.81 61.89ZM561.31 13.22L560.31 14.54L559.57 16.31L558.74 17.69L558.44 18.58L558.13 20.69L557.91 21.19L556.56 21.88L554.81 22.15L552.89 22.69L551.81 22.79L551.06 22.67L550.72 22.44L550.55 22.19L550.42 21.69L550.39 21.06L550.54 19.94L551.06 18.02L551.39 16.44L552.56 14.01L553.20 12.44L554.87 10.19L555.56 9.44L556.56 8.59L557.19 7.89L557.85 7.31L559.10 6.44L560.06 5.91L561.24 5.06L565.19 3.48L567.06 3.04L568.81 2.51L570.31 2.23L572.06 2.06L575.06 2.02L578.31 2.20L579.44 2.37L581.44 2.99L583.81 3.38L586.19 4.37L587.94 4.90L588.56 5.21L589.44 5.80L591.20 6.44L592.69 7.43L593.23 8.06L593.39 8.44L593.30 8.69L592.81 9.00L591.44 9.35L590.08 9.81L588.44 10.15L586.69 10.26L586.06 10.18L585.44 10.01L584.49 9.44L583.94 9.21L582.06 8.75L580.31 8.14L579.19 7.88L576.56 7.58L573.69 7.64L572.56 7.75L570.56 8.21L566.56 9.47L564.44 10.57L562.26 12.31ZM123.63 43.44L123.62 11.81L123.59 11.31L123.47 10.94L123.19 10.47L123.06 10.40L122.44 10.63L121.54 11.31L120.00 12.81L118.81 13.85L117.40 14.94L117.18 15.19L117.00 15.56L116.81 16.56L116.76 71.31L116.81 72.31L116.99 72.81L117.19 73.03L117.44 73.15L117.81 73.07L119.43 71.69L120.14 70.94L121.75 69.69L122.64 68.81L123.24 67.94L123.53 67.19L123.64 66.19ZM412.69 3.15L410.94 3.17L410.44 3.30L410.19 3.55L410.05 3.81L409.88 4.69L409.88 71.31L409.99 72.56L410.21 72.94L410.56 73.10L410.94 72.99L411.56 72.55L412.56 71.73L413.31 70.90L414.94 69.71L415.81 68.72L416.26 68.06L416.55 67.56L416.69 67.06L416.77 66.31L416.78 63.06L416.75 12.81L416.80 10.69L417.01 9.69L417.29 9.19L417.81 8.69L418.31 8.06L420.69 5.81L421.19 5.21L421.83 4.69L422.06 4.31L422.12 3.94L422.07 3.69L421.91 3.44L421.56 3.27L421.19 3.20ZM56.16 42.06L55.31 41.03L54.69 40.13L52.63 38.44L51.10 37.31L50.06 36.75L49.06 36.02L47.56 35.08L46.27 34.44L44.58 33.81L43.33 33.06L41.44 32.46L39.56 31.60L38.06 31.10L36.44 30.21L34.44 29.57L31.81 28.17L31.31 27.84L30.72 27.31L29.61 26.69L28.79 25.81L27.44 23.71L26.97 21.81L26.80 21.44L26.56 21.21L26.06 21.14L22.19 21.67L21.69 21.80L21.51 21.94L21.40 22.44L21.47 23.56L21.80 24.94L22.19 25.96L23.23 27.94L24.31 29.61L25.26 30.69L26.40 31.69L27.70 32.56L28.94 33.16L30.18 33.94L31.44 34.43L33.06 35.22L35.06 35.99L36.44 36.66L38.81 37.39L39.86 37.94L41.08 38.44L43.13 39.56L44.56 40.16L45.44 40.77L46.56 41.33L48.69 43.07L50.56 44.99L50.86 45.44L51.53 46.94L51.92 47.56L52.21 47.81L52.56 47.95L53.06 48.02L53.81 47.89L55.06 47.13L56.56 46.44L57.19 46.02L57.54 45.69L57.75 45.06L57.71 44.44L57.04 43.56ZM474.19 6.19L474.17 4.69L474.38 3.94L474.56 3.69L474.94 3.41L475.81 3.20L513.81 3.14L514.71 3.19L515.31 3.30L515.57 3.44L515.70 3.81L515.63 4.19L515.44 4.56L514.56 5.75L514.06 6.23L513.56 6.84L512.31 8.06L511.80 8.69L511.44 8.91L510.94 9.05L509.31 9.19L482.69 9.14L482.02 9.31L481.69 9.56L481.50 9.81L481.31 10.27L481.22 10.81L481.16 13.19L481.17 33.44L481.24 34.56L481.50 35.69L481.54 36.19L481.26 37.44L481.19 38.81L481.19 64.44L481.22 65.44L481.39 66.44L481.40 67.06L481.14 67.69L479.94 68.95L477.44 71.12L476.81 71.79L476.10 72.31L475.69 72.75L475.44 72.90L475.06 72.99L474.56 72.89L474.31 72.63L474.20 72.19L474.16 71.31ZM566.05 67.06L564.56 66.45L563.19 66.08L561.64 65.31L560.44 64.91L559.19 64.06L557.44 63.27L556.69 62.80L556.31 62.65L555.81 62.61L555.19 62.65L552.11 63.31L549.81 63.89L549.31 63.89L548.95 63.69L548.86 63.44L548.88 63.19L549.05 62.69L549.27 62.31L549.81 61.79L550.31 61.15L551.69 59.94L553.19 58.31L553.94 57.70L554.44 57.12L555.44 56.17L556.06 55.73L556.44 55.55L556.81 55.54L557.44 55.75L559.56 56.95L560.44 57.69L561.67 58.31L562.31 58.77L564.31 59.92L565.46 60.56L566.81 61.11L567.82 61.69L568.31 61.89L571.19 62.72L572.19 62.92L573.69 62.96L575.56 62.82L576.44 62.60L577.94 62.05L580.20 60.69L580.69 60.28L581.88 58.81L582.53 57.69L582.72 57.19L583.10 55.19L583.32 52.56L583.51 51.94L583.83 51.44L584.19 51.19L585.34 50.69L586.31 50.17L587.19 49.80L588.06 49.54L588.44 49.49L588.69 49.57L589.34 50.19L589.61 50.69L589.90 51.69L590.40 54.06L590.53 55.69L590.40 57.44L588.92 60.94L588.19 61.92L587.56 62.96L586.90 63.69L585.69 64.80L583.94 65.90L582.44 66.56L580.75 67.56L579.94 67.76L575.56 68.22L573.44 68.23L568.31 67.73L566.81 67.35ZM331.44 30.34L323.81 30.37L320.81 30.49L319.31 30.66L315.81 30.67L315.19 30.49L314.58 29.94L314.29 29.31L314.19 28.06L314.21 10.81L314.29 9.81L314.44 9.40L314.78 9.06L315.19 8.83L315.56 8.71L316.19 8.65L332.19 8.67L333.94 8.73L337.31 9.07L338.56 9.30L340.78 10.31L342.81 11.64L343.31 11.81L343.69 11.83L344.25 11.69L344.69 11.43L347.69 8.71L347.82 8.44L347.81 8.06L347.68 7.69L347.45 7.31L346.31 6.40L344.81 5.73L343.56 4.97L339.44 3.69L336.69 3.29L332.06 3.17L312.81 3.19L308.94 3.13L308.44 3.19L308.14 3.31L307.83 3.56L307.66 3.81L307.49 4.19L307.39 4.69L307.34 8.56L307.33 71.19L307.42 72.44L307.56 72.69L307.86 72.94L308.31 73.05L308.69 72.92L309.24 72.31L309.94 71.81L310.65 71.06L312.56 69.55L313.17 68.94L313.63 68.31L313.95 67.69L314.14 67.06L314.24 66.19L314.23 37.94L314.35 37.19L314.67 36.56L315.11 36.19L315.69 36.00L328.44 36.01L329.56 36.09L330.11 36.31L330.25 36.44L330.32 36.69L330.08 37.56L329.87 38.06L329.48 38.69L328.29 40.06L327.44 41.23L326.95 42.19L326.76 42.81L326.70 43.31L326.77 43.69L326.95 44.06L327.32 44.69L327.94 45.31L329.69 47.34L331.44 49.66L336.20 55.56L336.81 56.20L338.90 58.94L340.29 60.69L340.81 61.22L341.28 61.94L342.44 63.37L343.56 64.55L344.31 65.74L346.56 68.37L347.13 69.19L349.19 71.74L350.19 72.87L350.56 73.19L351.31 73.62L351.81 73.59L352.69 73.09L353.64 72.31L354.60 71.69L355.19 71.09L356.72 69.81L357.42 68.81L357.50 68.56L357.45 68.31L356.73 67.31L354.89 65.19L354.24 64.56L353.49 63.44L351.81 61.35L351.30 60.81L350.77 60.06L348.64 57.56L347.69 56.23L344.31 52.28L343.66 51.31L342.26 49.81L340.69 47.77L339.06 45.95L337.81 44.24L336.30 42.56L334.60 40.44L333.18 38.94L331.67 36.56L331.71 36.44L332.06 36.21L332.76 36.06L339.19 35.98L340.06 35.89L340.84 35.69L341.69 35.24L343.69 33.91L344.44 32.92L345.69 31.56L346.23 30.81L346.64 30.06L347.12 28.56L347.59 27.56L347.82 26.81L348.10 24.56L348.11 22.06L348.03 20.81L347.84 19.94L347.17 18.44L346.60 16.44L345.96 15.31L344.81 14.00L343.94 13.36L343.69 13.26L343.44 13.25L343.08 13.44L342.06 14.30L340.76 15.69L340.15 16.19L339.87 16.56L339.66 17.19L339.65 17.81L339.94 18.69L340.69 19.78L340.95 20.44L341.16 21.69L341.24 23.69L341.02 25.31L340.72 26.31L339.70 27.81L338.90 28.69L337.92 29.56L337.31 29.85L334.06 30.34ZM32.69 8.47L29.81 9.21L28.69 9.86L27.44 10.44L26.31 11.25L25.12 12.31L24.31 13.14L23.24 14.44L22.66 15.69L22.15 16.44L21.71 17.31L21.36 18.94L21.21 21.06L21.06 21.51L19.56 21.96L17.56 22.20L15.81 22.72L14.69 22.84L14.19 22.77L13.81 22.59L13.57 22.31L13.47 22.06L13.37 21.06L13.47 18.94L13.65 18.19L14.81 14.94L15.12 14.31L15.69 13.44L16.19 12.18L16.74 11.56L17.64 10.19L18.31 9.44L20.19 7.70L21.88 6.44L23.06 5.79L24.19 5.03L25.49 4.56L28.19 3.45L32.29 2.44L34.56 2.12L37.06 2.02L40.06 2.10L41.06 2.21L43.69 2.85L46.81 3.43L51.06 4.95L51.69 5.25L52.44 5.74L53.80 6.31L55.56 7.41L56.11 7.94L56.26 8.19L56.31 8.44L56.11 8.81L55.44 9.15L54.19 9.40L51.69 10.10L49.94 10.28L49.19 10.22L48.56 10.08L47.18 9.31L44.70 8.69L42.94 7.99L41.94 7.80L39.44 7.65L36.19 7.64L34.44 7.92ZM580.86 33.19L580.31 32.96L578.98 32.56L577.31 31.87L575.44 31.33L574.44 30.82L573.56 30.23L571.44 29.61L569.59 28.56L567.81 27.33L566.90 26.81L566.31 26.29L565.78 25.56L564.72 23.44L564.19 21.94L563.94 21.55L563.65 21.31L563.31 21.22L562.81 21.22L559.44 21.64L558.91 21.81L558.57 22.19L558.52 22.81L558.74 23.94L560.16 27.81L561.53 29.56L563.03 31.06L564.07 31.94L565.06 32.66L566.14 33.19L567.06 33.78L568.51 34.31L569.94 35.14L572.17 35.94L573.69 36.74L575.69 37.31L577.03 37.94L578.31 38.40L580.28 39.56L581.81 40.11L582.72 40.81L583.86 41.44L585.88 43.19L587.59 45.06L589.14 47.56L589.44 47.82L590.06 47.97L590.81 47.89L592.19 47.19L593.68 46.56L594.31 46.19L594.70 45.81L594.88 45.31L594.89 44.56L594.69 44.02L593.59 42.56L592.86 41.44L591.96 40.31L591.21 39.69L590.66 39.06L589.94 38.43L588.34 37.31L587.31 36.79L586.06 35.93L584.44 35.08L583.56 34.47L581.94 33.85ZM36.06 62.94L34.31 62.78L31.31 61.98L30.69 61.75L29.78 61.19L28.30 60.56L26.56 59.47L25.31 58.82L24.44 58.21L22.95 57.56L21.46 56.56L20.56 55.87L19.69 55.41L19.44 55.41L19.19 55.50L18.44 56.06L16.32 58.06L16.06 58.44L15.78 59.31L15.81 59.94L15.98 60.31L16.19 60.57L17.29 61.19L18.19 61.87L21.69 64.08L22.44 64.63L23.19 64.94L24.69 65.30L26.06 66.03L29.81 67.47L30.81 67.68L33.56 67.98L36.19 68.18L38.19 68.23L42.44 67.80L43.31 67.63L44.81 66.95L46.64 65.94L49.14 64.06L49.56 63.69L50.69 62.40L51.69 61.11L52.00 60.56L52.97 57.44L53.23 56.06L53.27 55.31L53.02 53.56L52.36 50.56L52.19 50.19L51.94 49.87L51.44 49.56L51.06 49.55L50.44 49.65L49.44 49.99L48.15 50.69L47.06 51.16L46.57 51.56L46.31 52.05L46.19 52.56L46.20 54.06L46.07 55.06L45.35 57.44L44.81 58.40L44.19 59.15L43.60 60.06L43.12 60.56L41.56 61.72L40.69 62.11L38.06 62.80L37.19 62.91ZM490.44 30.03L488.69 30.11L488.04 30.31L487.44 30.79L486.11 32.06L484.56 33.20L483.49 34.31L483.25 34.69L483.08 35.19L483.07 35.56L483.18 35.81L483.44 36.04L483.69 36.12L484.81 36.21L502.19 36.21L503.56 36.14L504.31 35.89L504.81 35.54L507.81 32.22L508.75 30.94L508.87 30.56L508.69 30.31L508.42 30.19L507.19 30.03Z"/><path id="wmHotel" d="M279.40 116.70L262.14 142.35L262.23 142.45Q263.21 141.23 264.53 139.65Q265.84 138.06 267.38 136.65Q268.92 135.23 270.62 134.26Q272.33 133.28 274.04 133.28Q277.01 133.28 277.01 136.26Q277.01 137.04 276.45 138.11Q275.89 139.18 275.04 140.38Q274.18 141.57 273.21 142.79Q272.23 144.01 271.38 145.16Q270.53 146.30 269.96 147.30Q269.40 148.30 269.40 148.99Q269.40 149.52 269.72 149.89Q270.04 150.25 270.57 150.25Q271.70 150.25 273.04 149.55Q274.38 148.84 275.82 147.69Q277.26 146.55 278.67 145.13Q280.09 143.72 281.28 142.33Q282.48 140.94 283.43 139.69Q284.38 138.45 284.82 137.67L285.11 137.77Q284.57 138.69 283.60 140.01Q282.62 141.33 281.38 142.79Q280.14 144.25 278.70 145.69Q277.26 147.13 275.82 148.28Q274.38 149.43 272.96 150.13Q271.55 150.84 270.33 150.84Q269.06 150.84 268.26 150.06Q267.45 149.28 267.45 147.91Q267.45 146.94 268.01 145.77Q268.57 144.60 269.43 143.40Q270.28 142.21 271.26 141.01Q272.23 139.82 273.09 138.74Q273.94 137.67 274.50 136.77Q275.06 135.87 275.06 135.23Q275.06 134.45 274.62 134.16Q274.18 133.87 273.55 133.87Q272.33 133.87 270.84 134.77Q269.36 135.67 267.77 137.13Q266.18 138.60 264.62 140.43Q263.06 142.25 261.67 144.11Q260.28 145.96 259.23 147.62Q258.18 149.28 257.60 150.45L254.43 150.45Q257.11 146.25 259.94 141.91Q262.77 137.57 265.57 133.28Q268.38 128.99 271.06 124.82Q273.75 120.65 276.14 116.84ZM306.67 138.11Q305.50 139.43 304.04 140.21Q302.57 140.99 301.16 140.99Q299.79 140.99 298.82 140.38Q297.84 139.77 297.31 138.94L297.21 138.94Q296.72 140.79 295.40 142.89Q294.09 144.99 292.26 146.74Q290.43 148.50 288.23 149.67Q286.04 150.84 283.74 150.84Q281.65 150.84 280.57 149.62Q279.50 148.40 279.50 146.35Q279.50 145.28 280.04 143.86Q280.57 142.45 281.53 141.01Q282.48 139.57 283.77 138.18Q285.06 136.79 286.57 135.69Q288.09 134.60 289.77 133.94Q291.45 133.28 293.16 133.28Q295.16 133.28 296.26 134.45Q297.35 135.62 297.45 137.47Q297.55 138.60 298.50 139.55Q299.45 140.50 301.11 140.50Q302.57 140.50 303.87 139.77Q305.16 139.04 306.28 137.86ZM282.14 147.52Q282.14 148.79 282.62 149.52Q283.11 150.25 284.09 150.25Q285.40 150.25 286.70 149.55Q287.99 148.84 289.18 147.69Q290.38 146.55 291.40 145.08Q292.43 143.62 293.18 142.06Q293.94 140.50 294.38 139.01Q294.82 137.52 294.82 136.30Q294.82 135.28 294.31 134.57Q293.79 133.87 292.72 133.87Q291.70 133.87 290.52 134.52Q289.35 135.18 288.16 136.26Q286.96 137.33 285.89 138.74Q284.82 140.16 283.96 141.67Q283.11 143.18 282.62 144.69Q282.14 146.21 282.14 147.52ZM315.01 128.01L311.16 133.67L317.60 133.67L317.30 134.26L310.77 134.26Q308.82 137.43 307.28 139.74Q305.74 142.06 304.70 143.74Q303.65 145.43 303.11 146.57Q302.57 147.72 302.57 148.60Q302.57 149.52 303.21 149.89Q303.84 150.25 304.67 150.25Q306.43 150.25 308.55 148.91Q310.67 147.57 312.77 145.62Q314.87 143.67 316.77 141.47Q318.67 139.28 319.99 137.52L320.28 137.72Q318.62 139.82 316.65 142.13Q314.67 144.45 312.57 146.38Q310.48 148.30 308.35 149.57Q306.23 150.84 304.33 150.84Q302.82 150.84 301.72 149.91Q300.62 148.99 300.62 147.33Q300.62 146.21 301.26 144.82Q301.89 143.43 302.91 141.82Q303.94 140.21 305.23 138.30Q306.52 136.40 307.89 134.26L305.26 134.26L305.55 133.67L308.28 133.67L312.09 128.01ZM328.77 135.23Q328.77 134.55 328.40 134.21Q328.04 133.87 327.50 133.87Q326.47 133.87 325.28 134.67Q324.08 135.47 322.91 136.67Q321.74 137.86 320.79 139.23Q319.84 140.60 319.35 141.67Q320.43 141.47 322.04 140.91Q323.65 140.35 325.13 139.52Q326.62 138.69 327.69 137.60Q328.77 136.50 328.77 135.23ZM336.67 137.82Q335.94 139.04 334.84 140.50Q333.74 141.96 332.35 143.40Q330.96 144.84 329.38 146.18Q327.79 147.52 326.08 148.57Q324.38 149.62 322.65 150.23Q320.91 150.84 319.26 150.84Q317.21 150.84 316.08 149.79Q314.96 148.74 314.96 146.79Q314.96 144.65 316.26 142.28Q317.55 139.91 319.55 137.91Q321.55 135.91 323.94 134.60Q326.33 133.28 328.52 133.28Q329.74 133.28 330.43 133.79Q331.11 134.30 331.11 135.28Q331.11 136.45 329.84 137.55Q328.57 138.65 326.74 139.55Q324.91 140.45 322.82 141.16Q320.72 141.86 319.11 142.21Q318.57 143.18 318.23 144.40Q317.89 145.62 317.89 146.84Q317.89 147.43 318.01 147.99Q318.13 148.55 318.40 149.01Q318.67 149.47 319.13 149.77Q319.60 150.06 320.28 150.06Q321.89 150.06 324.06 149.01Q326.23 147.96 328.47 146.21Q330.72 144.45 332.77 142.21Q334.82 139.96 336.28 137.57ZM352.57 116.50Q348.23 123.09 345.01 127.89Q341.79 132.69 339.50 136.11Q337.21 139.52 335.74 141.74Q334.28 143.96 333.45 145.38Q332.62 146.79 332.30 147.62Q331.99 148.45 331.99 149.04Q331.99 150.25 333.06 150.25Q334.28 150.25 335.91 149.25Q337.55 148.25 339.43 146.52Q341.30 144.79 343.25 142.47Q345.21 140.16 347.06 137.52L347.60 137.72Q345.84 140.21 343.89 142.52Q341.94 144.84 340.13 146.55Q337.74 148.79 336.01 149.82Q334.28 150.84 332.86 150.84Q331.35 150.84 330.69 150.16Q330.04 149.47 330.04 148.35Q330.04 147.33 330.40 146.23Q330.77 145.13 331.65 143.60Q332.52 142.06 333.96 139.86Q335.40 137.67 337.52 134.47Q339.64 131.28 342.52 126.87Q345.40 122.45 349.16 116.50Z"/><linearGradient id="gChampagne" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="152"><stop offset="0" stop-color="#F4E3BA"/><stop offset="0.45" stop-color="#DCC08A"/><stop offset="1" stop-color="#B8955A"/></linearGradient><path id="wmGlint" d="M0 -6 C0.25 -0.7 0.7 -0.25 6 0 C0.7 0.25 0.25 0.7 0 6 C-0.25 0.7 -0.7 0.25 -6 0 C-0.7 -0.25 -0.25 -0.7 0 -6 Z"/></defs></svg>
 <a href="#main" class="skip-link">Skip to content</a>
 
 
@@ -2380,16 +2445,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
 
 <nav class="top" id="topnav">
   <a class="nav-brand" href="index.html" aria-label="Stories Hotel — Home">
-    <svg class="logo-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 406 173" focusable="false" aria-hidden="true">
-      <g class="logo-stories" font-family="Optima, Didot, 'Tenor Sans', 'Times New Roman', serif" font-size="50" font-weight="500" letter-spacing="22">
-        <text class="layer-back"   x="55" y="78">STORIES</text>
-        <text class="layer-mid"    x="52" y="75">STORIES</text>
-        <text class="layer-stroke" x="53" y="76">STORIES</text>
-      </g>
-      <text class="logo-hotel" x="181" y="121"
-            font-family="'Snell Roundhand', 'Pinyon Script', 'Brush Script MT', cursive"
-            font-size="29" font-style="italic" letter-spacing="0.5">hotel</text>
-    </svg>
+    <svg class="logo-svg" viewBox="8 0 592 152" focusable="false" aria-hidden="true"><use href="#wmBody" class="wm-body"/><use href="#wmLight" class="wm-light"/><use href="#wmHotel" class="wm-script"/></svg>
   </a>
   <div class="nav-links">
     <a href="rooms.html">Rooms</a>
@@ -2425,6 +2481,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
     </div>
   </div>
 </div>
+<div class="hero-logo" id="heroLogo" aria-hidden="true"><svg class="logo-svg" viewBox="8 0 592 152" focusable="false"><use href="#wmBody" class="wm-body"/><use href="#wmLight" class="wm-light"/><use href="#wmHotel" class="wm-script"/><g class="hl-sparks" fill="#FFFBEE"><g transform="translate(29 6)"><use href="#wmGlint" class="hl-spark" style="animation-delay:0.4s"/></g><g transform="translate(112 4)"><use href="#wmGlint" class="hl-spark" style="animation-delay:1.5s"/></g><g transform="translate(206 12)"><use href="#wmGlint" class="hl-spark" style="animation-delay:2.6s"/></g><g transform="translate(318 5)"><use href="#wmGlint" class="hl-spark" style="animation-delay:3.7s"/></g><g transform="translate(481 4)"><use href="#wmGlint" class="hl-spark" style="animation-delay:4.8s"/></g><g transform="translate(566 9)"><use href="#wmGlint" class="hl-spark" style="animation-delay:5.9s"/></g><g transform="translate(276 116)"><use href="#wmGlint" class="hl-spark" style="animation-delay:3.2s"/></g></g></svg></div>
 <div class="page-view">
 <main id="main">
 
@@ -2441,30 +2498,14 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
   <span class="cr-label" id="crLabel" aria-hidden="true"><span id="crNum">01</span><span class="cr-sep">◆</span><span id="crName">The House</span></span>
 </nav>
 
-<!-- HERO — the photograph in full colour, the copy beside or below it. -->
-<section class="stage photo-hero" id="stage" data-label="01 / The House">
-  <div class="sp-img"></div>
-
-  <div class="sp-body">
-    <div class="sp-kicker"><span class="rule"></span>Budapest VI · Est. 2019<span class="rule"></span></div>
-    <h1 class="sp-ttl"><span class="sp-out">A hotel of <em class="u">Stories,</em><br>quietly told.</span><span class="sp-fill" aria-hidden="true">A hotel of <em class="u">Stories,</em><br>quietly told.</span></h1>
-    <p class="sp-sub">Forty-four rooms, six characters — a small house on Király utca.</p>
-    <div class="sp-acts">
-      <a class="sp-btn-solid" href="https://ibe.sabeeapp.com/v3/p/Stories-Boutique-Hotel?p=063b197ca9a16951" target="_blank" rel="noopener">Book a stay <span aria-hidden="true">&rarr;</span></a>
-      <a class="sp-btn-ghost" href="rooms.html">Explore rooms <span aria-hidden="true">&rarr;</span></a>
-    </div>
-  </div>
-
-  <div class="sp-marq" aria-hidden="true">
-    <div class="sp-track">
-      <span>Forty-four rooms</span><span>Breakfast at Twenty Six</span><span>Bar &amp; lounge</span><span>Garden atrium</span><span>GoActive gym</span><span>District VI · Király utca</span>
-      <span>Forty-four rooms</span><span>Breakfast at Twenty Six</span><span>Bar &amp; lounge</span><span>Garden atrium</span><span>GoActive gym</span><span>District VI · Király utca</span>
-    </div>
-  </div>
+<!-- HERO — the photograph in full colour; the wordmark over it lives outside .page-view (see .hero-logo). -->
+<section class="stage photo-hero sheet" id="stage" data-label="01 / The House">
+  <div class="hero-scene"><div class="sp-img"></div><canvas id="heroHaze" aria-hidden="true"></canvas><canvas id="heroDust" aria-hidden="true"></canvas></div>
+  <h1 class="hero-h1">Stories Hotel Budapest — A hotel of Stories, quietly told.</h1>
 </section>
 
 <!-- INTRO STRIP — editorial reveal as logo shrinks into nav -->
-<section class="intro-strip" id="intro" data-label="01 / The House">
+<section class="intro-strip sheet" id="intro" data-label="01 / The House">
   <div class="intro-inner">
     <div class="intro-text">
       <div class="overline"><span>I</span><span>·</span><span>Stories Hotel · Budapest VI · Király utca 26</span></div>
@@ -2491,7 +2532,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
 </section>
 
 <!-- ROOMS CINEMA — single static panel + click-driven gallery (alma-style) -->
-<section class="rooms-cinema" id="roomsCinema" data-label="02 / Rooms">
+<section class="rooms-cinema sheet" id="roomsCinema" data-label="02 / Rooms">
 
   <div class="room-stage" id="roomStage" data-active="presidential">
 
@@ -2592,6 +2633,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
 </section>
 
 <!-- LITTLE LUXURIES — lamp scene + plate + body, after the rooms (client, 2026-11-18) -->
+<div class="sheet lux-sheet">
 <section class="spotlight-bridge" id="ritualsSpotlight" data-label="03 / Little Luxuries" aria-hidden="true">
   <div class="spotlight-sticky">
     <div class="spotlight-photo"></div>
@@ -2647,11 +2689,12 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
     </div>
   </div>
 </section>
+</div>
 
 <!-- BREAKFAST COFFEE → DANUBE SEQUENCE — one continuous cinematic scene:
      breakfast photo → coffee spill (120f) → breakfast facts → coffee swirl
      morphs into the Danube (60f) → Budapest photo → neighbourhood titles. -->
-<section class="bk-coffee-scene" data-label="04 / Breakfast" id="breakfast">
+<section class="bk-coffee-scene sheet" data-label="04 / Breakfast" id="breakfast">
   <div class="bk-coffee-stage">
     <div class="bk-photo-bg" aria-hidden="true"></div>
     <canvas class="bk-coffee-canvas" id="bkCoffeeCanvas" aria-hidden="true"></canvas>
@@ -2720,7 +2763,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
   </div>
 </section>
 <!-- TRUST GRID — reasons to book direct, before the reservation plate -->
-<section class="trust-grid">
+<section class="trust-grid sheet">
   <div class="trust-inner">
     <div class="trust-head">
       <div>
@@ -2775,7 +2818,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
 </section>
 
 <!-- RESERVE -->
-<section class="reserve-plate" id="reserve" data-label="06 / Reservations">
+<section class="reserve-plate sheet" id="reserve" data-label="06 / Reservations">
   <div class="reserve-inner">
     <div class="reserve-over">06 / Reservations</div>
     <h2 class="hg hg-words">Begin <em class="u">your</em><br>Budapest chapter.</h2>
@@ -3355,15 +3398,14 @@ window.whenLibsReady = function (fn) {
   var stage  = document.getElementById('roomStage');
   if (cinema && stage) {
     var ROOM_COLORS = {
-      // First and last set the seams (client, 2026-11-18): the first room is the
-      // green of the section above, so the two run together; the last is the
-      // house wine, which fades on into the dark of the lamp scene.
-      'presidential': { bg: '#123524', ink: '#EDE7DA' },
+      // Back to the original colours to compare the seams (client, 2026-12-08);
+      // the green-first / wine-last version is in d1123af.
+      'presidential': { bg: '#4F0014', ink: '#EDE7DA' },
       'king':         { bg: '#B0CABA', ink: '#0B1410' },   // pastel sage green, ink letters
       'junior':       { bg: '#B0B0AB', ink: '#0B1410' },   // warm pastel grey, ink letters
       'deluxe':       { bg: '#A3BAC9', ink: '#0B1410' },   // pastel slate blue, ink letters
       'deluxe-queen': { bg: '#D4B0B0', ink: '#0B1410' },   // dusty rose, ink letters
-      'superior':     { bg: '#4F0014', ink: '#EDE7DA' }    // house wine, paper letters
+      'superior':     { bg: '#EDE7DA', ink: '#0B1410' }    // paper / site background, ink letters
     };
     var listButtons = stage.querySelectorAll('.room-list button');
     var galleries   = stage.querySelectorAll('.room-gallery');
@@ -3591,11 +3633,43 @@ body.classList.toggle('in-cinema', e.isIntersecting);
 </script>
 
 <script>
-/* HERO — entrance (prep→reflow→go): visible by default, hidden and revealed
-   only once mounted, so a paused tab never freezes it invisible. */
+/* HERO — the wordmark, large in the middle of the photo, shrinks and flies into
+   its place in the bar as the first screen scrolls away (over the first 60% of
+   a screen, eased). One transform per frame on a fixed layer, nothing that
+   triggers layout; the bar's own wordmark takes over once it lands. */
 (function () {
-  var hero = document.getElementById('stage');
-  if (hero && !matchMedia('(prefers-reduced-motion: reduce)').matches) { hero.classList.add('prep'); void hero.offsetWidth; hero.classList.add('go'); }
+  var fly = document.getElementById('heroLogo');
+  var dock = document.querySelector('nav.top .nav-brand .logo-svg');
+  var root = document.documentElement;
+  if (!fly || !dock || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  root.classList.add('hl-fly');
+  var target = null, w0 = 1, docked = null, ticking = false;
+  function measure () {
+    var r = dock.getBoundingClientRect();
+    target = { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width };
+    w0 = fly.offsetWidth || 1;
+  }
+  function frame () {
+    ticking = false;
+    if (!target) measure();
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var p = Math.min(1, Math.max(0, window.scrollY / (vh * 0.6)));
+    var e = p * p * (3 - 2 * p);
+    var x = vw / 2 + (target.x - vw / 2) * e;
+    var y = vh / 2 + (target.y - vh / 2) * e;
+    var s = 1 + (target.w / w0 - 1) * e;
+    fly.style.transform = 'translate3d(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px,0) scale(' + s.toFixed(4) + ') translate(-50%,-50%)';
+    // the shadowed faces: black over the photo, the bar's bronze on landing
+    fly.style.setProperty('--wm-dark', 'rgb(' + Math.round(42 + 48 * e) + ',' + Math.round(31 + 43 * e) + ',' + Math.round(14 + 34 * e) + ')');
+    var d = p >= 1;
+    if (d !== docked) { docked = d; root.classList.toggle('hl-docked', d); }
+  }
+  function request () { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
+  window.addEventListener('scroll', request, { passive: true });
+  window.addEventListener('resize', function () { target = null; request(); }, { passive: true });
+  window.addEventListener('load', function () { target = null; request(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { target = null; request(); });
+  frame();
 })();
 </script>
 <script>
@@ -4268,6 +4342,168 @@ body.classList.toggle('in-cinema', e.isIntersecting);
     });
   }, { rootMargin: '0px 0px -12% 0px', threshold: 0.6 });
   Array.prototype.forEach.call(words, function (w) { io.observe(w); });
+})();
+</script>
+<script>
+/* SHEETS (trial, 2026-12-08) — every <main> section with class "sheet" becomes a
+   card: its height goes into --sh for the sticky rule, and each card stacks
+   above the one before it. */
+(function () {
+  var sheets = document.querySelectorAll('main > .sheet');
+  if (!sheets.length) return;
+  document.documentElement.classList.add('sheets');
+  function set () { Array.prototype.forEach.call(sheets, function (el, i) { el.style.setProperty('--sh', el.offsetHeight + 'px'); el.style.zIndex = String(i + 1); }); }
+  set();
+  if ('ResizeObserver' in window) { var ro = new ResizeObserver(set); Array.prototype.forEach.call(sheets, function (el) { ro.observe(el); }); }
+  window.addEventListener('load', set);
+})();
+</script>
+<script>
+/* HERO DUST — see HERO LIFE in the styles. */
+/* DUST IN THE LIGHT — motes drifting in the sunbeams of the photograph.
+   The beams are drawn in the photo's own pixels (2400×1600) and mapped to the
+   screen the way background-size: cover places the photo, so the light stays on
+   the light at any window size. Two layers:
+   • haze — the beam itself, a faint warm shaft with a few long rays,
+     brightest at the skylight, painted once per resize;
+   • dust — motes at three depths: far ones tiny and sharp, near ones larger,
+     soft and dim (out of focus). They drift on a slow swirling current with a
+     gentle rise, and are lit only where the beam is: they brighten as they
+     cross into it and fade as they leave, glinting now and then as they turn. */
+(function () {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var photo = document.querySelector('.photo-hero .sp-img'), haze = document.getElementById('heroHaze'), dust = document.getElementById('heroDust');
+  if (!photo || !haze || !dust) return;
+  var hx = haze.getContext('2d'), dx = dust.getContext('2d');
+  var IW = 2400, IH = 1600;
+  /* beams in photo pixels: the skylight down to the patch it throws on the left
+     wall, and the window out of frame on the right down to the patch on the back wall */
+  var BEAMS = [
+    { poly: [[1360,165],[1440,245],[1080,720],[720,1085],[610,1215],[420,1010],[850,640]], from: [1250,330], to: [560,1100], power: 1 },
+    { poly: [[2120,430],[2400,340],[2400,1110],[1940,840]], from: [2330,430], to: [2120,980], power: 0.32 }
+  ];
+  var W = 0, H = 0, dpr = 1, s = 1, ox = 0, oy = 0, beams = [], motes = [], sprites = [], bbox = null;
+  function toScreen (p) { return [ox + p[0] * s, oy + p[1] * s]; }
+  function sdPoly (x, y, P) {     /* signed distance to a polygon: negative inside */
+    var d = Infinity, inside = false;
+    for (var i = 0, j = P.length - 1; i < P.length; j = i++) {
+      var ax = P[j][0], ay = P[j][1], bx = P[i][0], by = P[i][1], ex = bx - ax, ey = by - ay;
+      var t = Math.max(0, Math.min(1, ((x - ax) * ex + (y - ay) * ey) / (ex * ex + ey * ey)));
+      var qx = ax + t * ex - x, qy = ay + t * ey - y; d = Math.min(d, qx * qx + qy * qy);
+      if ((ay > y) !== (by > y) && x < (bx - ax) * (y - ay) / (by - ay) + ax) inside = !inside;
+    }
+    return (inside ? -1 : 1) * Math.sqrt(d);
+  }
+  /* how lit a point is: soft-edged inside a beam, stronger near the window */
+  function light (x, y) {
+    var best = 0;
+    for (var k = 0; k < beams.length; k++) {
+      var b = beams[k], sd = sdPoly(x, y, b.P);
+      if (sd > b.soft) continue;
+      var edge = Math.min(1, Math.max(0, (b.soft - sd) / (2 * b.soft)));
+      edge = edge * edge * (3 - 2 * edge);
+      var ax = b.to[0] - b.from[0], ay = b.to[1] - b.from[1];
+      var t = Math.max(0, Math.min(1, ((x - b.from[0]) * ax + (y - b.from[1]) * ay) / (ax * ax + ay * ay)));
+      best = Math.max(best, edge * b.power * (1 - 0.45 * t));
+    }
+    return best;
+  }
+  function makeSprite (soft) {     /* a pre-rendered mote: a sharp core, or a soft out-of-focus disc */
+    var c = document.createElement('canvas'), n = 64; c.width = c.height = n; var x = c.getContext('2d');
+    var g = x.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
+    if (soft) { g.addColorStop(0, 'rgba(255,246,226,0.55)'); g.addColorStop(0.55, 'rgba(255,246,226,0.42)'); g.addColorStop(0.8, 'rgba(255,240,214,0.18)'); g.addColorStop(1, 'rgba(255,240,214,0)'); }
+    else { g.addColorStop(0, 'rgba(255,252,240,1)'); g.addColorStop(0.18, 'rgba(255,246,226,0.85)'); g.addColorStop(0.45, 'rgba(255,236,200,0.22)'); g.addColorStop(1, 'rgba(255,236,200,0)'); }
+    x.fillStyle = g; x.fillRect(0, 0, n, n); return c;
+  }
+  function spawn (m, anywhere) {
+    for (var t = 0; t < 30; t++) {
+      var x = bbox.x0 + Math.random() * (bbox.x1 - bbox.x0), y = bbox.y0 + Math.random() * (bbox.y1 - bbox.y0);
+      if (light(x, y) > 0.02 || t === 29) {
+        var z = Math.pow(Math.random(), 1.8);                 /* mostly far, a few near */
+        m.x = x; m.y = y; m.z = z;
+        m.r = z < 0.75 ? (0.55 + z * 1.3) * Math.max(1, s * 2.2) : (2.4 + (z - 0.75) * 10) * Math.max(1, s * 2.2);
+        m.soft = z >= 0.75;
+        m.ph = Math.random() * 6.283; m.sp = 0.4 + Math.random() * 1.6;      /* turning: twinkle phase and speed */
+        m.fl = Math.random() * 6.283; m.fs = 0.15 + Math.random() * 0.35;    /* rare glint */
+        m.a = anywhere ? 1 : 0;                                              /* fade in when born */
+        return m;
+      }
+    }
+    return m;
+  }
+  function layout () {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = dust.clientWidth; H = dust.clientHeight;
+    [haze, dust].forEach(function (c) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); });
+    hx.setTransform(dpr, 0, 0, dpr, 0, 0); dx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var pos = getComputedStyle(photo).backgroundPosition.split(' ').map(function (v) { return parseFloat(v) / 100; });
+    s = Math.max(W / IW, H / IH); ox = (W - IW * s) * (isNaN(pos[0]) ? 0.5 : pos[0]); oy = (H - IH * s) * (isNaN(pos[1]) ? 0.38 : pos[1]);
+    beams = BEAMS.map(function (b) { return { P: b.poly.map(toScreen), from: toScreen(b.from), to: toScreen(b.to), power: b.power, soft: Math.max(18, 70 * s) }; });
+    bbox = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+    beams.forEach(function (b) { b.P.forEach(function (p) { bbox.x0 = Math.min(bbox.x0, p[0]); bbox.y0 = Math.min(bbox.y0, p[1]); bbox.x1 = Math.max(bbox.x1, p[0]); bbox.y1 = Math.max(bbox.y1, p[1]); }); });
+    bbox.x0 = Math.max(-40, bbox.x0 - 40); bbox.y0 = Math.max(-40, bbox.y0 - 40); bbox.x1 = Math.min(W + 40, bbox.x1 + 40); bbox.y1 = Math.min(H + 40, bbox.y1 + 40);
+    paintHaze();
+    var area = (bbox.x1 - bbox.x0) * (bbox.y1 - bbox.y0), n = Math.round(Math.max(120, Math.min(380, area / 1700)));
+    motes = []; for (var i = 0; i < n; i++) motes.push(spawn({}, true));
+  }
+  function paintHaze () {
+    hx.clearRect(0, 0, W, H);
+    beams.forEach(function (b) {
+      /* the shaft: warm light along the beam, fading away from the window, edges blurred */
+      var g = hx.createLinearGradient(b.from[0], b.from[1], b.to[0], b.to[1]);
+      g.addColorStop(0, 'rgba(255,244,222,' + (0.30 * b.power).toFixed(3) + ')');
+      g.addColorStop(0.55, 'rgba(255,240,214,' + (0.16 * b.power).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(255,236,206,' + (0.06 * b.power).toFixed(3) + ')');
+      hx.save(); hx.fillStyle = g;
+      hx.beginPath(); b.P.forEach(function (p, i) { if (i) hx.lineTo(p[0], p[1]); else hx.moveTo(p[0], p[1]); }); hx.closePath(); hx.fill();
+      /* a few long rays inside it */
+      hx.globalCompositeOperation = 'lighter';
+      var ax = b.to[0] - b.from[0], ay = b.to[1] - b.from[1], len = Math.sqrt(ax * ax + ay * ay), nx = -ay / len, ny = ax / len;
+      for (var r = 0; r < 7; r++) {
+        var off = (r / 6 - 0.5) * 0.7 * len * 0.45, w = (6 + Math.random() * 18) * Math.max(0.5, s * 1.6), a = (0.05 + Math.random() * 0.07) * b.power;
+        var rg = hx.createLinearGradient(b.from[0], b.from[1], b.to[0], b.to[1]);
+        rg.addColorStop(0, 'rgba(255,248,230,' + a.toFixed(3) + ')'); rg.addColorStop(1, 'rgba(255,248,230,0)');
+        hx.fillStyle = rg; hx.beginPath();
+        hx.moveTo(b.from[0] + nx * (off - w), b.from[1] + ny * (off - w)); hx.lineTo(b.from[0] + nx * (off + w), b.from[1] + ny * (off + w));
+        hx.lineTo(b.to[0] + nx * (off * 1.6 + w * 2), b.to[1] + ny * (off * 1.6 + w * 2)); hx.lineTo(b.to[0] + nx * (off * 1.6 - w * 2), b.to[1] + ny * (off * 1.6 - w * 2));
+        hx.closePath(); hx.fill();
+      }
+      hx.restore();
+    });
+  }
+  sprites = [makeSprite(false), makeSprite(true)];
+  var last = performance.now(), T = 0, running = true;
+  function frame (now) {
+    if (!running) return;
+    var dt = Math.min(0.05, (now - last) / 1000); last = now; T += dt;
+    dx.clearRect(0, 0, W, H); dx.globalCompositeOperation = 'lighter';
+    var k = Math.max(0.6, s * 2.2);                     /* speeds scale with the photo */
+    for (var i = 0; i < motes.length; i++) {
+      var m = motes[i];
+      /* a slow swirling current plus a gentle rise; near motes move more (parallax) */
+      var sp = (0.5 + m.z * 1.4) * k;
+      var u = Math.sin(m.y * 0.006 + T * 0.23 + m.ph) * 7 + Math.sin(m.y * 0.017 - T * 0.11) * 3 + 2.5;
+      var v = Math.cos(m.x * 0.005 + T * 0.19 + m.fl) * 5 + Math.cos(m.x * 0.013 + T * 0.07) * 2.5 - 4;
+      m.x += u * sp * dt; m.y += v * sp * dt; m.ph += dt * m.sp; m.fl += dt * m.fs;
+      if (m.x < bbox.x0 || m.x > bbox.x1 || m.y < bbox.y0 || m.y > bbox.y1) { spawn(m, false); continue; }
+      m.a = Math.min(1, m.a + dt * 0.6);
+      var L = light(m.x, m.y); if (L <= 0.01) continue;
+      var tw = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(m.ph));
+      var flash = Math.pow(Math.max(0, Math.sin(m.fl)), 60) * 1.6;           /* a brief glint as a flake turns */
+      var a = L * m.a * (m.soft ? 0.26 : 1) * (tw + flash);
+      if (a < 0.01) continue;
+      var r = m.r * (m.soft ? 1 : (1 + flash * 0.6)), sz = r * (m.soft ? 2.6 : 3.4);
+      dx.globalAlpha = Math.min(1, a);
+      dx.drawImage(sprites[m.soft ? 1 : 0], m.x - sz / 2, m.y - sz / 2, sz, sz);
+    }
+    dx.globalAlpha = 1;
+    requestAnimationFrame(frame);
+  }
+  layout();
+  window.addEventListener('resize', layout);
+  /* rest when the hero is out of sight */
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { var vis = e[0].isIntersecting; if (vis && !running) { running = true; last = performance.now(); requestAnimationFrame(frame); } running = vis; }).observe(dust);
+  requestAnimationFrame(frame);
 })();
 </script>
 </body>
