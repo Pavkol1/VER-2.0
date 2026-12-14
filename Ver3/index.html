@@ -1780,8 +1780,9 @@ body.bk-static .dn-detail .neigh-map { height: min(70vh, 460px); }
 .neigh-leaflet .leaflet-control-zoom a:first-child { border-radius: 4px 4px 0 0; }
 .neigh-leaflet .leaflet-control-zoom a:last-child { border-radius: 0 0 4px 4px; border-top: none; }
 .neigh-leaflet .leaflet-control-zoom a:hover { background: var(--accent); color: var(--ink); }
-.neigh-leaflet .leaflet-control-attribution {
-  background: rgba(8,16,12,0.66); color: rgba(237,231,218,0.5);
+/* leaflet.css arrives after this block, so the extra class is what wins */
+.neigh-leaflet.leaflet-container .leaflet-control-attribution {
+  background: rgba(8,16,12,0.82); color: rgba(237,231,218,0.72);
   font: 400 9px/1.5 'JetBrains Mono', monospace; padding: 2px 8px;
 }
 .neigh-leaflet .leaflet-control-attribution a { color: rgba(237,231,218,0.72); }
@@ -2394,8 +2395,8 @@ a.tc-note:hover { color: var(--tg-ink); }
   },
   "geo": {
     "@type": "GeoCoordinates",
-    "latitude": 47.4988,
-    "longitude": 19.0598
+    "latitude": 47.49957,
+    "longitude": 19.05877
   },
   "starRating": {
     "@type": "Rating",
@@ -2764,13 +2765,13 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
     <div class="dn-detail" aria-hidden="false">
   <div class="neigh-grid">
     <div class="ix">
-      <span class="n">01</span><span class="pl">Gerbeaud <em>—</em></span><span class="k">1858 · Coffee &amp; confectionery</span><span class="d">8 min</span>
+      <span class="n">01</span><span class="pl">Gerbeaud <em>—</em></span><span class="k">1858 · Coffee &amp; confectionery</span><span class="d">10 min</span>
       <span class="n">02</span><span class="pl">Opera House <em>—</em></span><span class="k">Andrássy út · Restored 2022</span><span class="d">6 min</span>
-      <span class="n">03</span><span class="pl">Szimpla Kert <em>—</em></span><span class="k">The original ruin bar</span><span class="d">4 min</span>
-      <span class="n">04</span><span class="pl">Rumbach Synagogue <em>—</em></span><span class="k">Jewish Quarter</span><span class="d">3 min</span>
-      <span class="n">05</span><span class="pl">Gozsdu Udvar <em>—</em></span><span class="k">Seven connected courtyards</span><span class="d">5 min</span>
-      <span class="n">06</span><span class="pl">Dobrumba <em>—</em></span><span class="k">Levantine, Dob utca</span><span class="d">7 min</span>
-      <span class="n">07</span><span class="pl">Mazel Tov <em>—</em></span><span class="k">Garden, Middle-Eastern</span><span class="d">4 min</span>
+      <span class="n">03</span><span class="pl">Szimpla Kert <em>—</em></span><span class="k">The original ruin bar</span><span class="d">7 min</span>
+      <span class="n">04</span><span class="pl">Rumbach Synagogue <em>—</em></span><span class="k">Jewish Quarter</span><span class="d">5 min</span>
+      <span class="n">05</span><span class="pl">Gozsdu Udvar <em>—</em></span><span class="k">Seven connected courtyards</span><span class="d">3 min</span>
+      <span class="n">06</span><span class="pl">Dobrumba <em>—</em></span><span class="k">Levantine, Dob utca</span><span class="d">6 min</span>
+      <span class="n">07</span><span class="pl">Mazel Tov <em>—</em></span><span class="k">Garden, Middle-Eastern</span><span class="d">9 min</span>
     </div>
     <div class="neigh-map">
       <div id="neighMap" class="neigh-leaflet" role="img"
@@ -3662,16 +3663,18 @@ window.penSketch = function (host, data, o) {
   function initMap () {
   if (typeof L === 'undefined') return;
 
-  var HOTEL = [47.4988, 19.0598];
+  // From OpenStreetMap (checked 2026-12-14): the street door where it is mapped,
+  // otherwise the business or the front of its building; Gozsdu Udvar is mid-passage.
+  var HOTEL = [47.49957, 19.05877];
   var places = [
     { name: 'Stories Hotel',         tag: 'Király utca 26',  walk: 'You are here', hotel: true, ll: HOTEL,             desc: 'The Twenty Six building — your base in District VI.' },
-    { name: 'Gerbeaud',              tag: 'Coffeehouse',     walk: '8 min walk',   ll: [47.4965, 19.0508], desc: 'Vörösmarty tér · 1858. The grand café of the Pest side.' },
-    { name: 'Hungarian State Opera', tag: 'Culture',         walk: '6 min walk',   ll: [47.5025, 19.0577], desc: 'Andrássy út 22. Neo-Renaissance interior, restored 2022.' },
-    { name: 'Szimpla Kert',          tag: 'Ruin bar',        walk: '4 min walk',   ll: [47.4972, 19.0640], desc: 'The original ruin bar. Kazinczy utca 14.' },
-    { name: 'Rumbach Synagogue',     tag: 'Jewish Quarter',  walk: '3 min walk',   ll: [47.4975, 19.0583], desc: 'Moorish revival, restored 2021 — the smaller of the three.' },
-    { name: 'Gozsdu Udvar',          tag: 'Courtyards',      walk: '5 min walk',   ll: [47.4974, 19.0601], desc: 'Seven connected courtyards between Király and Dob utca.' },
-    { name: 'Dobrumba',              tag: 'Levantine',       walk: '7 min walk',   ll: [47.4968, 19.0579], desc: 'Levantine cooking, Dob utca 5. Book ahead on weekends.' },
-    { name: 'Mazel Tov',             tag: 'Garden bar',      walk: '4 min walk',   ll: [47.5000, 19.0670], desc: 'Akácfa utca 47. Middle-Eastern food, glass-roofed garden.' }
+    { name: 'Gerbeaud',              tag: 'Coffeehouse',     walk: '10 min walk',   ll: [47.49701, 19.05034], desc: 'Vörösmarty tér · 1858. The grand café of the Pest side.' },
+    { name: 'Hungarian State Opera', tag: 'Culture',         walk: '6 min walk',   ll: [47.50247, 19.05868], desc: 'Andrássy út 22. Neo-Renaissance interior, restored 2022.' },
+    { name: 'Szimpla Kert',          tag: 'Ruin bar',        walk: '7 min walk',   ll: [47.49693, 19.06331], desc: 'The original ruin bar. Kazinczy utca 14.' },
+    { name: 'Rumbach Synagogue',     tag: 'Jewish Quarter',  walk: '5 min walk',   ll: [47.49778, 19.05892], desc: 'Moorish revival, restored 2021 — the smaller of the three.' },
+    { name: 'Gozsdu Udvar',          tag: 'Courtyards',      walk: '3 min walk',   ll: [47.49834, 19.05939], desc: 'Seven connected courtyards between Király and Dob utca.' },
+    { name: 'Dobrumba',              tag: 'Levantine',       walk: '6 min walk',   ll: [47.49690, 19.05991], desc: 'Levantine cooking, Dob utca 5. Book ahead on weekends.' },
+    { name: 'Mazel Tov',             tag: 'Garden bar',      walk: '9 min walk',   ll: [47.50023, 19.06562], desc: 'Akácfa utca 47. Middle-Eastern food, glass-roofed garden.' }
   ];
 
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

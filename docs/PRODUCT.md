@@ -65,7 +65,7 @@ Guests evaluate the hotel from a phone or laptop before arrival, and the neighbo
 
 - **Photography:** per-room galleries for all six types, plus bar, gym, coworking, breakfast and facade imagery, in `Ver3/assets/photos/` and `Ver3/assets/brand/`.
 - **Generated motion:** a coffee-pour frame sequence, a coffee→Danube morph clip and a crane-to-sky clip, all AI-generated, in `Ver3/assets/coffee/` and `Ver3/assets/brand/`. Their provenance matters: they are illustrative atmosphere, not documentary photographs of the hotel.
-- **Neighbourhood data:** seven walking destinations with names, categories and walking times, plotted on an interactive map. The map coordinates were estimated, not surveyed, and are flagged for verification.
+- **Neighbourhood data:** seven walking destinations with names, categories and walking times, plotted on an interactive map. The map coordinates come from OpenStreetMap and were checked at building level on 2026-12-14 (before that they were estimates, 55–150 m off).
 
 **Absent — must not be fabricated:** guest testimonials, review scores, press coverage, awards, customer counts, occupancy or revenue figures, and room rates. No future work may invent them.
 

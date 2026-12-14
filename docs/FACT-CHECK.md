@@ -154,6 +154,11 @@ No WhatsApp number appears anywhere on the site. +36 20 318 0027 WA number
 🟡 **3.1** Walking times to the seven neighbourhood places (3–18 min). `PRODUCT.md`
 notes the map coordinates were **estimated, not surveyed**. Worth walking once
 with a phone, or accepting them as approximate. it is okay approx
+> **Coordinates corrected 2026-12-14** from OpenStreetMap, hotel included.
+> **Walking times corrected the same day**, approved by the client, from walking routes
+> starting at the hotel door: Gerbeaud 10 min (was 8; agrees with "ten minutes from
+> Vörösmarty tér" on the contact page), Opera 6, Szimpla 7 (was 4), Rumbach 5 (was 3),
+> Gozsdu 3 (was 5), Dobrumba 6 (was 7), Mazel Tov 9 (was 4). Spíler follows Gozsdu: 3.
 🟡 **3.2** Gerbeaud "1858", Rumbach synagogue "1872", Opera "restored 2022",
 Dohány Street synagogue "largest in Europe", Hunyadi tér market "since the 1890s".
 Historically these check out, but they are claims about other businesses. - didnt het what you need from me 
