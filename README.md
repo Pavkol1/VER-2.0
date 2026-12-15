@@ -29,3 +29,13 @@ Do not copy archived HTML over active pages.
 `main` is both the working branch and production: pushing it deploys the
 public site within seconds. Older branches (`feature/room-service`,
 `claude/wonderful-mclaren-d67b3f`) are behind `main` and not in use.
+
+### Browser regression checks
+
+Run `node tools/test_browser.cjs chrome firefox webkit` from the repository root
+with Playwright available on Node's module path and the corresponding browsers
+already provisioned. Pass individual names to test a subset, or use `chromium`
+for Playwright's bundled Chromium. WebKit exercises the engine used by Safari.
+The suite starts a temporary loopback server, applies the production CSP, blocks
+external requests, and tests both languages and both motion preferences.
+Use `VERBOSE=1` to print the page being checked. No booking or email is sent.

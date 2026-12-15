@@ -31,9 +31,7 @@
    (html.pt-in) so the sweep panel can exit over the first paint. */
 (function () { try { if (sessionStorage.getItem('pt') === '1') { sessionStorage.removeItem('pt'); document.documentElement.classList.add('pt-in'); } } catch (e) {} })();
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400..900;1,400..900&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,400..600;1,400..600&family=Tenor+Sans&family=Pinyon+Script&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
 <style>
 :root {
   --ink:     #0B1410;
@@ -90,15 +88,15 @@ footer::before { content: ""; position: absolute; inset: 0; background: url('../
 footer::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(9,11,10,0.3) 0%, rgba(8,10,9,0.74) 100%); z-index: -1; }
 .foot-grid { position: relative; width: 100%; max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: clamp(32px, 4vw, 56px); padding-bottom: 40px; border-bottom: 1px solid rgba(255,255,255,0.1); }
 .foot-grid h3 { font-family: 'Libre Caslon Text', serif; font-size: 28px; color: #fff; font-weight: 500; }
-.foot-grid .sub { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(255,255,255,0.4); margin: 8px 0 24px; }
+.foot-grid .sub { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(255,255,255,0.74); margin: 8px 0 24px; }
 .foot-grid address { font-style: normal; font-size: 14px; line-height: 1.65; color: rgba(255,255,255,0.7); margin-bottom: 14px; }
 .foot-grid a.ph { font-size: 14px; color: rgba(255,255,255,0.88); border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 1px; display: inline-block; margin-bottom: 4px; }
 .foot-grid a.ph:hover { color: var(--accent); border-bottom-color: var(--accent); }
-.foot-grid h4 { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 18px; font-weight: 400; }
+.foot-grid h4 { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(255,255,255,0.74); margin-bottom: 18px; font-weight: 400; }
 .foot-grid ul { list-style: none; }
 .foot-grid li a { font-family: 'Libre Caslon Text', serif; font-size: 15px; color: rgba(255,255,255,0.8); padding: 5px 0; display: inline-block; transition: color 0.3s var(--ease), padding-left 0.3s var(--ease); }
 .foot-grid li a:hover { color: var(--accent); padding-left: 5px; }
-.foot-bar { width: 100%; max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255,255,255,0.35); }
+.foot-bar { width: 100%; max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255,255,255,0.74); }
 
 @media (max-width: 1024px) {
   .nav-links { display: none; }
@@ -344,7 +342,7 @@ body.menu-open nav.top { transform: none !important; }
 }
 .skip-link:focus { top: 16px; outline: 2px solid var(--accent); outline-offset: 2px; }
 .foot-lang { display: inline-flex; gap: 10px; align-items: center; }
-.foot-lang a { color: rgba(255,255,255,0.35); border-bottom: 1px solid transparent; transition: color 0.3s var(--ease), border-color 0.3s var(--ease); }
+.foot-lang a { color: rgba(255,255,255,0.74); border-bottom: 1px solid transparent; transition: color 0.3s var(--ease), border-color 0.3s var(--ease); }
 .foot-lang a:hover { color: var(--accent); border-bottom-color: var(--accent); }
 .foot-lang a[aria-current="true"] { color: rgba(255,255,255,0.82); }
 .foot-lang .sep { opacity: 0.4; }
@@ -398,7 +396,7 @@ body.menu-open nav.top { transform: none !important; }
   .legal-nav a { border-top: none; display: flex; align-items: center; min-height: 44px; }
 }
 .foot-legal { display: inline-flex; gap: 10px; align-items: center; }
-.foot-legal a { color: rgba(255,255,255,0.35); border-bottom: 1px solid transparent; transition: color 0.3s var(--ease), border-color 0.3s var(--ease); }
+.foot-legal a { color: rgba(255,255,255,0.74); border-bottom: 1px solid transparent; transition: color 0.3s var(--ease), border-color 0.3s var(--ease); }
 .foot-legal a:hover { color: var(--accent); border-bottom-color: var(--accent); }
 .foot-legal a[aria-current="true"] { color: rgba(255,255,255,0.82); }
 .foot-legal .sep { opacity: 0.4; }
@@ -429,6 +427,14 @@ body.menu-open nav.top { transform: none !important; }
 @media (pointer: coarse) {
   .foot-bar a, .logo-mark { position: relative; }
   .foot-bar a::after, .logo-mark::after { content: ""; position: absolute; inset: -9px 0; }
+}
+/* Keep keyboard focus visible even when the scrolling header retracts. */
+body.nav-hidden nav.top:focus-within,
+body.nav-hidden .logo-stage:focus-within { transform: none; opacity: 1; }
+:focus-visible { outline: 2px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 5px #123524; }
+@media (pointer: coarse) {
+  .foot-bar a, .foot-grid li a { display: inline-flex; align-items: center; min-height: 44px; }
+  .foot-bar a::after { content: none; }
 }
 </style>
 </head>
@@ -545,11 +551,11 @@ body.menu-open nav.top { transform: none !important; }
       <section class="legal-sec" id="s6">
         <h2><span class="n">06</span>Adattovábbítás az EGT-n kívülre</h2>
       <p>Saját célból nem továbbítunk személyes adatot az Európai Gazdasági Térségen kívülre.</p>
-      <p>Két technikai kivételt érdemes néven nevezni. A weboldalunk tárhelyét a Netlify, egy egyesült államokbeli vállalat biztosítja, amely az EU–USA adatvédelmi keret és általános szerződési feltételek alapján kezel adatot. A betűtípusok a Google Fontsból, a negyed térképének csempéi a CARTO szolgáltatásból töltődnek be; mindkét esetben az Ön böngészője közvetlenül fordul ezekhez a szolgáltatásokhoz, amelyek így látják az IP-címét. Foglalási, vendég- vagy kapcsolatfelvételi adatot nem küldünk nekik.</p>
+      <p>Két technikai kivételt érdemes néven nevezni. A weboldalunk tárhelyét a Netlify, egy egyesült államokbeli vállalat biztosítja, amely az EU–USA adatvédelmi keret és általános szerződési feltételek alapján kezel adatot. A betűtípusokat saját weboldalunkról töltjük be. A térképek betöltésekor böngészője közvetlenül a CARTO szolgáltatástól kéri le a térképcsempéket, így a CARTO látja az Ön IP-címét. Foglalási, vendég- vagy kapcsolatfelvételi adatot nem küldünk a CARTO részére.</p>
       </section>
       <section class="legal-sec" id="s7">
         <h2><span class="n">07</span>Sütik és a weboldal</h2>
-      <p><strong>Ezen az oldalon nincs analitika és nincs hirdetés.</strong> Nincs Google Analytics, nincs Facebook-pixel, nincs remarketingkód és nincs harmadik féltől származó nyomkövető süti sehol az oldalon. Nem építünk profilt, és automatizált döntéshozatal sem történik.</p><p>Az oldal három értéket tárol a böngészőjében, mindhármat kizárólag működési célból:</p><div class="legal-scroll"><table class="legal-table"><thead><tr><th>Mi</th><th>Hol</th><th>Miért</th></tr></thead><tbody><tr><td><code>storiesWelcomed</code></td><td>localStorage</td><td>Megjegyzi, hogy már látta a nyitóanimációt, így a visszatérő látogató átugorja. Személyes adatot nem tartalmaz.</td></tr><tr><td><code>rs-eur-rate</code></td><td>localStorage</td><td>Az aznapi euró-árfolyamot tárolja a szobaszerviz-oldalhoz, hogy az árak ne minden látogatáskor új lekérésre várjanak. Személyes adatot nem tartalmaz.</td></tr><tr><td><code>pt</code></td><td>sessionStorage</td><td>Egy látogatáson belül átviszi az oldalátmenet állapotát egyik oldalról a másikra. A fül bezárásakor törlődik.</td></tr></tbody></table></div><p>Mivel egyik sem szolgál nyomkövetést, hirdetést vagy profilalkotást, nem esnek a hozzájárulási kötelezettség alá, és sütisáv sem jelenik meg.</p><p>Az oldal megjelenítése közben a böngészője két külső szolgáltatáshoz is fordul: a Google Fontshoz a betűtípusokért, és a CARTO-hoz a térképcsempékért a negyed oldalán — az utóbbihoz csak akkor, ha a térképig görget. Ezek a szolgáltatások egy szokásos webes kérés részeként megkapják az IP-címét, és a saját adatvédelmi feltételeik érvényesek. Böngészőjében letilthatja őket; az oldal használható marad.</p><p>A foglalási felület megnyitása a SabeeApphoz, a közösségi vagy értékelési link az adott platformra visz. Ezek külön szolgáltatások, saját sütikkel és adatvédelmi tájékoztatóval.</p>
+      <p><strong>Ezen az oldalon nincs analitika és nincs hirdetés.</strong> Nincs Google Analytics, nincs Facebook-pixel, nincs remarketingkód és nincs harmadik féltől származó nyomkövető süti sehol az oldalon. Nem építünk profilt, és automatizált döntéshozatal sem történik.</p><p>Az oldal három értéket tárol a böngészőjében, mindhármat kizárólag működési célból:</p><div class="legal-scroll"><table class="legal-table"><thead><tr><th>Mi</th><th>Hol</th><th>Miért</th></tr></thead><tbody><tr><td><code>storiesWelcomed</code></td><td>localStorage</td><td>Megjegyzi, hogy már látta a nyitóanimációt, így a visszatérő látogató átugorja. Személyes adatot nem tartalmaz.</td></tr><tr><td><code>rs-eur-rate</code></td><td>localStorage</td><td>Az aznapi euró-árfolyamot tárolja a szobaszerviz-oldalhoz, hogy az árak ne minden látogatáskor új lekérésre várjanak. Személyes adatot nem tartalmaz.</td></tr><tr><td><code>pt</code></td><td>sessionStorage</td><td>Egy látogatáson belül átviszi az oldalátmenet állapotát egyik oldalról a másikra. A fül bezárásakor törlődik.</td></tr></tbody></table></div><p>Mivel egyik sem szolgál nyomkövetést, hirdetést vagy profilalkotást, nem esnek a hozzájárulási kötelezettség alá, és sütisáv sem jelenik meg.</p><p>A főoldalon és a környéket bemutató oldalon a CARTO térképcsempéit használjuk. Betöltésükkor a CARTO megkapja az Ön IP-címét. A szolgáltató saját adatvédelmi feltételei érvényesek. A kéréseket letilthatja, a weboldal továbbra is használható marad.</p><p>A foglalási felület megnyitása a SabeeApphoz, a közösségi vagy értékelési link az adott platformra visz. Ezek külön szolgáltatások, saját sütikkel és adatvédelmi tájékoztatóval.</p>
       </section>
       <section class="legal-sec" id="s8">
         <h2><span class="n">08</span>Gyermekek</h2>

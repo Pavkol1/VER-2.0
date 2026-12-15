@@ -16,8 +16,6 @@
 # The Content-Security-Policy lists everything the pages load. All CSS and JS
 # is inline, so 'unsafe-inline' has to stay; what the policy does is stop any
 # other host from being pulled in. Outside hosts, and why each is there:
-#   fonts.googleapis.com / fonts.gstatic.com  the typefaces (remove both once
-#                                             the fonts are self-hosted)
 #   *.basemaps.cartocdn.com                   map tiles on index and neighbourhood
 # data: in img-src is Leaflet's own blank-tile placeholder.
 # A new outside script, font, image, form target or API call must be added
@@ -25,7 +23,7 @@
 [[headers]]
   for = "/*"
   [headers.values]
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://*.basemaps.cartocdn.com; media-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'self'; base-uri 'self'; object-src 'none'"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.basemaps.cartocdn.com; media-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'self'; base-uri 'self'; object-src 'none'"
     X-Frame-Options = "SAMEORIGIN"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"

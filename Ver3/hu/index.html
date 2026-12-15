@@ -27,7 +27,7 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#123524">
 <!-- LCP: the fullscreen loader poster paints before anything else on every visit -->
-<link rel="preload" as="image" href="../assets/brand/hero.webp" fetchpriority="high">
+<link rel="preload" as="image" type="image/avif" imagesrcset="../assets/brand/hero-1200.avif 1200w, ../assets/brand/hero-2400.avif 2400w" imagesizes="max(100vw, 150vh)" fetchpriority="high">
 <script>
 /* Backdrops far below the first screen wait until the page has loaded (see BACKDROPS). */
 if ('IntersectionObserver' in window) document.documentElement.classList.add('bg-wait');
@@ -40,9 +40,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('bg
    a returning visitor never sees it flash. */
 (function () { try { if (localStorage.getItem('storiesWelcomed') === '1') document.documentElement.classList.add('loader-skip'); } catch (e) { document.documentElement.classList.add('loader-skip'); } })();
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400..900;1,400..900&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,400..600;1,400..600&family=Tenor+Sans&family=Pinyon+Script&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
 <!-- Leaflet (interactive neighbourhood map) -->
 <style>
 :root {
@@ -256,7 +254,7 @@ html.hero-rest .hero-scene, html.hero-rest #heroHaze, html.hero-rest .hl-spark {
   overflow: hidden;
   background: var(--primary);
 }
-.sp-img { position: absolute; inset: 0; background: url('../assets/brand/hero.webp') center 38% / cover; filter: brightness(1.1) saturate(1.12); }
+.sp-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 38%; filter: brightness(1.1) saturate(1.12); }
 .photo-hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 18%; pointer-events: none;
   background: linear-gradient(180deg, rgba(18,53,36,0) 0%, rgba(18,53,36,0.35) 45%, rgba(18,53,36,0.8) 78%, #123524 100%); }
 /* The bar's links sit on the photo until the page scrolls, and the skylight
@@ -268,7 +266,7 @@ html.hero-rest .hero-scene, html.hero-rest #heroHaze, html.hero-rest .hl-spark {
 .page-home nav.top:not(.scrolled) .nav-links a:hover { color: var(--accent); }
 /* tall screens: the crop moves onto the blue wall under the window, a calm
    ground for the wordmark that keeps the window and the red lamp in view */
-@media (max-aspect-ratio: 4/5) { .sp-img { background-position: 30% 38%; } }
+@media (max-aspect-ratio: 4/5) { .sp-img { object-position: 30% 38%; } }
 .hero-h1 { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
 
 .hero-logo {
@@ -1126,7 +1124,7 @@ body:not(.page-home) { --logo-init-p: 1; }
   font-weight: 500;
   padding: 18px 0;
   border-top: 1px solid color-mix(in oklab, currentColor 18%, transparent);
-  opacity: 0.45;
+  opacity: 0.82;
   transition:
     opacity 0.55s var(--ease),
     color 0.55s var(--ease),
@@ -1991,15 +1989,15 @@ footer::before { content: ""; position: absolute; inset: 0; background: url('../
 footer::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(9,11,10,0.3) 0%, rgba(8,10,9,0.74) 100%); z-index: -1; }
 .foot-grid { position: relative; width: 100%; max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: clamp(32px, 4vw, 56px); padding-bottom: 40px; border-bottom: 1px solid rgba(255,255,255,0.1); }
 .foot-grid h3 { font-family: 'Libre Caslon Text', serif; font-size: 28px; color: #fff; font-weight: 500; }
-.foot-grid .sub { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(255,255,255,0.4); margin: 8px 0 24px; }
+.foot-grid .sub { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(255,255,255,0.74); margin: 8px 0 24px; }
 .foot-grid address { font-style: normal; font-size: 14px; line-height: 1.65; color: rgba(255,255,255,0.7); margin-bottom: 14px; }
 .foot-grid a.ph { font-size: 14px; color: rgba(255,255,255,0.88); border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 1px; display: inline-block; margin-bottom: 4px; }
 .foot-grid a.ph:hover { color: var(--accent); border-bottom-color: var(--accent); }
-.foot-grid h4 { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 18px; font-weight: 400; }
+.foot-grid h4 { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(255,255,255,0.74); margin-bottom: 18px; font-weight: 400; }
 .foot-grid ul { list-style: none; }
 .foot-grid li a { font-family: 'Libre Caslon Text', serif; font-size: 15px; color: rgba(255,255,255,0.8); padding: 5px 0; display: inline-block; transition: color 0.3s var(--ease), padding-left 0.3s var(--ease); }
 .foot-grid li a:hover { color: var(--accent); padding-left: 5px; }
-.foot-bar { width: 100%; max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255,255,255,0.35); }
+.foot-bar { width: 100%; max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255,255,255,0.74); }
 
 /* SITE LOADER — self-drawing lounge interior, homepage, first visit only */
 .loader {
@@ -2230,7 +2228,7 @@ body.menu-open nav.top { transform: none !important; }
 }
 .skip-link:focus { top: 16px; outline: 2px solid var(--accent); outline-offset: 2px; }
 .foot-lang { display: inline-flex; gap: 10px; align-items: center; }
-.foot-lang a { color: rgba(255,255,255,0.35); border-bottom: 1px solid transparent; transition: color 0.3s var(--ease), border-color 0.3s var(--ease); }
+.foot-lang a { color: rgba(255,255,255,0.74); border-bottom: 1px solid transparent; transition: color 0.3s var(--ease), border-color 0.3s var(--ease); }
 .foot-lang a:hover { color: var(--accent); border-bottom-color: var(--accent); }
 .foot-lang a[aria-current="true"] { color: rgba(255,255,255,0.82); }
 .foot-lang .sep { opacity: 0.4; }
@@ -2239,7 +2237,7 @@ body.menu-open nav.top { transform: none !important; }
 .mnav-lang a[aria-current="true"] { color: var(--accent); }
 @media (max-width: 520px) { .foot-bar { flex-wrap: wrap; gap: 10px; } }
 .foot-legal { display: inline-flex; gap: 10px; align-items: center; }
-.foot-legal a { color: rgba(255,255,255,0.35); border-bottom: 1px solid transparent; transition: color 0.3s var(--ease), border-color 0.3s var(--ease); }
+.foot-legal a { color: rgba(255,255,255,0.74); border-bottom: 1px solid transparent; transition: color 0.3s var(--ease), border-color 0.3s var(--ease); }
 .foot-legal a:hover { color: var(--accent); border-bottom-color: var(--accent); }
 .foot-legal a[aria-current="true"] { color: rgba(255,255,255,0.82); }
 .foot-legal .sep { opacity: 0.4; }
@@ -2340,6 +2338,16 @@ a.tc-note:hover { color: var(--tg-ink); }
 @media (pointer: coarse) {
   .foot-bar a, a.more, .bk-cta, a.tc-note { position: relative; }
   .foot-bar a::after, a.more::after, .bk-cta::after, a.tc-note::after { content: ""; position: absolute; inset: -9px 0; }
+}
+/* The cue shares the bottom edge with the introduction. */
+@media (max-width: 900px) { .scrollcue { display: none; } }
+/* Keep keyboard focus visible even when the scrolling header retracts. */
+body.nav-hidden nav.top:focus-within,
+body.nav-hidden .logo-stage:focus-within { transform: none; opacity: 1; }
+:focus-visible { outline: 2px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 5px #123524; }
+@media (pointer: coarse) {
+  .foot-bar a, .foot-grid li a { display: inline-flex; align-items: center; min-height: 44px; }
+  .foot-bar a::after { content: none; }
 }
 </style>
 <script type="application/ld+json">
@@ -2489,7 +2497,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
 
 <!-- HERO — the photograph in full colour; the wordmark over it lives outside .page-view (see .hero-logo). -->
 <section class="stage photo-hero" id="stage" data-label="01 / The House">
-  <div class="hero-scene"><div class="sp-img"></div><canvas id="heroHaze" aria-hidden="true"></canvas><canvas id="heroDust" aria-hidden="true"></canvas></div>
+  <div class="hero-scene"><picture><source type="image/avif" srcset="../assets/brand/hero-1200.avif 1200w, ../assets/brand/hero-2400.avif 2400w" sizes="max(100vw, 150vh)"><img class="sp-img" src="../assets/brand/hero.webp" alt="" fetchpriority="high" width="2400" height="1600"></picture><canvas id="heroHaze" aria-hidden="true"></canvas><canvas id="heroDust" aria-hidden="true"></canvas></div>
   <h1 class="hero-h1">Stories Hotel Budapest — Történetek háza, csendesen elmesélve.</h1>
 </section>
 
@@ -2741,7 +2749,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
       <span class="n">07</span><span class="pl">Mazel Tov <em>—</em></span><span class="k">Kerthelyiség, közel-keleti</span><span class="d">9 perc</span>
     </div>
     <div class="neigh-map">
-      <div id="neighMap" class="neigh-leaflet" role="img"
+      <div id="neighMap" class="neigh-leaflet" role="region"
            aria-label="Budapest VI. kerületének térképe — a Stories Hotel a Király utca 26. alatt és a közeli látnivalók"></div>
     </div>
   </div>
@@ -3792,7 +3800,7 @@ window.penSketch = function (host, data, o) {
 
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var narrow = window.matchMedia('(max-width: 860px)').matches;
-  var hasMotion = window.gsap && window.ScrollTrigger && !reduce && !narrow;
+  var hasMotion = window.gsap && window.ScrollTrigger && !reduce && !narrow && !(navigator.connection && navigator.connection.saveData);
   if (!hasMotion) { document.body.classList.add('bk-static'); return; }
 
   gsap.registerPlugin(ScrollTrigger);
@@ -3850,6 +3858,7 @@ window.penSketch = function (host, data, o) {
     for (var k = 0; k < N; k++) (function (k) {
       var im = new Image();
       im.onload = im.onerror = function () { if (k === 0) drawBlend(0); };
+      im.fetchPriority = 'low';
       im.src = '../assets/coffee/frame_' + pad(k + 1) + '.webp';
       imgs[k] = im;
     })(k);
@@ -3860,7 +3869,7 @@ window.penSketch = function (host, data, o) {
   var seen = false, awake = false;
   function run (v, after) { v.play().catch(after || function () {}); }
   function wake () {
-    var on = seen && !scene.classList.contains('is-under');
+    var on = seen && !document.hidden && !scene.classList.contains('is-under');
     if (on === awake) return;
     awake = on;
     if (!on) { [loopV, transV, skyV].forEach(function (v) { v.pause(); }); return; }
@@ -4025,6 +4034,7 @@ window.penSketch = function (host, data, o) {
   warm.observe(scene);
   new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; wake(); }).observe(scene);
   document.addEventListener('sheets:cover', wake);
+  document.addEventListener('visibilitychange', wake);
   }
   whenLibsReady(start);
 })();
@@ -4256,9 +4266,9 @@ window.penSketch = function (host, data, o) {
     }
     function mark (k) { signals[k] = 1; paint(); settle(); }
 
-    var hero = new Image();
-    hero.onload = hero.onerror = function () { mark('hero'); };
-    hero.src = '../assets/brand/hero.webp';
+    var hero = document.querySelector('.photo-hero .sp-img');
+    if (!hero || hero.complete) mark('hero');
+    else hero.onload = hero.onerror = function () { mark('hero'); };
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { mark('fonts'); });
     else signals.fonts = 1;
     if (document.readyState === 'complete') mark('load');
@@ -4317,13 +4327,23 @@ window.penSketch = function (host, data, o) {
     // Check-out can never precede check-in — the browser enforces it, so the
     // engine never receives a range it would bounce.
     function syncMin () {
-      if (!inEl || !outEl || !inEl.value) return;
+      if (!inEl || !outEl) return;
+      // Empty dates open the general engine. A partial stay must be completed.
+      var message = 'Válassza ki az érkezés és a távozás dátumát is.';
+      inEl.setCustomValidity(!inEl.value && outEl.value ? message : '');
+      outEl.setCustomValidity(inEl.value && !outEl.value ? message : '');
+      if (!inEl.value) {
+        outEl.removeAttribute('min');
+        return;
+      }
       var next = parseISO(inEl.value);
       next.setDate(next.getDate() + 1);
       outEl.min = iso(next);
       if (outEl.value && outEl.value <= inEl.value) outEl.value = iso(next);
     }
-    if (inEl) inEl.addEventListener('change', syncMin);
+    form.addEventListener('input', syncMin);
+    form.addEventListener('change', syncMin);
+    window.addEventListener('pageshow', syncMin);
     syncMin();
 
     form.addEventListener('submit', function (e) {
@@ -4513,7 +4533,7 @@ window.penSketch = function (host, data, o) {
     dust.width = Math.round(W * dpr); dust.height = Math.round(H * dpr);
     haze.width = Math.ceil(W / HZ); haze.height = Math.ceil(H / HZ);
     hx.setTransform(1 / HZ, 0, 0, 1 / HZ, 0, 0); dx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var pos = getComputedStyle(photo).backgroundPosition.split(' ').map(function (v) { return parseFloat(v) / 100; });
+    var pos = getComputedStyle(photo).objectPosition.split(' ').map(function (v) { return parseFloat(v) / 100; });
     s = Math.max(W / IW, H / IH); ox = (W - IW * s) * (isNaN(pos[0]) ? 0.5 : pos[0]); oy = (H - IH * s) * (isNaN(pos[1]) ? 0.38 : pos[1]);
     beams = BEAMS.map(function (b) { return { P: b.poly.map(toScreen), from: toScreen(b.from), to: toScreen(b.to), power: b.power, soft: Math.max(18, 70 * s) }; });
     bbox = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
@@ -4605,6 +4625,7 @@ window.penSketch = function (host, data, o) {
   }
   if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { seen = e[0].isIntersecting; wake(); }).observe(hero);
   document.addEventListener('sheets:cover', wake);
+  document.addEventListener('visibilitychange', wake);
   wake();
 })();
 </script>
