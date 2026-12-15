@@ -3394,7 +3394,7 @@ window.penSketch = function (host, data, o) {
       if (window.__lenis && typeof window.__lenis.scrollTo === 'function') {
         window.__lenis.scrollTo(window.pageTop(target), { duration: 1.1 });
       } else {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        target.scrollIntoView({ behavior: 'instant', block: 'start' });
       }
     });
   }
@@ -3550,7 +3550,7 @@ window.penSketch = function (host, data, o) {
         if (window.__lenis && typeof window.__lenis.scrollTo === 'function') {
           window.__lenis.scrollTo(window.pageTop(target) + off, { duration: 1.0 });
         } else {
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          window.scrollTo({ top: window.pageTop(target) + off, behavior: 'instant' });
         }
       });
     });
