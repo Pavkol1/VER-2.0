@@ -1,0 +1,41 @@
+/* Shared editorial rhythm and interactive states. */
+.plate-title-block h1, .room-info h2, .page-header h1, .faq-group-title {
+  text-wrap: balance; overflow-wrap: anywhere;
+}
+.room-desc, .faq-a p, .legal-sec p, .page-header p { text-wrap: pretty; }
+nav.top .nav-links a[aria-current="page"] { border-bottom: 2px solid var(--accent); }
+.mnav a[aria-current="page"] { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: .18em; }
+:is(.room-cta,.cform-btn,.reserve-form .go,.mnav-cta):active { filter: brightness(.9); }
+.cform-btn:disabled { cursor: progress; opacity: .8; }
+@media (prefers-reduced-motion: no-preference) {
+  .cform-btn:disabled::after {
+    content: ""; display: inline-block; margin-left: .75em; width: .8em; height: .8em;
+    border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+    animation: sending .8s linear infinite;
+  }
+  @keyframes sending { to { transform: rotate(1turn); } }
+  @supports (animation-timeline: scroll()) {
+    body:has(.legal-sec, .faq-group, .room-entry)::before {
+      content: ""; position: fixed; inset: 0 0 auto; height: 2px; background: var(--accent);
+      z-index: 151; pointer-events: none; transform-origin: left;
+      animation: reading-progress linear both; animation-timeline: scroll(root block);
+    }
+    @keyframes reading-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  }
+}
+@media (max-width: 1024px) {
+  .rooms-nav { padding-block: 4px; }
+  .rooms-nav a { display: flex; align-items: center; min-height: 44px; color: var(--paper); }
+  .room-entry { scroll-margin-top: 136px; }
+  nav.top .nav-cta { min-height: 44px; display: inline-flex; align-items: center; }
+}
+@media (max-width: 560px) {
+  .plate-content { padding-inline: 24px; }
+  .plate-title-block h1 { font-size: clamp(36px, 11vw, 52px); line-height: 1.06; }
+  .plate-deck { font-size: 16px; }
+  .room-entry .room-info { padding: 44px 24px 12px; }
+  .room-photos { padding-block: 24px 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .room-shot:hover img, .pleasure-feature:hover .pf-photo img, .nav-cta:hover { transform: none; }
+}

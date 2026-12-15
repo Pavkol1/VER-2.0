@@ -61,6 +61,23 @@ async function check(browser, base, width, reducedMotion) {
           await page.keyboard.press('Escape');
           assert(await menu.evaluate(b => b === document.activeElement));
         }
+        if (file === 'rooms.html') {
+          const open = page.locator('.gallery-open');
+          assert.equal(await open.count(), 34);
+          await open.first().press('Enter');
+          const dialog = page.locator('#gallery');
+          await dialog.waitFor();
+          await page.keyboard.press('ArrowLeft');
+          assert.equal(await dialog.locator('.gallery-count').textContent(), '06 / 06');
+          await dialog.locator('.gallery-next').click();
+          await page.waitForFunction(() => document.querySelector('#gallery img')?.naturalWidth > 0);
+          assert.equal(await dialog.locator('.gallery-count').textContent(), '01 / 06');
+          await dialog.locator('.gallery-zoom').click();
+          assert.equal(await dialog.locator('.gallery-zoom').getAttribute('aria-pressed'),'true');
+          await page.keyboard.press('Escape');
+          await page.waitForFunction(() => document.activeElement.matches('.gallery-open'));
+          assert(!await dialog.isVisible());
+        }
         if (file === 'faqs.html') {
           await page.locator('.faq-nav-item').last().click();
           await page.waitForFunction(() => location.hash === '#booking' && document.activeElement.id === 'booking');

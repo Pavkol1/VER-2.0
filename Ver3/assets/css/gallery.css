@@ -1,0 +1,37 @@
+.gallery-open {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  border: 0; background: transparent; cursor: zoom-in;
+}
+.gallery-open:focus-visible { outline: 3px solid white; outline-offset: -6px; }
+.gallery-open::after {
+  content: "⤢"; position: absolute; right: 16px; bottom: 16px;
+  display: grid; place-items: center; width: 44px; height: 44px;
+  border: 1px solid #ede7da80; color: var(--paper); background: #0b1410bf;
+  font: 24px/1 system-ui; transition: background .25s;
+}
+.gallery-open:hover::after { background: var(--primary); }
+html:has(#gallery[open]) { overflow: hidden; }
+#gallery {
+  position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; height: 100dvh;
+  max-height: none; border: 0; margin: 0; background: var(--ink); color: var(--paper);
+  padding: max(8px,env(safe-area-inset-top)) 16px max(8px,env(safe-area-inset-bottom));
+}
+#gallery[open] { display: grid; grid-template-rows: auto minmax(0,1fr) auto; gap: 8px; }
+#gallery::backdrop { background: var(--ink); }
+#gallery header, .gallery-controls { display: flex; align-items: center; gap: 12px; }
+#gallery header { justify-content: space-between; }
+#gallery h2 { font: 400 clamp(18px,3vw,30px)/1.2 'Libre Caslon Text',serif; }
+#gallery button {
+  flex: 0 0 48px; height: 48px; color: var(--paper); border: 1px solid #ede7da55;
+  background: transparent; cursor: pointer; font: 24px/1 system-ui; transition: background .2s, color .2s;
+}
+#gallery button:is(:hover,:focus-visible,[aria-pressed=true]) { color: var(--ink); background: var(--paper); }
+.gallery-controls { justify-content: center; }
+.gallery-count { text-align: center; min-width: 76px; font: 12px 'JetBrains Mono',monospace; letter-spacing: .12em; }
+.gallery-frame { min-width: 0; overflow: auto; overscroll-behavior: contain; }
+.gallery-frame picture, .gallery-frame img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.gallery-frame.magnified picture { width: 200%; height: 200%; }
+@media (prefers-reduced-motion: no-preference) {
+  .gallery-frame picture.ready { animation: gallery-in .38s var(--ease); }
+  @keyframes gallery-in { from { opacity: .25; transform: scale(.99); } }
+}
