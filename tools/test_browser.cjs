@@ -12,6 +12,11 @@ async function check(browser, base, width, reducedMotion) {
   const page = await browser.newPage({ viewport: { width, height: 800 }, reducedMotion });
   const errors = [];
   page.setDefaultTimeout(12000);
+  page.on('requestfailed', r => {
+    if (r.url().startsWith(base) && ['script','stylesheet','font'].includes(r.resourceType())) {
+      errors.push(r.url() + ': ' + r.failure().errorText);
+    }
+  });
   page.on('pageerror', e => errors.push(page.url() + ': ' + e.message));
   page.on('response', r => {
     if (r.url().startsWith(base) && r.status() >= 400 && !r.url().endsWith('/missing/path/')) errors.push(r.url());
@@ -89,7 +94,7 @@ async function check(browser, base, width, reducedMotion) {
           await page.goto(base+'missing/path/');
           assert(await page.evaluate(() => !!window.gsap && document.querySelector('.nf-links a').pathname === '/index.html'));
         }
-      } catch (e) { throw new Error(url+' '+width+' '+e.message); }
+      } catch (e) { throw new Error(url+' '+width+' '+e.message+' '+errors.join(', ')); }
     }
   }
   await page.close();
@@ -97,7 +102,14 @@ async function check(browser, base, width, reducedMotion) {
 }
 
 (async () => {
-  const server = spawn('python3',['-u','-m','http.server','0','--bind','127.0.0.1','--directory','Ver3'],{stdio:['ignore','pipe','ignore']});
+  const server = spawn('python3',['-u','-c',`
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from functools import partial
+ThreadingHTTPServer.request_queue_size = 128
+with ThreadingHTTPServer(('127.0.0.1', 0), partial(SimpleHTTPRequestHandler, directory='Ver3')) as server:
+    print('port', server.server_port)
+    server.serve_forever()
+`],{stdio:['ignore','pipe','ignore']});
   try {
     const [line] = await once(server.stdout,'data');
     const base = 'http://127.0.0.1:'+line.toString().match(/port (\d+)/)[1]+'/';

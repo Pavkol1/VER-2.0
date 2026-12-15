@@ -3,8 +3,7 @@
 Stories Hotel — pre-commit site check.
 
 Catches the mistakes that are objectively verifiable and that this repo is
-structurally prone to: twenty self-contained pages, each with its own inline
-CSS and JS, and an English/Hungarian pair that must stay in step.
+structurally prone to: twenty static pages with shared and inline CSS and JS, and an English/Hungarian pair that must stay in step.
 
 It checks facts, never taste. Design quality is the `impeccable` skill's job.
 
@@ -77,6 +76,25 @@ class Page(HTMLParser):
         self._capture = None                   # 'menu' | 'foot' | None
         self._text_for = None                  # accumulate <a> text
         self.feed(open(os.path.join(SITE, path), encoding="utf-8").read())
+        # Apply the same syntax, DOM safety and id checks to shared scripts
+        # on each page that loads them. Third-party bundles stay out of scope.
+        for url, line, attr in list(self.refs):
+            if attr not in ("src", "href"):
+                continue
+            asset = resolve(url, self.dir)
+            if not asset or not os.path.isfile(asset):
+                continue
+            rel = os.path.relpath(asset, SITE).replace(os.sep, "/")
+            if rel.startswith("assets/js/") and rel.endswith(".js"):
+                with open(asset, encoding="utf-8") as script:
+                    self.scripts.append((script.read(), line, "js"))
+            if rel.startswith(("assets/css/", "assets/fonts/")) and rel.endswith(".css"):
+                with open(asset, encoding="utf-8") as sheet:
+                    for ref in re.findall(r"""url\(['"]?([^'")]+)""", sheet.read()):
+                        target = resolve(ref, os.path.dirname(rel))
+                        if target:
+                            self.refs.append(("/" + os.path.relpath(target, SITE).replace(os.sep, "/"),
+                                              line, rel))
         for tag, line in self._stack:
             self.unbalanced.append((tag, line, "never closed"))
 
@@ -112,9 +130,10 @@ class Page(HTMLParser):
                 self.anchors.append((v[1:], line))
             else:
                 self._add_ref(v, attr)
-        if a.get("srcset"):
-            for part in a["srcset"].split(","):
-                self._add_ref(part.strip().split(" ")[0], "srcset")
+        for attr in ("srcset", "imagesrcset"):
+            for part in a.get(attr, "").split(","):
+                if part.strip():
+                    self._add_ref(part.strip().split()[0], attr)
         if a.get("style") and "url(" in a["style"]:
             for m in re.findall(r"url\(['\"]?([^'\")]+)['\"]?\)", a["style"]):
                 self._add_ref(m, "style url()")
@@ -319,8 +338,7 @@ def check_js_syntax(pages, out, note):
     if not shutil.which("node"):
         note("JavaScript syntax: skipped (node is not on PATH)")
         return
-    # The shared layers are copied verbatim into all twenty pages, so most
-    # blocks are byte-identical. Check each distinct block once.
+    # Check each distinct script once, including shared files.
     seen = {}
     spawns = 0
     for p in pages:

@@ -309,35 +309,9 @@ nav.top.scrolled { background: rgba(13, 11, 8, 0.85); backdrop-filter: blur(14px
 [hidden] { display: none !important; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* FOOTER — oversized (~75vh), rounded top, photo + dark scrim, slide-up reveal. Shared site-wide. */
-footer {
-  position: relative; z-index: 3;
-  background: #0A0D0B; color: rgba(255,255,255,0.66);
-  min-height: 75vh;
-  padding: clamp(76px, 9vw, 132px) clamp(40px, 6vw, 96px) 34px;
-  overflow: hidden; isolation: isolate;
-  display: flex; flex-direction: column; justify-content: space-between;
-  gap: clamp(48px, 7vw, 100px);
-  border-top-left-radius: clamp(28px, 4.5vw, 64px);
-  border-top-right-radius: clamp(28px, 4.5vw, 64px);
-  margin-top: -1px;
-  transition: transform 0.9s var(--ease), opacity 0.8s var(--ease);
-}
-footer.foot-armed { transform: translate3d(0, 84px, 0); opacity: 0; }
-footer.foot-armed.foot-revealed { transform: none; opacity: 1; }
-footer::before { content: ""; position: absolute; inset: 0; background: url('assets/brand/zoltan-tasi-FHbPlnJBhT0-unsplash.webp') center / cover no-repeat; opacity: 0.62; filter: grayscale(0.12) contrast(1.06); z-index: -2; }
-footer::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(9,11,10,0.3) 0%, rgba(8,10,9,0.74) 100%); z-index: -1; }
-.foot-grid { position: relative; width: 100%; max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: clamp(32px, 4vw, 56px); padding-bottom: 40px; border-bottom: 1px solid rgba(255,255,255,0.1); }
-.foot-grid h3 { font-family: 'Libre Caslon Text', serif; font-size: 28px; color: #fff; font-weight: 500; }
-.foot-grid .sub { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(255,255,255,0.74); margin: 8px 0 24px; }
-.foot-grid address { font-style: normal; font-size: 14px; line-height: 1.65; color: rgba(255,255,255,0.7); margin-bottom: 14px; }
-.foot-grid a.ph { font-size: 14px; color: rgba(255,255,255,0.88); border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 1px; display: inline-block; margin-bottom: 4px; }
-.foot-grid a.ph:hover { color: var(--accent); border-bottom-color: var(--accent); }
-.foot-grid h4 { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(255,255,255,0.74); margin-bottom: 18px; font-weight: 400; }
-.foot-grid ul { list-style: none; }
-.foot-grid li a { font-family: 'Libre Caslon Text', serif; font-size: 15px; color: rgba(255,255,255,0.8); padding: 5px 0; display: inline-block; transition: color 0.3s var(--ease), padding-left 0.3s var(--ease); }
-.foot-grid li a:hover { color: var(--accent); padding-left: 5px; }
-.foot-bar { width: 100%; max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255,255,255,0.74); }
+</style>
+<link rel="stylesheet" href="assets/css/footer.css">
+<style>
 
 @media (max-width: 1024px) {
   .nav-links { display: none; }
@@ -484,26 +458,6 @@ body.menu-open nav.top { transform: none !important; }
 .foot-legal a:hover { color: var(--accent); border-bottom-color: var(--accent); }
 .foot-legal .sep { opacity: 0.4; }
 
-/* ── Mobile bar (client, 2026-11-17) ─────────────────────────────────────
-   Wherever the menu button shows (≤1024px): the wordmark on the left,
-   Reserve in the middle, the button in the right corner. The side columns
-   are equal, so Reserve sits on the true centre. The language pill, where
-   it still shows (561–1024px), sits just left of the button. */
-@media (max-width: 1024px) {
-  nav.top { grid-template-columns: 1fr auto 1fr; }
-  nav.top .nav-right { display: contents; }
-  nav.top .nav-brand, nav.top .nav-brand-slot { grid-column: 1; grid-row: 1; justify-self: start; }
-  nav.top .nav-cta { grid-column: 2; grid-row: 1; justify-self: center; }
-  nav.top .m-burger { grid-column: 3; grid-row: 1; justify-self: end; margin: 0 -11px 0 0; }
-  nav.top .lang-toggle { grid-column: 3; grid-row: 1; justify-self: end; margin-right: 46px; }
-}
-
-/* ── Headings on dark surfaces (client, 2026-11-17) ───────────────────────
-   A heading on a dark surface (.hg, with room service's "Choose 4" card) is a
-   softened white, #F0EAD6 at 92%. Headings are one colour throughout; the gold
-   italic word is kept for the first and last headings of the homepage only
-   (client, 2026-12-14). The <span class="hg-t"> wrappers are inert. */
-.hg, .sp-fill, .dish.combo .dish-name { color: rgba(240,234,214,0.92) !important; }
 
 /* Fingers need more than a line of small type: these links get a taller hit
    area on touch screens. Nothing changes to the eye. */
@@ -511,16 +465,9 @@ body.menu-open nav.top { transform: none !important; }
   .foot-bar a, .logo-mark { position: relative; }
   .foot-bar a::after, .logo-mark::after { content: ""; position: absolute; inset: -9px 0; }
 }
-/* Keep keyboard focus visible even when the scrolling header retracts. */
-body.nav-hidden nav.top:focus-within,
-body.nav-hidden .logo-stage:focus-within { transform: none; opacity: 1; }
-:focus-visible { outline: 2px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 5px #123524; }
-@media (pointer: coarse) {
-  .foot-bar a, .foot-grid li a { display: inline-flex; align-items: center; min-height: 44px; }
-  .foot-bar a::after { content: none; }
-}
+
 </style>
-<link rel="stylesheet" href="assets/css/details.css">
+<link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body>
 <a href="#main" class="skip-link">Skip to content</a>
@@ -860,68 +807,7 @@ body.nav-hidden .logo-stage:focus-within { transform: none; opacity: 1; }
   }
 })();
 </script>
-<script>
-/* MOBILE MENU - focus containment and background isolation. */
-(function () {
-  var burger = document.getElementById('mnavBtn');
-  var overlay = document.getElementById('mnav');
-  if (!burger || !overlay) return;
-  var opened = false, previousFocus = null, isolated = [];
-  overlay.inert = true;
-  function controls () {
-    return [burger].concat(Array.prototype.slice.call(overlay.querySelectorAll('a[href], button:not([disabled]), [tabindex="0"]')))
-      .filter(function (el) { return el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden'; });
-  }
-  function setOpen (open) {
-    if (open === opened) return;
-    opened = open;
-    if (open) previousFocus = document.activeElement;
-    document.body.classList.toggle('menu-open', open);
-    burger.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (open) {
-      overlay.inert = false;
-      overlay.setAttribute('aria-hidden', 'false');
-      // Isolate siblings along the burger's ancestor path without disabling it.
-      for (var branch = burger; branch && branch !== document.body; branch = branch.parentElement) {
-        Array.prototype.forEach.call(branch.parentElement.children, function (el) {
-          if (el === branch || el === overlay || el.contains(overlay) || /^(SCRIPT|STYLE|LINK)$/.test(el.tagName)) return;
-          isolated.push([el, el.inert]);
-          el.inert = true;
-        });
-      }
-      (controls()[1] || burger).focus({ preventScroll: true });
-    } else {
-      isolated.forEach(function (entry) { entry[0].inert = entry[1]; });
-      isolated = [];
-      var target = previousFocus && previousFocus.isConnected ? previousFocus : burger;
-      if (overlay.contains(document.activeElement)) target.focus({ preventScroll: true });
-      overlay.inert = true;
-      overlay.setAttribute('aria-hidden', 'true');
-    }
-    if (window.__lenis) { if (open) window.__lenis.stop(); else window.__lenis.start(); }
-  }
-  burger.addEventListener('click', function () { setOpen(!opened); });
-  overlay.querySelectorAll('a[href]').forEach(function (a) {
-    a.addEventListener('click', function () { setOpen(false); });
-  });
-  document.addEventListener('keydown', function (e) {
-    if (!opened) return;
-    if (e.key === 'Escape') { e.preventDefault(); setOpen(false); return; }
-    if (e.key !== 'Tab') return;
-    var list = controls(), i = list.indexOf(document.activeElement);
-    if (!list.length) return;
-    e.preventDefault();
-    list[(i + (e.shiftKey ? -1 : 1) + list.length) % list.length].focus({ preventScroll: true });
-  });
-  document.addEventListener('focusin', function (e) {
-    if (opened && e.target !== burger && !overlay.contains(e.target)) burger.focus({ preventScroll: true });
-  });
-  window.matchMedia('(min-width: 1025px)').addEventListener('change', function (e) {
-    if (e.matches) setOpen(false);
-  });
-  window.addEventListener('pageshow', function (e) { if (e.persisted) setOpen(false); });
-})();
-</script>
+<script src="assets/js/navigation.js" defer></script>
 
 <script>
 /* ROOM SERVICE — menu data, plate art, tray, checkout.

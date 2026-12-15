@@ -29,12 +29,33 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
 
-# Photos, video, frames and vendored libraries: the browser may keep them for
-# a week without asking again. Pages themselves are still checked on every
-# visit (Netlify's default), so copy and prices are never stale.
-# File names carry no version, so a file REPLACED under the same name can
-# take up to a week to reach a returning visitor. Give it a new name instead.
+# Shared styles and scripts revalidate on each visit. Keep the longer
+# lifetime for media, versioned fonts and third-party libraries only.
 [[headers]]
-  for = "/assets/*"
+  for = "/assets/photos/*"
   [headers.values]
     Cache-Control = "public, max-age=604800"
+[[headers]]
+  for = "/assets/brand/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+[[headers]]
+  for = "/assets/coffee/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+[[headers]]
+  for = "/assets/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+[[headers]]
+  for = "/assets/vendor/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+[[headers]]
+  for = "/assets/css/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0"
+[[headers]]
+  for = "/assets/js/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0"

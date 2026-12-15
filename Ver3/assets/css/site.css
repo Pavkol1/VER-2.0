@@ -1,3 +1,33 @@
+/* ── Mobile bar (client, 2026-11-17) ─────────────────────────────────────
+   Wherever the menu button shows (≤1024px): the wordmark on the left,
+   Reserve in the middle, the button in the right corner. The side columns
+   are equal, so Reserve sits on the true centre. The language pill, where
+   it still shows (561–1024px), sits just left of the button. */
+@media (max-width: 1024px) {
+  nav.top { grid-template-columns: 1fr auto 1fr; }
+  nav.top .nav-right { display: contents; }
+  nav.top .nav-brand, nav.top .nav-brand-slot { grid-column: 1; grid-row: 1; justify-self: start; }
+  nav.top .nav-cta { grid-column: 2; grid-row: 1; justify-self: center; }
+  nav.top .m-burger { grid-column: 3; grid-row: 1; justify-self: end; margin: 0 -11px 0 0; }
+  nav.top .lang-toggle { grid-column: 3; grid-row: 1; justify-self: end; margin-right: 46px; }
+}
+
+/* ── Headings on dark surfaces (client, 2026-11-17) ───────────────────────
+   A heading on a dark surface (.hg, with room service's "Choose 4" card) is a
+   softened white, #F0EAD6 at 92%. Headings are one colour throughout; the gold
+   italic word is kept for the first and last headings of the homepage only
+   (client, 2026-12-14). The <span class="hg-t"> wrappers are inert. */
+.hg, .sp-fill, .dish.combo .dish-name { color: rgba(240,234,214,0.92) !important; }
+
+/* Keep keyboard focus visible even when the scrolling header retracts. */
+body.nav-hidden nav.top:focus-within,
+body.nav-hidden .logo-stage:focus-within { transform: none; opacity: 1; }
+:focus-visible { outline: 2px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 5px #123524; }
+@media (pointer: coarse) {
+  .foot-bar a, .foot-grid li a { display: inline-flex; align-items: center; min-height: 44px; }
+  .foot-bar a::after { content: none; }
+}
+
 /* Shared editorial rhythm and interactive states. */
 .plate-title-block h1, .room-info h2, .page-header h1, .faq-group-title {
   text-wrap: balance; overflow-wrap: anywhere;

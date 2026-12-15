@@ -22,7 +22,7 @@ The detailed technical handoff for this repository. Start with `AGENTS.md` and `
 **Two machines work on this repo:** Pavlo's MacBook and the hotel's reception PC (Windows, user `Recepcio-2`, checkout in OneDrive). Each has its own local-only files (see **Repository Layout**), so always `git fetch` and check `git status` / `git log origin/main` before starting — the other machine may have pushed.
 
 **Open / not-yet-done:**
-- **Booking runs through SabeeApp** — all 21 booking CTAs and the homepage reserve form open `https://ibe.sabeeapp.com/v3/p/Stories-Boutique-Hotel?p=063b197ca9a16951` in a new tab. The form opens it via JS, **not** a GET action: the inputs carry no `name`, and a GET submit would rebuild the query string and drop the engine's own `?p=` token. Dates and the chosen room are **not** passed through yet — that needs SabeeApp's parameter names.
+- **Booking runs through SabeeApp**. The homepage uses `assets/js/booking.js` for check-in, check-out and adult count. Empty dates open the general engine. Room links currently open that same general engine.
 - **contact.html now posts to Netlify Forms** (2026-08-24) — real `<form data-netlify>` with a honeypot and a hidden `language` field; it submits natively with JS off, and the inline script only upgrades it to an in-page confirmation. Netlify strips `data-netlify` from the served HTML once it has parsed the form, so its absence in the deployed source is the sign that detection worked. **Email delivery is configured**: the site's Netlify form notification sends every form's submissions to info@storiesbudapest.com (checked in the dashboard 2026-11-04).
 - **Room service page is live, English only** (`Ver3/room-service.html`, shipped 2026-11-03, reworked 2026-11-04) — the in-house ordering page for Twenty Six room service; full notes under **Room service** in Architecture Notes. Orders arrive at info@storiesbudapest.com — the client confirmed on 2026-11-04 that real order emails arrive, including the simplified single-summary format, and that it reads well. Still open: the **Hungarian copy** (`hu/room-service.html` does not exist yet), the **payment wording** (the page deliberately says nothing about how guests pay — not confirmed), and **switching the room QR cards** from the Wix form "Guest - 26 Menu" to this page — until then Wix stays the one in use.
 - contact: optional left-edge runlabel + a mini SVG map inset (rhymes with M3.1).
@@ -63,9 +63,9 @@ The detailed technical handoff for this repository. Start with `AGENTS.md` and `
 
 ## Project
 
-**Stories Hotel Budapest** — a static multi-page boutique hotel website. No build step, no framework, no package manager. Each page is a self-contained HTML file with all CSS and JS inlined; the `<script>` block lives at the bottom of every page.
+**Stories Hotel Budapest** — a static multi-page boutique hotel website. No build step, no framework, no package manager. Page-specific styles and scripts stay inline. Shared CSS lives in `Ver3/assets/css/` and deferred scripts in `Ver3/assets/js/`. Keep the script order, especially the Lenis and GSAP setup before `interior.js`.
 
-**No build, no linter, no test suite.** All edits go directly into HTML files and are verified visually in a browser. Do not attempt `npm install`, `pytest`, or similar — there is nothing to run.
+Run `python3 tools/check_site.py` and the browser suite in README.md. For room service rates, also run both rate tests in AGENTS.md.
 
 **To run locally** (Safari blocks `file://` with relative asset paths, so an HTTP server is required):
 
@@ -122,7 +122,7 @@ If a note points at one of these and it isn't there, you are on the other machin
 
 Asset URLs in the HTML use `assets/...` (relative from `Ver3/`). When adding photos, place them inside `Ver3/assets/`.
 
-**Hungarian mirror (`Ver3/hu/`)** — the site ships in two languages as **14 files, not 7**. `Ver3/hu/` holds a full translated copy of every page; `Ver2`-style client-side string swapping was deliberately not used, because separate URLs are what Google needs to index and rank the Hungarian version. Consequences to respect:
+**Hungarian mirror (`Ver3/hu/`)** — nine translated pages. The 404 and room service pages are English only.
 
 - **Every content or markup change must be made twice** — once in `Ver3/X.html`, once in `Ver3/hu/X.html`. There is no build step to generate one from the other. A structural change (new section, renamed class, new script) applies to both; only the visible copy differs.
 - **`hu/` pages reference assets one level up** (`../assets/…`). Absolute `https://…/assets/…` URLs inside `og:image`/`twitter:image`/JSON-LD stay absolute — don't rewrite those.
@@ -152,7 +152,7 @@ Asset URLs in the HTML use `assets/...` (relative from `Ver3/`). When adding pho
 | **ScrollTrigger** (GSAP plugin) | `assets/vendor/ScrollTrigger.min.js` | All pages |
 | **Leaflet** 1.9.4 (interactive map) | `assets/vendor/leaflet/` (self-hosted since 2026-11-15, was unpkg) | `index.html`, `neighbourhood.html` only |
 
-GSAP + ScrollTrigger load **deferred** just before the inline `<script>` block on every page; Lenis is initialised inside the inline script. Because `defer` scripts run before `DOMContentLoaded`, any consumer that executes at parse time must go through the `window.whenLibsReady(fn)` helper defined immediately above those tags (index only — every other page already gates its GSAP work on `DOMContentLoaded`). On index that helper wraps the intro scroll-fill and the whole coffee→Danube IIFE. **Leaflet is not in the markup at all**: `loadLeaflet()` injects its CSS + JS from `assets/vendor/leaflet/` (the SRI hashes are kept, and match the published 1.9.4 files) once the map section comes within two viewports, then builds the map — it used to block first paint for a map far below the fold. Only `leaflet.js` and `leaflet.css` are vendored: the markers are `divIcon`s, so Leaflet's default marker and layer-control images are not needed — add `images/` beside the CSS if a default `L.marker` or `L.control.layers` is ever used. **The only outside hosts a visitor's browser now contacts are Google Fonts and the CARTO tile servers.**
+GSAP and ScrollTrigger load with defer. The homepage uses `window.whenLibsReady`. Interior pages register their shared reveals on DOMContentLoaded, after Lenis.
 
 ---
 
@@ -176,7 +176,7 @@ GSAP + ScrollTrigger load **deferred** just before the inline `<script>` block o
 --ease:    cubic-bezier(0.22, 0.61, 0.36, 1)
 ```
 
-**Typography** (Google Fonts, same `<link>` on every page):
+**Typography** (self-hosted WOFF2, shared `assets/fonts/fonts.css`):
 - Headings: `Libre Caslon Text` (serif), often with an italic `em` — free stand-in for the commercial **Gangster** the client referenced
 - **Headings are one colour, upright, throughout** (client, 2026-12-14, all 20 pages): no picked-out word. The earlier pattern — one italic accent word in every heading, on a gold underline — read as generated, after a run of recolourings on 2026-11-16/17 (all-gold headings, champagne and pale-gold metal with a glint, cream headings, a white and then a gold underline). **Don't add `<em>` to headings.** On dark surfaces a heading is a **softened white, `rgba(240,234,214,0.92)`** (#F0EAD6 at 92%, client 2026-11-17), set with `!important` on `.hg` and room service's "Choose 4" `.dish.combo .dish-name`; on paper pages headings stay ink, on the blue block navy. The `<span class="hg-t">` wrappers are inert.
 - **The gold italic word appears twice, on the homepage only** (client, 2026-12-14, "beginning and end"): *Stories…* in the intro (HU *Történeteink…*, the span `.w.em-word`, its underline scroll-driven) and *your* in the Reserve heading (HU *a saját*, `<em class="u">`) — our stories first, your chapter last. Flat `--accent` gold on the house underline: 2px at display sizes, `rgba(185,144,78,0.95)` fading to transparent, drawn left to right once in view (the `em.u` style block, the `u-armed` script before `</head>` and the observer before `</body>`, now in `index.html` EN/HU only); without JS or with reduced motion the line is simply shown. The gold `<em>—</em>` dashes in the neighbourhood lists are decoration and stay.
@@ -315,9 +315,9 @@ These cost real time more than once — the animations are fine, the *measuremen
 
 - **GitHub remote**: `Pavkol1/VER-2.0` (origin)
 - **Netlify**: `netlify.toml` sets `publish = "Ver3"`. There is no build command — Netlify just serves the directory. Builds finish in seconds.
-- **Response headers** (added 2026-11-15, in `netlify.toml`): a `Content-Security-Policy` plus `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` and `Permissions-Policy` on every response, and `Cache-Control: public, max-age=604800` on `/assets/*`.
-  - **The CSP is an allow-list of every host the pages load from.** `'unsafe-inline'` stays for scripts and styles because all CSS and JS is inline by design. The outside hosts are Google Fonts (styles + font files) and `*.basemaps.cartocdn.com` (map tiles); `connect-src` and `form-action` are `'self'` only. **Adding an outside script, stylesheet, font, image, API call or form target means adding its host to the policy first** — otherwise the browser blocks it silently, with a console error as the only sign. When the fonts are self-hosted, remove the two Google hosts.
-  - **Assets are cached for a week and their names carry no version.** A file replaced under the same name can take up to a week to reach a returning visitor — give a replaced photo or library a new name. HTML is still revalidated on every visit, so copy and prices are never stale.
+- **Response headers** (added 2026-11-15, in `netlify.toml`): a `Content-Security-Policy` plus `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` and `Permissions-Policy` on every response, and `Cache-Control: public, max-age=604800` on media, fonts and vendor assets. Shared CSS and JavaScript revalidate on each visit.
+  - **The CSP is an allow-list of every host the pages load from.** `'unsafe-inline'` stays for scripts and styles for page-specific code. The only external asset host is `*.basemaps.cartocdn.com` (map tiles); `connect-src` and `form-action` are `'self'` only. **Adding an outside script, stylesheet, font, image, API call or form target means adding its host to the policy first** — otherwise the browser blocks it silently, with a console error as the only sign. When the fonts are self-hosted, remove the two Google hosts.
+  - **Photos and vendor libraries are cached for a week.** A file replaced under the same name can take up to a week to reach a returning visitor — give a replaced photo or library a new name. HTML is still revalidated on every visit, so copy and prices are never stale.
   - `start-server.sh` sends none of these headers, so a CSP mistake is invisible locally. To test, serve `Ver3/` with the same headers (a few lines of Python reading `netlify.toml` with `tomllib`), open every page type, scroll to the map, and watch the console for `securitypolicyviolation`.
 - **One serverless function**: `netlify/functions/rate.mjs`, exposed at `/api/rate` by a redirect in `netlify.toml`. No `package.json`, no dependencies, no bundler — Netlify runs the file as it is. It is the only part of the site that is not static, and it cannot be exercised by `start-server.sh`; a deploy preview on a feature branch is the way to check it before `main`.
 - **Production branch is `main`.** Any push to `main` goes **live** on the public hotel site within seconds — there is no staging step. Treat `git push origin main` as a production deploy and ask before pushing.
