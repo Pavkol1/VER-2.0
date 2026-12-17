@@ -47,16 +47,45 @@ async function check(browser, base, width, reducedMotion) {
           await page.locator('#siteLoader').waitFor({state:'hidden'});
           assert(await page.locator('.sp-img').evaluate(img => img.naturalWidth > 0));
           const valid = () => page.locator('#reserveForm').evaluate(f => f.checkValidity());
-          await page.fill('#resIn','2096-02-28');
+          // The calendar progressively enhances the native date inputs.
+          const setDate = (selector, value) => page.locator(selector).evaluate((input, v) => {
+            input.value = v;
+            input.dispatchEvent(new Event('input',{bubbles:true}));
+          }, value);
+          await setDate('#resIn','2096-02-28');
           assert(!await valid());
           assert.equal(await page.getAttribute('#resOut','min'),'2096-02-29');
-          await page.fill('#resOut','2096-03-01');
+          await setDate('#resOut','2096-03-01');
           assert(await valid(), 'valid date range');
-          await page.fill('#resIn','');
+          await setDate('#resIn','');
           assert(!await valid());
           assert.equal(await page.getAttribute('#resOut','min'),null);
-          await page.fill('#resOut','');
+          await setDate('#resOut','');
           assert(await valid(), 'empty date range');
+
+          await page.locator('#resInTrigger').press('Enter');
+          const calendar = page.locator('#stayCalendar');
+          await calendar.waitFor();
+          assert.equal(await calendar.locator('.stay-month').count(), width > 760 ? 2 : 1);
+          await page.keyboard.press('Enter');
+          assert(await calendar.locator('.stay-apply').isDisabled());
+          await page.keyboard.press('ArrowRight');
+          await page.keyboard.press('Enter');
+          assert.equal(await calendar.locator('.stay-status').textContent(), lang ? '1 éj' : '1 night');
+          await calendar.locator('.stay-apply').click();
+          const arrival = await page.inputValue('#resIn');
+          const departure = await page.inputValue('#resOut');
+          assert.equal(Date.parse(departure)-Date.parse(arrival),86400000);
+          await page.locator('#resOutTrigger').press('Enter');
+          await page.keyboard.press('ArrowRight');
+          await page.keyboard.press('Enter');
+          await page.keyboard.press('Escape');
+          assert.equal(await page.inputValue('#resOut'),departure);
+          await page.locator('#resInTrigger').press('Enter');
+          await calendar.locator('.stay-clear').click();
+          await calendar.locator('.stay-apply').click();
+          assert.equal(await page.inputValue('#resIn'),'');
+          assert.equal(await page.inputValue('#resOut'),'');
         }
         if (width < 1025) {
           const menu = page.locator('#mnavBtn');
@@ -65,6 +94,13 @@ async function check(browser, base, width, reducedMotion) {
           assert.equal(await menu.getAttribute('aria-expanded'),'true');
           await page.keyboard.press('Escape');
           assert(await menu.evaluate(b => b === document.activeElement));
+        }
+        if (file === 'neighbourhood.html') {
+          // Wait for the lazy map before navigating away and cancelling its assets.
+          await page.locator('#neighMap').scrollIntoViewIfNeeded();
+          await page.waitForFunction(() => window.L &&
+            document.querySelector('#neighMap.leaflet-container') &&
+            Array.from(document.styleSheets).some(sheet => sheet.href?.endsWith('/leaflet.css')));
         }
         if (file === 'rooms.html') {
           const open = page.locator('.gallery-open');

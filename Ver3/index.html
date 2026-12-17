@@ -2392,6 +2392,7 @@ a.tc-note:hover { color: var(--tg-ink); }
 <script>/* emphasis underline: hide until drawn, only where it can be drawn */
 if ('IntersectionObserver' in window) document.documentElement.classList.add('u-armed');</script>
 <link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/calendar.css">
 <script src="assets/js/booking.js" defer></script>
 <script src="assets/js/danube.js" defer></script>
 </head>
@@ -4432,5 +4433,23 @@ window.penSketch = function (host, data, o) {
   wake();
 })();
 </script>
+<dialog id="stayCalendar" aria-label="Dates of your stay" data-lenis-prevent data-empty="Select date">
+  <div class="stay-head">
+    <button type="button" class="stay-part"><span>Check-in</span><strong></strong></button>
+    <span class="stay-arrow" aria-hidden="true">⟶</span>
+    <button type="button" class="stay-part"><span>Check-out</span><strong></strong></button>
+    <button type="button" class="stay-close" aria-label="Close">×</button>
+  </div>
+  <div class="stay-body">
+    <button type="button" class="stay-prev" aria-label="Previous month"></button>
+    <button type="button" class="stay-next" aria-label="Next month"></button>
+    <div class="stay-months"></div>
+  </div>
+  <div class="stay-foot">
+    <button type="button" class="stay-clear">Clear dates</button>
+    <span class="stay-status" role="status" aria-atomic="true"></span>
+    <button type="button" class="stay-apply">Apply dates</button>
+  </div>
+</dialog>
 </body>
 </html>
