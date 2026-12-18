@@ -15,12 +15,17 @@
 <meta property="og:title" content="Stories Budapest — Történetek háza, csendesen elmesélve.">
 <meta property="og:description" content="44 szobás butikhotel Budapest VI. kerületében, a Király utcában. Hat szobakarakter, à la carte reggeli, bár és lounge, valamint udvari kert — csendesen elmesélve, nem hangoskodva.">
 <meta property="og:url" content="https://secrethotel.netlify.app/hu/">
-<meta property="og:image" content="https://secrethotel.netlify.app/assets/brand/hero.jpg">
+<meta property="og:image" content="https://secrethotel.netlify.app/assets/social/index-hu.jpg">
+<meta property="og:image:alt" content="Stories Budapest — Történetek háza, csendesen elmesélve.">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:locale" content="hu_HU">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Stories Budapest — Történetek háza, csendesen elmesélve.">
 <meta name="twitter:description" content="44 szobás butikhotel Budapest VI. kerületében, a Király utcában. Hat szobakarakter, à la carte reggeli, bár és lounge, valamint udvari kert — csendesen elmesélve, nem hangoskodva.">
-<meta name="twitter:image" content="https://secrethotel.netlify.app/assets/brand/hero.jpg">
+<meta name="twitter:image" content="https://secrethotel.netlify.app/assets/social/index-hu.jpg">
+<meta name="twitter:image:alt" content="Stories Budapest — Történetek háza, csendesen elmesélve.">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -2305,6 +2310,13 @@ a.tc-note:hover { color: var(--tg-ink); }
 /* The cue shares the bottom edge with the introduction. */
 @media (max-width: 900px) { .scrollcue { display: none; } }
 
+.dn-detail .neigh-map { position: relative; }
+.walk-entry {
+  position: absolute; z-index: 999; right: 12px; top: 12px; display: inline-flex; align-items: center;
+  min-height: 44px; padding: 10px 16px; background: var(--paper); color: var(--primary);
+  font: 500 11px/1.35 'JetBrains Mono',monospace; text-transform: uppercase; letter-spacing: .12em;
+}
+.walk-entry:hover { background: white; }
 </style>
 <script type="application/ld+json">
 {
@@ -2709,6 +2721,7 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
     <div class="neigh-map">
       <div id="neighMap" class="neigh-leaflet" role="region"
            aria-label="Budapest VI. kerületének térképe — a Stories Hotel a Király utca 26. alatt és a közeli látnivalók"></div>
+      <a class="walk-entry" href="neighbourhood.html#walks">Hat séta Pesten ↗</a>
     </div>
   </div>
     </div>

@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>A negyed — Stories Budapest</title>
+<title>Budapest gyalog — Hat séta a Stories szállodától</title>
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#123524">
-<meta name="description" content="A VI. kerület bárjai, udvarai és konyhái, néhány percre a Király utcai Stories Hoteltől — azok a helyek, ahová a vendégeinket küldjük.">
+<meta name="description" content="Hat pesti séta a Király utca 26-tól. Fedezzen fel 24 helyet a térképen a Bazilikától Kolodko apró bronzbékájáig.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://secrethotel.netlify.app/hu/neighbourhood.html">
 <link rel="alternate" hreflang="en" href="https://secrethotel.netlify.app/neighbourhood.html">
@@ -17,15 +17,20 @@
 <link rel="alternate" hreflang="x-default" href="https://secrethotel.netlify.app/neighbourhood.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Stories Hotel Budapest">
-<meta property="og:title" content="A negyed — Stories Budapest">
-<meta property="og:description" content="A VI. kerület bárjai, udvarai és konyhái, néhány percre a Király utcai Stories Hoteltől — azok a helyek, ahová a vendégeinket küldjük.">
+<meta property="og:title" content="Budapest gyalog — Hat séta a Stories szállodától">
+<meta property="og:description" content="Hat pesti séta a Király utca 26-tól. Fedezzen fel 24 helyet a térképen a Bazilikától Kolodko apró bronzbékájáig.">
 <meta property="og:url" content="https://secrethotel.netlify.app/hu/neighbourhood.html">
-<meta property="og:image" content="https://secrethotel.netlify.app/assets/brand/facade-warm.jpg">
+<meta property="og:image" content="https://secrethotel.netlify.app/assets/social/neighbourhood-hu.jpg">
+<meta property="og:image:alt" content="Budapest gyalog — Hat séta a Stories szállodától">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:locale" content="hu_HU">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="A negyed — Stories Budapest">
-<meta name="twitter:description" content="A VI. kerület bárjai, udvarai és konyhái, néhány percre a Király utcai Stories Hoteltől — azok a helyek, ahová a vendégeinket küldjük.">
-<meta name="twitter:image" content="https://secrethotel.netlify.app/assets/brand/facade-warm.jpg">
+<meta name="twitter:title" content="Budapest gyalog — Hat séta a Stories szállodától">
+<meta name="twitter:description" content="Hat pesti séta a Király utca 26-tól. Fedezzen fel 24 helyet a térképen a Bazilikától Kolodko apró bronzbékájáig.">
+<meta name="twitter:image" content="https://secrethotel.netlify.app/assets/social/neighbourhood-hu.jpg">
+<meta name="twitter:image:alt" content="Budapest gyalog — Hat séta a Stories szállodától">
 <script>
 /* Page-transition entry: if the previous page set the flag, start covered
    (html.pt-in) so the sweep panel can exit over the first paint. */
@@ -117,60 +122,6 @@ nav.top.scrolled { background: rgba(13, 11, 8, 0.85); backdrop-filter: blur(14px
 .ix .k { font-size: 13px; color: rgba(255,255,255,0.6); font-weight: 300; }
 .ix .d { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent); letter-spacing: 0.1em; white-space: nowrap; }
 
-/* isolation:isolate traps Leaflet's internal z-index (panes/controls reach
-   ~1000) inside this box so it can never paint over the fixed nav. */
-.neigh-map { position: relative; isolation: isolate; z-index: 0; background: var(--ink-3); border: 1px solid rgba(255,255,255,0.08); aspect-ratio: 4/5; overflow: hidden; }
-.neigh-leaflet { position: absolute; inset: 0; width: 100%; height: 100%; background: var(--ink-3); }
-.neigh-leaflet .leaflet-tile-pane { filter: saturate(0.5) brightness(0.92) contrast(1.04) sepia(0.12) hue-rotate(85deg); }
-.neigh-leaflet.leaflet-container { background: var(--ink-3); font-family: 'Schibsted Grotesk', sans-serif; outline: none; }
-.neigh-leaflet .leaflet-control-zoom { border: none; margin: 14px; box-shadow: none; }
-.neigh-leaflet .leaflet-control-zoom a {
-  background: rgba(11,20,16,0.82); color: var(--paper);
-  border: 1px solid rgba(237,231,218,0.18);
-  width: 32px; height: 32px; line-height: 32px; font-size: 16px;
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-  transition: background 0.25s var(--ease), color 0.25s var(--ease);
-}
-.neigh-leaflet .leaflet-control-zoom a:first-child { border-radius: 4px 4px 0 0; }
-.neigh-leaflet .leaflet-control-zoom a:last-child { border-radius: 0 0 4px 4px; border-top: none; }
-.neigh-leaflet .leaflet-control-zoom a:hover { background: var(--accent); color: var(--ink); }
-/* leaflet.css arrives after this block, so the extra class is what wins */
-.neigh-leaflet.leaflet-container .leaflet-control-attribution {
-  background: rgba(8,16,12,0.82); color: rgba(237,231,218,0.72);
-  font: 400 9px/1.5 'JetBrains Mono', monospace; padding: 2px 8px;
-}
-.neigh-leaflet .leaflet-control-attribution a { color: rgba(237,231,218,0.72); }
-.nmark { position: relative; }
-.nmark .dot {
-  display: block; width: 12px; height: 12px; border-radius: 50%;
-  background: rgba(237,231,218,0.72); border: 1.5px solid rgba(11,20,16,0.55);
-  box-shadow: 0 1px 5px rgba(0,0,0,0.5);
-  transition: transform 0.2s var(--ease), background 0.2s var(--ease);
-}
-.nmark.is-hotel .dot {
-  width: 16px; height: 16px; background: var(--accent); border-color: rgba(11,20,16,0.4);
-  box-shadow: 0 0 0 5px rgba(185,144,78,0.22), 0 0 14px rgba(185,144,78,0.6);
-}
-.nmark:hover .dot { transform: scale(1.35); background: var(--accent); }
-.nmark .lab {
-  position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%);
-  font: 600 9px 'JetBrains Mono', monospace; letter-spacing: 0.16em; text-transform: uppercase;
-  color: var(--paper); white-space: nowrap; pointer-events: none;
-  text-shadow: 0 1px 4px rgba(0,0,0,0.85); opacity: 0; transition: opacity 0.2s var(--ease);
-}
-.nmark.is-hotel .lab { opacity: 1; color: var(--accent); }
-.nmark:hover .lab { opacity: 1; }
-.neigh-leaflet .leaflet-popup-content-wrapper { background: var(--paper); color: var(--ink); border-radius: 2px; box-shadow: 0 14px 36px rgba(0,0,0,0.45); }
-.neigh-leaflet .leaflet-popup-content { margin: 16px 20px; width: 220px !important; }
-.neigh-leaflet .leaflet-popup-tip { background: var(--paper); }
-.neigh-leaflet .leaflet-popup-close-button { color: var(--text-3); padding: 6px 8px 0 0; }
-.neigh-leaflet .leaflet-popup-close-button:hover { color: var(--ink); }
-.np-tag  { font: 500 9px 'JetBrains Mono', monospace; letter-spacing: 0.24em; text-transform: uppercase; color: var(--accent); margin-bottom: 7px; }
-.np-name { font: 500 18px 'Libre Caslon Text', serif; margin-bottom: 5px; letter-spacing: -0.005em; color: var(--ink); }
-.np-desc { font: 400 13px 'Schibsted Grotesk', sans-serif; line-height: 1.45; color: var(--text-2); margin-bottom: 10px; }
-.np-walk { font: 500 11px 'JetBrains Mono', monospace; letter-spacing: 0.18em; color: var(--primary); display: inline-flex; align-items: center; gap: 10px; }
-.np-walk::before { content: ""; width: 18px; height: 1px; background: var(--accent); }
-
 /* EXTENDED LIST */
 .section-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.28em; text-transform: uppercase; color: rgba(255,255,255,0.35); margin-bottom: 32px; display: flex; align-items: center; gap: 16px; }
 .section-label::after { content: ""; flex: 1; height: 1px; background: rgba(255,255,255,0.1); }
@@ -217,6 +168,8 @@ nav.top.scrolled { background: rgba(13, 11, 8, 0.85); backdrop-filter: blur(14px
 
 </style>
 <link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="../assets/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="../assets/css/walks.css">
 </head>
 <body>
 <a href="#main" class="skip-link">Ugrás a tartalomra</a>
@@ -296,17 +249,26 @@ nav.top.scrolled { background: rgba(13, 11, 8, 0.85); backdrop-filter: blur(14px
   <div class="bg" style="background-image: url('../assets/brand/facade-warm.webp');"></div>
   <div class="plate-grain"></div>
   <div class="plate-content">
-    <div class="plate-id"><span class="n">V</span><span>·</span><span>VI. kerület, gyalogosan</span></div>
+    <div class="plate-id"><span class="n">V</span><span>·</span><span>Pest gyalog</span></div>
     <div class="plate-title-block">
       <h1 class="hg"><span class="hg-t">Egy negyed, amiért<br>érdemes sétálni.</span></h1>
-      <p class="plate-deck">A Király utca Budapest egyik leginkább bejárható negyedén fut végig. Ezekre a helyekre küldjük a vendégeinket, ha kérdezik — és ide járunk mi magunk is.</p>
+      <p class="plate-deck">A Rumbach utca festett kockájától a Szabadság tér apró bronzbékájáig. Hat séta Pesten, mindegyik a szálloda kapujából indul.</p>
+      <a href="#walks" class="walk-jump">Hat séta ↓</a>
     </div>
   </div>
-  <div class="scrollcue"><span>A lista</span><span class="line"></span></div>
 </section>
 
+<section id="walks" aria-label="Budapest gyalog">
+  <div class="atlas" tabindex="-1"></div>
+  <div class="walk-caption">
+    <p class="walk-note">A séták a Stories szállodától indulnak (Király utca 26.). Az állomások mellett az előző ponttól mért távolság szerepel. A becsült menetidő egy irányra, megállók nélkül értendő. Belépés előtt ellenőrizze a nyitvatartást. A Google Térkép eltérő útvonalat javasolhat.</p>
+    <button id="credits" type="button" hidden>Fotók forrásai</button>
+  </div>
+  <dialog aria-label="Fotók forrásai" data-lenis-prevent></dialog>
+</section>
 <section class="body-dark">
   <div class="body-inner">
+    <noscript>
     <div class="neigh-grid">
       <div class="ix">
         <span class="n">01</span><span class="pl">Gerbeaud <em>—</em></span><span class="k">1858 · Kávé és cukrászda</span><span class="d">10 perc</span>
@@ -317,11 +279,8 @@ nav.top.scrolled { background: rgba(13, 11, 8, 0.85); backdrop-filter: blur(14px
         <span class="n">06</span><span class="pl">Dobrumba <em>—</em></span><span class="k">Levantei konyha, Dob utca</span><span class="d">6 perc</span>
         <span class="n">07</span><span class="pl">Mazel Tov <em>—</em></span><span class="k">Kerthelyiség, közel-keleti</span><span class="d">9 perc</span>
       </div>
-      <div class="neigh-map">
-        <div id="neighMap" class="neigh-leaflet" role="region"
-             aria-label="Budapest VI. kerületének térképe — a Stories Hotel a Király utca 26. alatt és a közeli látnivalók"></div>
-      </div>
     </div>
+      </noscript>
 
     <div class="section-label">V · Bővebb lista — kategóriák szerint</div>
 
@@ -331,7 +290,7 @@ nav.top.scrolled { background: rgba(13, 11, 8, 0.85); backdrop-filter: blur(14px
         <div class="place-item"><div class="place-name">Gerbeaud</div><div class="place-note">Történelmi kávéház, Vörösmarty tér · 10 perc</div></div>
         <div class="place-item"><div class="place-name">Onyx Coffee</div><div class="place-note">Specialty pörkölő, V. kerület · 10 perc</div></div>
         <div class="place-item"><div class="place-name">Espresso Embassy</div><div class="place-note">Harmadik hullám, Arany János utca · 12 perc</div></div>
-        <div class="place-item"><div class="place-name">Fekete</div><div class="place-note">Pici, kiváló · 6 perc</div></div>
+        <div class="place-item"><div class="place-name">Fekete</div><div class="place-note">Udvari kávézó · Múzeum körút 5.</div></div>
         <div class="place-item"><div class="place-name">Vian</div><div class="place-note">Liszt Ferenc téri terasz · 8 perc</div></div>
       </div>
       <div class="place-cat">
@@ -347,7 +306,7 @@ nav.top.scrolled { background: rgba(13, 11, 8, 0.85); backdrop-filter: blur(14px
         <div class="place-item"><div class="place-name">Operaház</div><div class="place-note">Andrássy út, 2022-ben felújítva · 6 perc</div></div>
         <div class="place-item"><div class="place-name">Rumbach utcai zsinagóga</div><div class="place-note">Zsidónegyed, 1872 · 5 perc</div></div>
         <div class="place-item"><div class="place-name">Dohány utcai zsinagóga</div><div class="place-note">Európa legnagyobbika · 8 perc</div></div>
-        <div class="place-item"><div class="place-name">Szépművészeti Múzeum</div><div class="place-note">Hősök tere · 18 perc</div></div>
+        <div class="place-item"><div class="place-name">Szépművészeti Múzeum</div><div class="place-note">Hősök tere · Városliget</div></div>
         <div class="place-item"><div class="place-name">Andrássy út</div><div class="place-note">UNESCO-védett sugárút · 8 perc</div></div>
       </div>
     </div>
@@ -425,8 +384,10 @@ nav.top.scrolled { background: rgba(13, 11, 8, 0.85); backdrop-filter: blur(14px
 })();
 </script>
 
-<!-- Leaflet library — must load before the init IIFE below uses global L. -->
+<script src="../assets/vendor/leaflet/leaflet.js" defer></script>
 
+<script src="../assets/js/walks-data.js" defer></script>
+<script src="../assets/js/walks.js" defer></script>
 <script>
 (function () {
   var body = document.body;
@@ -459,121 +420,6 @@ nav.top.scrolled { background: rgba(13, 11, 8, 0.85); backdrop-filter: blur(14px
   }, { threshold: [0.35, 0.6] });
   sections.forEach(function (s) { obs.observe(s); });
 
-// Neighbourhood map — real Leaflet map of District VI with custom markers.
-// Tile provider is CARTO Dark Matter (no key) for now; swap the tile URL for
-// a keyed Stadia/Mapbox layer before a high-traffic commercial launch.
-(function () {
-  var el = document.getElementById('neighMap');
-  if (!el) return;
-
-  /* Leaflet's CSS + JS (~45 KB, served from assets/vendor) used to block first paint for
-     a map that sits far below the fold on both pages. They now land only once
-     the section is within two viewports, then the map builds. */
-  function loadLeaflet (done) {
-    if (typeof L !== 'undefined') { done(); return; }
-    if (window.__leafletQueue) { window.__leafletQueue.push(done); return; }
-    window.__leafletQueue = [done];
-    var css = document.createElement('link');
-    css.rel = 'stylesheet';
-    css.href = '../assets/vendor/leaflet/leaflet.css';
-    css.integrity = 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';
-    document.head.appendChild(css);
-    var js = document.createElement('script');
-    js.src = '../assets/vendor/leaflet/leaflet.js';
-    js.integrity = 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
-    js.onload = js.onerror = function () {
-      var q = window.__leafletQueue || [];
-      window.__leafletQueue = null;
-      q.forEach(function (f) { f(); });
-    };
-    document.head.appendChild(js);
-  }
-
-  var mapWarm = new IntersectionObserver(function (entries) {
-    if (!entries[0].isIntersecting) return;
-    mapWarm.disconnect();
-    loadLeaflet(initMap);
-  }, { rootMargin: '200% 0px' });
-  mapWarm.observe(el);
-
-  function initMap () {
-  if (typeof L === 'undefined') return;
-
-  // From OpenStreetMap (checked 2026-12-14): the street door where it is mapped,
-  // otherwise the business or the front of its building; Gozsdu Udvar is mid-passage.
-  var HOTEL = [47.49957, 19.05877];
-  var places = [
-    { name: 'Stories Hotel',         tag: 'Király utca 26',  walk: 'Itt van most', hotel: true, ll: HOTEL,             desc: 'A Twenty Six épület — az Ön bázisa a VI. kerületben.' },
-    { name: 'Gerbeaud',              tag: 'Kávéház',     walk: '10 perc séta',   ll: [47.49701, 19.05034], desc: 'Vörösmarty tér · 1858. A pesti oldal nagy kávéháza.' },
-    { name: 'Magyar Állami Operaház', tag: 'Kultúra',         walk: '6 perc séta',   ll: [47.50247, 19.05868], desc: 'Andrássy út 22. Neoreneszánsz belső, 2022-ben felújítva.' },
-    { name: 'Szimpla Kert',          tag: 'Romkocsma',        walk: '7 perc séta',   ll: [47.49693, 19.06331], desc: 'Az eredeti romkocsma. Kazinczy utca 14.' },
-    { name: 'Rumbach utcai zsinagóga',     tag: 'Zsidónegyed',  walk: '5 perc séta',   ll: [47.49778, 19.05892], desc: 'Mór stílusú, 2021-ben felújítva — a három közül a legkisebb.' },
-    { name: 'Gozsdu Udvar',          tag: 'Udvarok',      walk: '3 perc séta',   ll: [47.49834, 19.05939], desc: 'Hét egybenyíló udvar a Király és a Dob utca között.' },
-    { name: 'Dobrumba',              tag: 'Levantei',       walk: '6 perc séta',   ll: [47.49690, 19.05991], desc: 'Levantei konyha, Dob utca 5. Hétvégén foglaljon előre.' },
-    { name: 'Mazel Tov',             tag: 'Kertbár',      walk: '9 perc séta',   ll: [47.50023, 19.06562], desc: 'Akácfa utca 47. Közel-keleti konyha, üvegtetős kert.' }
-  ];
-
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var map = L.map(el, {
-    center: HOTEL, zoom: 15,
-    scrollWheelZoom: false,        // never hijack page scroll
-    fadeAnimation: !reduce, zoomAnimation: !reduce
-  });
-  // CARTO serves tiles only with an API key (free tier, registered to the
-  // hotel). It is public by design: it travels in every tile URL.
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png?key=cb1_59dp_1_81d3668096031e551f337825', {
-    subdomains: 'abcd', maxZoom: 19,
-    attribution: '&copy; OpenStreetMap contributors, &copy; CARTO'
-  }).addTo(map);
-
-  // Popup body built with DOM nodes + textContent (project rule: no raw markup).
-  function popupEl(p) {
-    var w = document.createElement('div');
-    [['np-tag', p.tag], ['np-name', p.name], ['np-desc', p.desc], ['np-walk', p.walk]]
-      .forEach(function (row) {
-        var d = document.createElement('div');
-        d.className = row[0];
-        d.textContent = row[1];
-        w.appendChild(d);
-      });
-    return w;
-  }
-
-  var bounds = [];
-  places.forEach(function (p) {
-    // Built as DOM nodes, not a markup string — Leaflet's divIcon accepts an
-    // element and assigns strings via innerHTML, which the project forbids.
-    var mark = document.createElement('div');
-    mark.className = 'nmark' + (p.hotel ? ' is-hotel' : '');
-    var lab = document.createElement('span');
-    lab.className = 'lab';
-    lab.textContent = p.hotel ? 'Stories · 26' : p.name;
-    var dot = document.createElement('span');
-    dot.className = 'dot';
-    mark.appendChild(lab);
-    mark.appendChild(dot);
-    var icon = L.divIcon({
-      className: '',
-      html: mark,
-      iconSize: [14, 14], iconAnchor: [7, 7], popupAnchor: [0, -12]
-    });
-    L.marker(p.ll, { icon: icon, title: p.name, riseOnHover: true })
-      .addTo(map)
-      .bindPopup(popupEl(p), { closeButton: true, offset: [0, -2] });
-    bounds.push(p.ll);
-  });
-
-  map.fitBounds(bounds, { padding: [42, 42] });
-  if (map.getZoom() > 16) map.setZoom(16);
-
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      if (e.isIntersecting) { map.invalidateSize(); io.disconnect(); }
-    });
-  }, { threshold: 0.1 });
-  io.observe(el);
-  }
-})();
 }());
 </script>
 

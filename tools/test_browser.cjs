@@ -43,6 +43,18 @@ async function check(browser, base, width, reducedMotion) {
         }), 'scroll cue overlaps intro');
         await page.evaluate(() => document.fonts.ready.then(() => true));
         assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth+1), 'horizontal overflow');
+        if (!['404.html','room-service.html'].includes(file)) {
+          const image = await page.locator('meta[property="og:image"]').getAttribute('content');
+          assert.equal(image,await page.locator('meta[name="twitter:image"]').getAttribute('content'));
+          const key = file.slice(0,-5);
+          assert.equal(new URL(image).pathname, '/assets/social/'+key+'-'+(lang?'hu':'en')+'.jpg');
+          assert.deepEqual(await page.evaluate(async src=>{
+            const img = new Image();
+            img.src = src;
+            await img.decode();
+            return [img.naturalWidth,img.naturalHeight];
+          },new URL(image).pathname),[1200,630]);
+        }
         if (file === 'index.html') {
           await page.locator('#siteLoader').waitFor({state:'hidden'});
           assert(await page.locator('.sp-img').evaluate(img => img.naturalWidth > 0));
@@ -95,12 +107,51 @@ async function check(browser, base, width, reducedMotion) {
           await page.keyboard.press('Escape');
           assert(await menu.evaluate(b => b === document.activeElement));
         }
-        if (file === 'neighbourhood.html') {
-          // Wait for the lazy map before navigating away and cancelling its assets.
-          await page.locator('#neighMap').scrollIntoViewIfNeeded();
+        if (file === 'index.html' || file === 'neighbourhood.html') {
+          // Both pages load Leaflet on approach, including after keyboard navigation.
+          if (file === 'index.html') {
+            assert.equal(await page.locator('.walk-entry').getAttribute('href'),'neighbourhood.html#walks');
+            await page.evaluate(() => {
+              const scene = document.getElementById('breakfast');
+              const y = document.body.classList.contains('bk-static')
+                ? window.pageTop(document.getElementById('neighMap'))
+                : window.pageTop(scene) + 0.96*(scene.offsetHeight-innerHeight);
+              if (window.__lenis) window.__lenis.scrollTo(y,{immediate:true});
+              else window.scrollTo(0,y);
+            });
+          } else await page.locator('#neighMap').scrollIntoViewIfNeeded();
           await page.waitForFunction(() => window.L &&
             document.querySelector('#neighMap.leaflet-container') &&
             Array.from(document.styleSheets).some(sheet => sheet.href?.endsWith('/leaflet.css')));
+        }
+        if (file === 'neighbourhood.html') {
+          const links = page.locator('#walks .line');
+          const pins = page.locator('#walks .pin:not(.hotel)');
+          const rows = page.locator('#walks details');
+          for (let i=0;i<6;i++) {
+            assert.equal(await links.count(),6);
+            await pins.nth(i).hover();
+            assert.equal(await page.locator('#walks .ink').textContent(),await pins.nth(i).getAttribute('aria-label'));
+            assert(await links.nth(i).evaluate(a=>a.classList.contains('previewing')));
+            await (i%2 ? links : pins).nth(i).press('Enter');
+            await rows.first().waitFor();
+            assert.equal(await rows.count(),4);
+            assert.equal(await pins.count(),4);
+            const url = new URL(await page.locator('#walks .actions a').first().getAttribute('href'));
+            assert.equal(url.searchParams.get('travelmode'),'walking');
+            assert.equal(url.searchParams.get('waypoints').split('|').length,3);
+            assert.equal(url.searchParams.get('origin'),'47.49957,19.05877');
+            assert.equal(new URL(page.url()).searchParams.get('walk'),
+              await page.evaluate(i=>window.storiesWalks[i].id,i));
+            await page.locator('#walks .row a').press('Enter');
+          }
+          await page.locator('#walks .row button').press('Enter');
+          assert.equal(await rows.count(),24);
+          await page.selectOption('#walks select','gem');
+          assert.equal(await rows.count(),6);
+          await rows.last().locator('summary').press('Enter');
+          assert(await rows.last().locator('p').isVisible());
+          assert.equal(new URL(page.url()).searchParams.get('places'),'gem');
         }
         if (file === 'rooms.html') {
           const open = page.locator('.gallery-open');
