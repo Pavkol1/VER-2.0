@@ -1740,11 +1740,12 @@ body.bk-static .dn-detail .neigh-map { height: min(70vh, 460px); }
 
 /* NEIGHBOURHOOD */
 .neigh-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 4vw, 64px); margin-top: 40px; }
-.neigh-grid .ix { display: grid; grid-template-columns: 40px 1fr 1fr auto; column-gap: 20px; }
+.neigh-grid .ix { display: grid; grid-template-columns: 40px 1.2fr 1fr auto; column-gap: 20px; }
 .neigh-grid .ix > * { padding: 18px 0; border-top: 1px solid rgba(255,255,255,0.12); font-weight: 400; }
 .neigh-grid .ix .n { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.14em; color: rgba(255,255,255,0.5); }
 .neigh-grid .ix .pl { font-family: 'Libre Caslon Text', serif; font-size: 19px; color: #fff; }
-.neigh-grid .ix .pl em { font-style: italic; color: var(--accent); font-weight: 400; }
+/* the dash hangs a little into the gap; the &nbsp; before it keeps it with its word */
+.neigh-grid .ix .pl em { margin-right: -0.6em; font-style: italic; color: var(--accent); font-weight: 400; }
 .neigh-grid .ix .k { font-size: 13px; color: rgba(255,255,255,0.6); font-weight: 300; }
 .neigh-grid .ix .d { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent); letter-spacing: 0.1em; white-space: nowrap; }
 /* isolation:isolate traps Leaflet's internal z-index (panes/controls reach
@@ -2710,13 +2711,13 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
     <div class="dn-detail" aria-hidden="false">
   <div class="neigh-grid">
     <div class="ix">
-      <span class="n">01</span><span class="pl">Gerbeaud <em>—</em></span><span class="k">1858 · Kávé és cukrászda</span><span class="d">10 perc</span>
-      <span class="n">02</span><span class="pl">Operaház <em>—</em></span><span class="k">Andrássy út · 2022-ben felújítva</span><span class="d">6 perc</span>
-      <span class="n">03</span><span class="pl">Szimpla Kert <em>—</em></span><span class="k">Az eredeti romkocsma</span><span class="d">7 perc</span>
-      <span class="n">04</span><span class="pl">Rumbach utcai zsinagóga <em>—</em></span><span class="k">Zsidónegyed</span><span class="d">5 perc</span>
-      <span class="n">05</span><span class="pl">Gozsdu Udvar <em>—</em></span><span class="k">Hét egybenyíló udvar</span><span class="d">3 perc</span>
-      <span class="n">06</span><span class="pl">Dobrumba <em>—</em></span><span class="k">Levantei konyha, Dob utca</span><span class="d">6 perc</span>
-      <span class="n">07</span><span class="pl">Mazel Tov <em>—</em></span><span class="k">Kerthelyiség, közel-keleti</span><span class="d">9 perc</span>
+      <span class="n">01</span><span class="pl">Gerbeaud&nbsp;<em>—</em></span><span class="k">1858 · Kávé és cukrászda</span><span class="d">10 perc</span>
+      <span class="n">02</span><span class="pl">Operaház&nbsp;<em>—</em></span><span class="k">Andrássy út · 2022-ben felújítva</span><span class="d">6 perc</span>
+      <span class="n">03</span><span class="pl">Szimpla Kert&nbsp;<em>—</em></span><span class="k">Az eredeti romkocsma</span><span class="d">7 perc</span>
+      <span class="n">04</span><span class="pl">Rumbach utcai zsinagóga&nbsp;<em>—</em></span><span class="k">Zsidónegyed</span><span class="d">5 perc</span>
+      <span class="n">05</span><span class="pl">Gozsdu Udvar&nbsp;<em>—</em></span><span class="k">Hét egybenyíló udvar</span><span class="d">3 perc</span>
+      <span class="n">06</span><span class="pl">Dobrumba&nbsp;<em>—</em></span><span class="k">Levantei konyha, Dob utca</span><span class="d">6 perc</span>
+      <span class="n">07</span><span class="pl">Mazel Tov&nbsp;<em>—</em></span><span class="k">Kerthelyiség, közel-keleti</span><span class="d">9 perc</span>
     </div>
     <div class="neigh-map">
       <div id="neighMap" class="neigh-leaflet" role="region"
@@ -2791,11 +2792,11 @@ if ('IntersectionObserver' in window) document.documentElement.classList.add('u-
     <p>Az itteni foglalással a legjobb árunkat kapja, és egyenesen azokhoz kerül, akik a házat viszik.</p>
     <form class="reserve-form" id="reserveForm" data-date-message="Válassza ki az érkezés és a távozás dátumát is.">
       <div class="field">
-        <label class="lab" for="resIn">Bejelentkezés</label>
+        <label class="lab" for="resIn">Érkezés</label>
         <input type="date" id="resIn">
       </div>
       <div class="field">
-        <label class="lab" for="resOut">Kijelentkezés</label>
+        <label class="lab" for="resOut">Távozás</label>
         <input type="date" id="resOut">
       </div>
       <div class="field">

@@ -289,9 +289,9 @@ nav.top.scrolled { background: rgba(13, 11, 8, 0.85); backdrop-filter: blur(14px
         <h2 class="hg"><span class="hg-t">Coffee &amp; bakeries</span></h2>
         <div class="place-item"><div class="place-name">Gerbeaud</div><div class="place-note">Historic coffeehouse, Vörösmarty tér · 10 min</div></div>
         <div class="place-item"><div class="place-name">Onyx Coffee</div><div class="place-note">Specialty roaster, District V · 10 min</div></div>
-        <div class="place-item"><div class="place-name">Espresso Embassy</div><div class="place-note">Third-wave, Arany János · 12 min</div></div>
+        <div class="place-item"><div class="place-name">Espresso Embassy</div><div class="place-note">Third-wave, Arany János · 13 min</div></div>
         <div class="place-item"><div class="place-name">Fekete</div><div class="place-note">Courtyard café · Múzeum körút 5.</div></div>
-        <div class="place-item"><div class="place-name">Vian</div><div class="place-note">Liszt Ferenc tér terrace · 8 min</div></div>
+        <div class="place-item"><div class="place-name">Vian</div><div class="place-note">Liszt Ferenc tér terrace · 9 min</div></div>
       </div>
       <div class="place-cat">
         <h2 class="hg"><span class="hg-t">Bars &amp; evening</span></h2>
@@ -305,7 +305,7 @@ nav.top.scrolled { background: rgba(13, 11, 8, 0.85); backdrop-filter: blur(14px
         <h2 class="hg"><span class="hg-t">Culture &amp; sights</span></h2>
         <div class="place-item"><div class="place-name">Opera House</div><div class="place-note">Andrássy út, restored 2022 · 6 min</div></div>
         <div class="place-item"><div class="place-name">Rumbach Synagogue</div><div class="place-note">Jewish Quarter, 1872 · 5 min</div></div>
-        <div class="place-item"><div class="place-name">Dohány Street Synagogue</div><div class="place-note">Largest in Europe · 8 min</div></div>
+        <div class="place-item"><div class="place-name">Dohány Street Synagogue</div><div class="place-note">Largest in Europe · 10 min</div></div>
         <div class="place-item"><div class="place-name">Museum of Fine Arts</div><div class="place-note">Heroes’ Square · City Park</div></div>
         <div class="place-item"><div class="place-name">Andrássy Avenue</div><div class="place-note">UNESCO boulevard · 8 min</div></div>
       </div>
@@ -373,7 +373,7 @@ nav.top.scrolled { background: rgba(13, 11, 8, 0.85); backdrop-filter: blur(14px
       touchMultiplier: 1.8,
       smoothWheel: true,
       autoResize: true,
-      anchors: true
+      anchors: { offset: -88 }    /* Lenis ignores scroll-margin; clear the fixed bar */
     });
     function raf (time) { lenis.raf(time); requestAnimationFrame(raf); }
     requestAnimationFrame(raf);

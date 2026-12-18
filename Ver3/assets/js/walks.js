@@ -21,12 +21,12 @@ const photos={
     "CC BY-SA 4.0",
     "https://creativecommons.org/licenses/by-sa/4.0"
   ],
-  "14": [
-    "Gozsdu-udvar (840. számú műemlék) 2.jpg",
-    "https://commons.wikimedia.org/wiki/File:Gozsdu-udvar_(840._sz%C3%A1m%C3%BA_m%C5%B1eml%C3%A9k)_2.jpg",
-    "torobala",
-    "CC BY-SA 2.5 hu",
-    "https://creativecommons.org/licenses/by-sa/2.5/hu/deed.en"
+  "14b": [
+    "Budapest, Gozsdu Udvar, 2.jpg",
+    "https://commons.wikimedia.org/wiki/File:Budapest,_Gozsdu_Udvar,_2.jpg",
+    "Christo",
+    "CC BY-SA 4.0",
+    "https://creativecommons.org/licenses/by-sa/4.0"
   ],
   "1": [
     "Gresham Palace - Stierch 01.jpg",
@@ -124,7 +124,7 @@ const tr = (en,magyar) => hu ? magyar : en;
 const t = pair => pair[Number(hu)];
 const hotel = [47.49957,19.05877];
 const covers = ['river','5b',6,9,'11b',12];
-const pictures = [[0,1,2,null],[4,null,null,5],[6,null,null,8],[15,10,9,null],[14,null,11,null],[null,null,12,13]];
+const pictures = [[0,1,2,null],[4,null,null,5],[6,null,null,8],[15,10,9,null],['14b',null,11,null],[null,null,12,13]];
 const stops = routes.flatMap((r,i)=>r.stops.map((s,j)=>({...s,photo:pictures[i][j],route:i,index:j})));
 const end = s => s.path.at(-1);
 const number = i => String(i+1).padStart(2,'0');
@@ -136,10 +136,10 @@ function el(tag,cls='',text){
   if(text!=null) node.textContent=text;
   return node;
 }
-function photo(id,alt=''){
+function photo(file,alt=''){
   const img=el('img','photo');
   img.loading='lazy';
-  img.src=new URL(id==='river'?'brand/danube-budapest.webp':'photos/walks/'+id+'.jpg',assets);
+  img.src=new URL('photos/walks/'+file,assets);
   img.alt=alt;
   return img;
 }
@@ -194,63 +194,75 @@ function walkLink(i,cls){
   const a=guideLink('',cls,routes[i].id);
   const caption=el('div','caption');
   caption.append(el('strong','',t(routes[i].title)),el('small','',stats(routes[i])));
-  a.append(photo(covers[i]),caption,arrow('↗'));
+  a.append(photo('thumb-'+covers[i]+'.webp'),caption,arrow('↗'));
   return a;
 }
-function walkPreview(area,panel){
-  const label=el('div','handwriting');
+// One small paper label for every circle on the map. It sits against its circle,
+// on whichever side leaves the other circles and the zoom buttons uncovered.
+function captions(area,panel){
+  const label=el('div','tag');
   label.setAttribute('aria-hidden','true');
   main.append(label);
   let active;
   function clear(){
     if(!active)return;
-    active.dot.classList.remove('active');
-    active.row.classList.remove('previewing');
+    active.dot.classList.remove('named');
+    active.row?.classList.remove('previewing');
     active=null;
-    label.replaceChildren();
-    label.hidden=true;
+    label.classList.remove('on');
   }
-  label.hidden=true;
-  map.on('movestart resize',clear);
-  document.fonts.load('36px "Pinyon Script"',routes.map(r=>t(r.title)).join(' ')).catch(()=>{});
-  return (marker,row,title)=>{
+  map.on('movestart resize click',clear);
+  function place(dot){
+    const box=area.getBoundingClientRect();
+    const spot=r=>({x:r.left-box.left+r.width/2,y:r.top-box.top+r.height/2,rx:r.width/2,ry:r.height/2});
+    const {x,y}=spot(dot.getBoundingClientRect());
+    const left=box.width>800?panel.getBoundingClientRect().right-box.left:0;
+    if(x<left||x>box.width||y<0||y>box.height)return false;
+    // Fit the paper to the text: a wrapped title would otherwise keep the full width.
+    const text=document.createRange();
+    const textWidth=node=>{text.selectNodeContents(node);return text.getBoundingClientRect().width};
+    label.style.width='';
+    label.style.maxWidth=Math.min(340,box.width-left-24)+'px';
+    label.style.width=Math.ceil(Math.max(...Array.from(label.children,textWidth)))+39+'px';
+    const w=label.offsetWidth,h=label.offsetHeight,gap=30;
+    const slide=Math.max(left+12,Math.min(x-w/2,box.width-w-12));
+    const sides=[
+      {side:'above',l:slide,t:y-gap-h},
+      {side:'below',l:slide,t:y+gap},
+      {side:'right',l:x+gap,t:y-h/2},
+      {side:'left',l:x-gap-w,t:y-h/2}
+    ].filter(s=>s.l>=left+12&&s.l+w<=box.width-12&&s.t>=12&&s.t+h<=box.height-26);
+    const taken=[...area.querySelectorAll('.pin,.leaflet-control-zoom')].filter(n=>n!==dot).map(n=>spot(n.getBoundingClientRect()));
+    const covered=s=>taken.filter(o=>o.x+o.rx>s.l-2&&o.x-o.rx<s.l+w+2&&o.y+o.ry>s.t-2&&o.y-o.ry<s.t+h+2).length;
+    const best=sides.sort((a,b)=>covered(a)-covered(b))[0];
+    if(!best)return false;
+    label.dataset.side=best.side;
+    label.style.left=Math.round(best.l)+'px';
+    label.style.top=Math.round(best.t)+'px';
+    label.style.setProperty('--tip',Math.max(16,Math.min(w-16,x-best.l))+'px');
+    return true;
+  }
+  function add(marker,title,detail,row){
     const dot=marker.getElement();
-    dot.removeAttribute('title');
     function show(){
       if(active?.dot===dot)return;
       clear();
-      const box=area.getBoundingClientRect();
-      const pin=dot.getBoundingClientRect();
-      const x=pin.left-box.left+pin.width/2;
-      const y=pin.top-box.top+pin.height/2;
-      const left=box.width>800?panel.getBoundingClientRect().right-box.left:0;
-      if(x<left||x>box.width||y<0||y>box.height)return;
+      label.replaceChildren(el('div','ink',title),el('small','',detail));
+      if(!place(dot))return;
       active={dot,row};
-      dot.classList.add('active');
-      row.classList.add('previewing');
-      const ink=el('div','ink',title);
-      label.append(ink);
-      label.hidden=false;
-      const compact=box.width<=480;
-      label.style.maxWidth=(box.width-left-(compact?80:36))+'px';
-      const w=label.offsetWidth,h=label.offsetHeight;
-      const start=compact?12:Math.max(left+18,Math.min(x-w/2,box.width-w-18));
-      const above=y-h-34,below=y+34;
-      const others=Array.from(area.querySelectorAll('.pin'),p=>p.getBoundingClientRect());
-      const clearAt=top=>top>=16&&top+h<=box.height-24&&others.every(p=>
-        p.right<box.left+start||p.left>box.left+start+w||
-        p.bottom<box.top+top-10||p.top>box.top+top+h+12);
-      const choices=compact?[16,above,below]:[above,below,20];
-      label.style.left=start+'px';
-      label.style.top=(choices.find(clearAt)??(above>=16?above:below))+'px';
+      dot.classList.add('named');
+      row?.classList.add('previewing');
+      label.classList.add('on');
     }
-    for(const target of [dot,row]){
-      target.onpointerenter=e=>{if(e.pointerType!=='touch')show()};
-      target.onfocus=()=>{if(target.matches(':focus-visible'))show()};
-      target.onpointerleave=target.onblur=()=>{if(active?.dot===dot)clear()};
-      target.onkeydown=e=>{if(e.key==='Escape')clear()};
+    for(const target of row?[dot,row]:[dot]){
+      target.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')show()});
+      target.addEventListener('focus',()=>{if(target.matches(':focus-visible'))show()});
+      for(const type of ['pointerleave','blur'])target.addEventListener(type,()=>{if(active?.dot===dot)clear()});
+      target.addEventListener('keydown',e=>{if(e.key==='Escape')clear()});
     }
-  };
+    return show;
+  }
+  return {add,clear};
 }
 function mapView(i,places){
   main.className='atlas';
@@ -290,9 +302,10 @@ function mapView(i,places){
     map.fitBounds(bounds,{animate:false,paddingTopLeft:[left+30,area.clientWidth<=480&&i<0&&!places?78:35],paddingBottomRight:[35,40],maxZoom:16});
   }
   map?.on('resize',fit);
+  const tags=map && captions(area,panel);
   function pin(pos,label,name,fn,cls=''){
     if(!map)return;
-    const marker=L.marker(pos,{title:name,icon:L.divIcon({className:'pin '+cls,html:el('span','',label),iconSize:[40,40]})}).addTo(layer);
+    const marker=L.marker(pos,{icon:L.divIcon({className:'pin '+cls,html:el('span','',label),iconSize:[40,40]})}).addTo(layer);
     marker.getElement().setAttribute('aria-label',name);
     if(fn){
       marker.on('click',fn);
@@ -304,19 +317,21 @@ function mapView(i,places){
         }
       });
     }
-    else marker.bindPopup(el('b','',name));
     return marker;
   }
-  function home(){pin(hotel,'S','Stories Hotel',null,'hotel')}
+  function home(){
+    const marker=pin(hotel,'S','Stories Hotel',null,'hotel');
+    // A tap has no hover, so it opens the label too.
+    if(marker)marker.on('click',tags.add(marker,'Stories Hotel','Király utca 26'));
+  }
   home();
   if(i<0&&!places){
     panel.append(heading(tr('Six walks','Hat séta'),placesButton()));
     bounds=[hotel,...stops.map(end)];
-    const preview=map && walkPreview(area,panel);
     routes.forEach((r,j)=>{
       const row=walkLink(j,'line');
       const marker=pin(end(r.stops.at(-1)),j+1,t(r.title),()=>navigate('walk',r.id));
-      preview?.(marker,row,t(r.title));
+      if(marker)tags.add(marker,t(r.title),stats(r).replace(/\s+·\s+/,' · '),row);
       panel.append(row);
     });
     fit();
@@ -331,7 +346,7 @@ function mapView(i,places){
     const detail=el('details'),summary=el('summary');
     summary.append(el('span','index',number(index)),el('b','',t(s.name)),el('span','expand','+'));
     detail.append(summary);
-    if(s.photo!=null)detail.append(photo(s.photo,t(s.name)));
+    if(s.photo!=null)detail.append(photo(s.photo+'.jpg',t(s.name)));
     const from=places||!s.index?hotel:end(routes[i].stops[s.index-1]);
     detail.append(el('small','',s.address+(places?'':' · '+s.metres+' m')),el('p','',t(s.note)),direction(tr('Directions','Útvonal'),[from,end(s)],'plain'));
     if(places)detail.append(guideLink(t(routes[s.route].label)+' →','plain',routes[s.route].id));
@@ -342,6 +357,7 @@ function mapView(i,places){
       summary.scrollIntoView({block:'nearest'});
       if(innerWidth<=800)summary.scrollIntoView({block:'start'});
     });
+    if(marker)tags.add(marker,t(s.name),s.address,summary);
     detail.ontoggle=()=>{
       if(!detail.isConnected)return;
       if(detail.open){
@@ -365,6 +381,7 @@ function mapView(i,places){
         history.replaceState(null,'',guideURL('places',filter));
         syncLanguages();
       }
+      tags?.clear();
       layer?.clearLayers();
       home();
       list.replaceChildren();

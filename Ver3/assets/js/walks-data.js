@@ -253,8 +253,8 @@ window.storiesWalks = [
         ],
         "address": "Dob utca 12.",
         "note": [
-          "Pause at the outstretched hand on the wall. It commemorates the Swiss diplomat who helped save thousands of Hungarian Jews during the Holocaust.",
-          "Álljon meg a falból kinyúló kéznél. Az emlékmű a svájci diplomatának állít emléket, aki a holokauszt idején magyar zsidók ezreinek megmentésében segített."
+          "Look up: a gilded figure comes down the wall towards someone lying on the ground. The memorial honours the Swiss diplomat who helped save thousands of Hungarian Jews during the Holocaust.",
+          "Nézzen fel: a falon aranyozott alak ereszkedik a földön fekvő felé. Az emlékmű annak a svájci diplomatának állít emléket, aki a holokauszt idején magyar zsidók ezreinek megmentésében segített."
         ],
         "metres": 116,
         "path": [
@@ -670,7 +670,7 @@ window.storiesWalks = [
         ]
       },
       {
-        "tag": "cafe",
+        "tag": "night",
         "name": [
           "Dobrumba",
           "Dobrumba"
@@ -728,7 +728,7 @@ window.storiesWalks = [
         ]
       },
       {
-        "tag": "cafe",
+        "tag": "night",
         "name": [
           "Mazel Tov",
           "Mazel Tov"

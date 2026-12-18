@@ -19,6 +19,10 @@ Each stop holds the approach path in Leaflet latitude, longitude order. Its fina
 
 These are editorial itineraries checked on maps. No on-foot inspection, opening-time guarantee or step-free access assessment was performed. The two routes using Gozsdu include a street alternative. Indoor visits are optional. Recheck street art, hospitality venues and temporary diversions before relying on them.
 
+## Photos
+
+Stop photos are in `Ver3/assets/photos/walks/`, about 960 px wide. The round pictures in the list of walks are separate 176 px files named `thumb-<id>.webp`, so the list never loads full photos. Netlify caches photos for a week: give a replacement a new filename, and update its author and licence in the `photos` object in [walks.js](../Ver3/assets/js/walks.js), which fills the photo credits.
+
 ## Editorial references
 
 - [Downtown Pest walking guide](https://www.gotobuda.com/guides/downtown-pest-walking-guide), [Little Princess](https://www.gotobuda.com/attractions/little-princess-statue) and [Gerbeaud](https://gerbeaud.hu/en/contact/).

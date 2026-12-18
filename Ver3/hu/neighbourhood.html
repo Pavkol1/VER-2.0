@@ -289,9 +289,9 @@ nav.top.scrolled { background: rgba(13, 11, 8, 0.85); backdrop-filter: blur(14px
         <h2 class="hg"><span class="hg-t">Kávé és pékségek</span></h2>
         <div class="place-item"><div class="place-name">Gerbeaud</div><div class="place-note">Történelmi kávéház, Vörösmarty tér · 10 perc</div></div>
         <div class="place-item"><div class="place-name">Onyx Coffee</div><div class="place-note">Specialty pörkölő, V. kerület · 10 perc</div></div>
-        <div class="place-item"><div class="place-name">Espresso Embassy</div><div class="place-note">Harmadik hullám, Arany János utca · 12 perc</div></div>
+        <div class="place-item"><div class="place-name">Espresso Embassy</div><div class="place-note">Harmadik hullám, Arany János utca · 13 perc</div></div>
         <div class="place-item"><div class="place-name">Fekete</div><div class="place-note">Udvari kávézó · Múzeum körút 5.</div></div>
-        <div class="place-item"><div class="place-name">Vian</div><div class="place-note">Liszt Ferenc téri terasz · 8 perc</div></div>
+        <div class="place-item"><div class="place-name">Vian</div><div class="place-note">Liszt Ferenc téri terasz · 9 perc</div></div>
       </div>
       <div class="place-cat">
         <h2 class="hg"><span class="hg-t">Bárok és esték</span></h2>
@@ -305,7 +305,7 @@ nav.top.scrolled { background: rgba(13, 11, 8, 0.85); backdrop-filter: blur(14px
         <h2 class="hg"><span class="hg-t">Kultúra és látnivalók</span></h2>
         <div class="place-item"><div class="place-name">Operaház</div><div class="place-note">Andrássy út, 2022-ben felújítva · 6 perc</div></div>
         <div class="place-item"><div class="place-name">Rumbach utcai zsinagóga</div><div class="place-note">Zsidónegyed, 1872 · 5 perc</div></div>
-        <div class="place-item"><div class="place-name">Dohány utcai zsinagóga</div><div class="place-note">Európa legnagyobbika · 8 perc</div></div>
+        <div class="place-item"><div class="place-name">Dohány utcai zsinagóga</div><div class="place-note">Európa legnagyobbika · 10 perc</div></div>
         <div class="place-item"><div class="place-name">Szépművészeti Múzeum</div><div class="place-note">Hősök tere · Városliget</div></div>
         <div class="place-item"><div class="place-name">Andrássy út</div><div class="place-note">UNESCO-védett sugárút · 8 perc</div></div>
       </div>
@@ -373,7 +373,7 @@ nav.top.scrolled { background: rgba(13, 11, 8, 0.85); backdrop-filter: blur(14px
       touchMultiplier: 1.8,
       smoothWheel: true,
       autoResize: true,
-      anchors: true
+      anchors: { offset: -88 }    /* Lenis ignores scroll-margin; clear the fixed bar */
     });
     function raf (time) { lenis.raf(time); requestAnimationFrame(raf); }
     requestAnimationFrame(raf);
